@@ -34,10 +34,13 @@ Supabase 연결, 공통 타입, 더미 데이터, Claude 호출처럼 화면이 
   - `dummyComments` 몇 개 (여러 사람)
   - `dummyMatches` 1~2개 (매칭 목업용)
   - id는 고정된 uuid 모양 문자열, 칸 이름은 DB와 똑같이
-- [ ] **supabase/client.ts, supabase/server.ts**
-  - 패키지 필요: `@supabase/supabase-js`, `@supabase/ssr` (설치는 준희가 따로)
-  - 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (브라우저에 보여도 되는 키), `SUPABASE_SERVICE_ROLE_KEY` (서버 전용, 절대 브라우저에 쓰지 않음)
-  - 로그인 사용자 확인 함수 (예: 현재 사용자 id 반환)
+- [x] **supabase/client.ts, supabase/server.ts, supabase/proxy.ts** (+ 루트 `proxy.ts`: 요청마다 로그인 세션 갱신)
+  - 패키지: `@supabase/supabase-js`, `@supabase/ssr` (설치 완료)
+  - 환경 변수: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (둘 다 브라우저에 보여도 되는 값, 견본은 `.env.example`)
+  - 브라우저: `const supabase = createClient()` (`@/lib/supabase/client`)
+  - 서버: `const supabase = await createClient()` (`@/lib/supabase/server`) — 화면에서 쓰면 그 부분을 `<Suspense>`로 감싼다 (cacheComponents 규칙)
+- [ ] 서비스 키(`SUPABASE_SERVICE_ROLE_KEY`, 서버 전용) 연결 함수 — AI 매칭 만들 때
+- [ ] 로그인 사용자 확인 함수 (예: 현재 사용자 id 반환)
 - [ ] **claude.ts** (확장, 매칭 만들 때)
   - 패키지 필요: `@anthropic-ai/sdk`
   - 환경 변수: `ANTHROPIC_API_KEY`, `ANTHROPIC_API_KEY_BACKUP`
