@@ -43,13 +43,15 @@
 ```
 bingo/
 ├─ app/
-│  ├─ login/            ← 준희 (구글 로그인)
+│  ├─ login/            ← 준희 (구글 로그인 · 테스트 로그인)
+│  ├─ auth/callback/    ← 준희 (구글 로그인 후 돌아오는 주소, route.ts)
 │  ├─ onboarding/       ← 하연
 │  ├─ profile/          ← 하연 (내 프로필 · [id] 다른 사람 프로필)
 │  ├─ board/            ← 남길 (최신순 게시판 · new 새 글 · [postId] 글 상세+댓글 · work/[workId] 작품별 게시판)
 │  ├─ match/            ← 준희 (오늘의 매칭 카드)
 │  ├─ api/search/       ← 하연 (작품 검색 API)
-│  ├─ api/              ← 준희 (그 외: AI 매칭 등)
+│  ├─ api/match/        ← 준희 (하루 1회 AI 매칭, Vercel Cron)
+│  ├─ api/              ← 준희 (그 외 API)
 │  ├─ layout.tsx        ← 준희 (공통 레이아웃 · 하단 탭)
 │  └─ page.tsx          ← 준희 (첫 화면)
 ├─ components/

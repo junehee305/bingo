@@ -1,0 +1,79 @@
+# app/board — 담당: 남길
+
+## 한 줄 요약
+감상 글을 최신순으로 보고, 작품을 골라 글을 쓰고, 댓글을 달고, 작품별로 모아 보는 게시판.
+
+## 화면/파일 구성 (주소 → 파일)
+| 주소 | 파일 | 설명 |
+|---|---|---|
+| `/board` | `app/board/page.tsx` | 전체 글 최신순 |
+| `/board/new` | `app/board/new/page.tsx` | 새 글 쓰기 (`?workId=…`로 들어오면 작품 미리 선택) |
+| `/board/[postId]` | `app/board/[postId]/page.tsx` | 글 전체 + 댓글 |
+| `/board/work/[workId]` | `app/board/work/[workId]/page.tsx` | 작품 정보 + 그 작품 글 모음 |
+
+- 이 Next.js 버전에서는 `params`, `searchParams`를 `await`로 받는다: `const { postId } = await params`
+- 글 카드는 `components/PostCard`를 쓴다. 게시판에만 필요한 작은 컴포넌트는 이 폴더 안에 만든다. (예: `app/board/CommentList.tsx`)
+
+## 구현할 기능 (우선순위 순 체크리스트)
+- [ ] **`/board` 전체 글**
+  - [ ] 최신순(`created_at` 내림차순), 처음엔 20개
+  - [ ] 카드: 작성자 아이콘(누르면 `/profile/[author_id]`) · 작성자 닉네임 · 작품 제목 · 표지(누르면 `/board/work/[workId]`) · 본문 미리보기(몇 줄만) · 작성 시간
+  - [ ] 카드 본문을 누르면 `/board/[postId]`
+  - [ ] "글쓰기" 버튼 → `/board/new`
+  - [ ] 글이 없으면 빈 상태 문구
+- [ ] **`/board/new` 새 글 쓰기**
+  - [ ] 작품 고르기: 지금은 `lib/dummy.ts`의 `dummyWorks` 목록에서 선택
+  - [ ] `?workId=…`로 들어오면 그 작품을 미리 선택
+  - [ ] 감상 입력: 1~2000자, 글자 수 표시, 범위 밖이면 등록 버튼 비활성
+  - [ ] 작품을 안 고르면 등록 버튼 비활성
+  - [ ] 등록: `posts` 저장 (`author_id` = 나, `work_id`, `content`) → `/board/[새 postId]`로 이동
+  - [ ] 등록 중 버튼 중복 클릭 막기, 실패 시 안내 문구
+  - [ ] (하연의 `WorkSearch` 완성 후) 더미 목록을 `<WorkSearch onSelect={...} />`로 교체 — 둘 다 `Work` 모양이라 교체만 하면 됨
+- [ ] **`/board/[postId]` 글 상세**
+  - [ ] 글 전체: 작성자(아이콘 · 닉네임 → 프로필) · 작품(제목 · 표지 → 작품별 게시판) · 본문 · 작성 시간
+  - [ ] 없는 글이면 `notFound()`
+  - [ ] 댓글 목록: 오래된 순(`created_at` 오름차순), 작성자 닉네임 · 내용 · 시간
+  - [ ] 댓글 입력: 1~1000자 → `comments` 저장 (`post_id`, `author_id` = 나, `content`) → 목록에 바로 반영
+  - [ ] 내 댓글에만 삭제 버튼 → 삭제
+- [ ] **`/board/work/[workId]` 작품별 게시판**
+  - [ ] 작품 정보: 표지 · 제목 · 저자/감독(`creator`)
+  - [ ] 그 작품 글 최신순 (`posts where work_id`)
+  - [ ] "이 작품에 글쓰기" 버튼 → `/board/new?workId=[workId]`
+  - [ ] 없는 작품이면 `notFound()`
+
+## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
+- 읽기:
+  - `posts.id`, `posts.author_id`, `posts.work_id`, `posts.content`, `posts.created_at`
+  - `profiles.id`, `profiles.nickname`, `profiles.avatar_url` (작성자)
+  - `works.id`, `works.title`, `works.creator`, `works.type`, `works.cover_url`
+  - `comments.id`, `comments.post_id`, `comments.author_id`, `comments.content`, `comments.created_at`
+- 쓰기:
+  - `posts.author_id`, `posts.work_id`, `posts.content`
+  - `comments.post_id`, `comments.author_id`, `comments.content`
+  - `comments` 삭제 (본인 것만, DB 보안 규칙이 막아 줌)
+- Supabase 조회 예시 (글 + 작성자 + 작품을 한 번에): `.from('posts').select('*, author:profiles(id, nickname, avatar_url), work:works(id, title, creator, type, cover_url)')`
+
+## 가져다 쓰는 것 (components/, lib/)
+- `components/PostCard.tsx`, `components/Avatar.tsx`, `components/WorkCover.tsx`
+- `components/WorkSearch.tsx` (하연 완성 후)
+- `lib/supabase/client.ts`, `lib/supabase/server.ts`
+- `lib/types.ts` — `Post`, `Comment`, `Work`, `Profile`
+- `lib/dummy.ts` — DB 연결 전: `dummyPosts`, `dummyComments`, `dummyWorks`, `dummyProfiles`
+
+## 다른 사람과의 약속 (연결 지점)
+- 하연(WorkSearch): 고른 작품은 `onSelect(work: Work)`로 받는다. 작품 저장(중복 방지)은 WorkSearch가 하고, 게시판은 받은 `work.id`로 글만 저장한다
+- 하연(프로필): 작성자를 누르면 `/profile/[author_id]`로 보낸다. 프로필에서 글 · 작품을 누르면 `/board/[postId]`, `/board/work/[workId]`로 들어오니 주소를 바꾸지 않는다
+- 준희(lib/dummy.ts): 더미 데이터는 DB 칸 이름과 같다. DB를 연결할 때는 더미를 Supabase 조회로 바꾸기만 하면 된다
+- `posts.has_spoiler` 칸은 있지만 이번에는 쓰지 않는다 (저장 시 기본값 false)
+
+## 이번 MVP에서 안 하는 것
+- 글 수정 · 삭제, 좋아요, 대댓글, 댓글 수정, 알림, 스포 딱지
+- 무한 스크롤 (처음 20개만)
+- 작품 없는 글 (DB는 허용하지만 화면에서는 작품을 꼭 고르게 한다)
+
+## 완료 기준 (이렇게 되면 PR)
+- 더미 데이터(또는 DB)로 4개 주소가 모두 열린다
+- 새 글을 쓰면 상세 화면으로 가고, 전체 글 · 작품별 게시판에 보인다
+- 댓글을 쓰고 내 댓글을 지울 수 있다
+- 작성자 · 작품을 누르면 프로필 · 작품별 게시판으로 간다
+- `npm run build` 성공
