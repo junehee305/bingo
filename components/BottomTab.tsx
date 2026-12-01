@@ -8,10 +8,12 @@ const TABS = [
   { href: "/", label: "홈" },
   { href: "/board", label: "게시판" },
   { href: "/match", label: "매칭" },
+  { href: "/chat", label: "채팅" },
   { href: "/profile", label: "프로필" },
 ];
 
-const HIDDEN_ON = ["/login", "/onboarding", "/auth", "/chat"];
+// 채팅 목록(/chat)에서는 보이고, 채팅방(/chat/…)에서는 숨긴다
+const HIDDEN_ON = ["/login", "/onboarding", "/auth", "/chat/"];
 
 export default function BottomTab() {
   const pathname = usePathname();
