@@ -60,6 +60,7 @@ bingo/
 ├─ lib/                 ← 준희 (Supabase 연결, 더미 데이터, 공통 함수)
 ├─ supabase/
 │  ├─ schema.sql        ← 준희 (처음 전체 DB 구조)
+│  ├─ seed.sql          ← 준희 (테스트 계정용 샘플 데이터, SQL Editor에서 실행)
 │  └─ migrations/       ← 누구나 (DB 변경할 때마다 새 파일 추가)
 ├─ docs/ROLES.md        ← 이 파일 (역할분담 · 구조)
 ├─ CLAUDE.md            ← Claude Code가 자동으로 읽는 공통 규칙 (준희만 수정)
