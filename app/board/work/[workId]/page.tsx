@@ -1,11 +1,102 @@
-// 자리 표시 화면 (빌드 통과용). 기능 명세: app/board/README.md
-export default function WorkBoardPage() {
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import BackHeader from "@/components/BackHeader";
+import PostCard from "@/components/PostCard";
+import WorkCover from "@/components/WorkCover";
+import { getDummyPostsByWork, getDummyRatingSummary, getDummyWork } from "@/lib/dummy";
+import { RATING_LABEL, WORK_TYPE_LABEL, type Rating } from "@/lib/types";
+
+// 작품별 게시판 (담당: 남길). 기능 명세: app/board/README.md
+// 지금은 lib/dummy.ts 더미 데이터. DB 연결 시 getDummy… 함수를 Supabase 조회로 바꾼다.
+// 주소의 workId는 요청 때 정해지므로 <Suspense> 안에서 읽는다 (cacheComponents 규칙)
+export default function WorkBoardPage({ params }: PageProps<"/board/work/[workId]">) {
   return (
-    <main className="p-6">
-      <h1 className="text-xl font-bold">작품별 게시판</h1>
-      <p className="mt-2 text-sm text-gray-500">
-        담당: 남길 · 자세한 내용은 app/board/README.md
-      </p>
+    <main>
+      <BackHeader title="작품 게시판" />
+      <Suspense fallback={<WorkSkeleton />}>
+        <WorkBoard params={params} />
+      </Suspense>
     </main>
+  );
+}
+
+async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">["params"] }) {
+  const { workId } = await params;
+  const work = getDummyWork(workId);
+  if (!work) notFound();
+
+  const posts = getDummyPostsByWork(workId);
+  const ratings = getDummyRatingSummary(workId);
+  const ratedCount = ratings[5] + ratings[3] + ratings[1];
+
+  return (
+    <>
+      {/* 작품 정보 */}
+      <section className="flex gap-4 px-4 pt-5 pb-5">
+        <WorkCover work={work} size="lg" />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <p className="text-xs text-zinc-500">{WORK_TYPE_LABEL[work.type]}</p>
+          <h2 className="mt-0.5 text-xl font-bold leading-snug break-keep">{work.title}</h2>
+          {work.creator && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{work.creator}</p>}
+
+          {/* 평가 분포: 같은 작품, 다른 관점 */}
+          {ratedCount > 0 && (
+            <dl className="mt-auto space-y-1 pt-3 text-xs">
+              {([5, 3, 1] as Rating[]).map((r) => (
+                <div key={r} className="flex items-center gap-2">
+                  <dt className="w-16 shrink-0 text-zinc-500">{RATING_LABEL[r]}</dt>
+                  <dd className="flex flex-1 items-center gap-2">
+                    <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+                      <span
+                        className="block h-full rounded-full bg-foreground"
+                        style={{ width: `${(ratings[r] / ratedCount) * 100}%` }}
+                      />
+                    </span>
+                    <span className="w-6 text-right tabular-nums">{ratings[r]}명</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          )}
+        </div>
+      </section>
+
+      <div className="px-4 pb-4">
+        <Link
+          href={`/board/new?workId=${work.id}`}
+          className="block w-full rounded-lg bg-foreground py-2.5 text-center text-sm font-semibold text-background"
+        >
+          이 작품에 글쓰기
+        </Link>
+      </div>
+
+      {/* 이 작품의 글 */}
+      <section className="border-t-8 border-zinc-100 dark:border-zinc-900" aria-label="이 작품의 글">
+        <h3 className="px-4 pt-4 pb-1 text-sm font-semibold">
+          감상 글 <span className="text-zinc-500">{posts.length}</span>
+        </h3>
+        {posts.length > 0 ? (
+          posts.map((post) => <PostCard key={post.id} post={post} />)
+        ) : (
+          <p className="px-4 py-10 text-center text-sm text-zinc-500">
+            아직 이 작품에 쓴 글이 없어요.
+            <br />첫 감상을 남겨 보세요!
+          </p>
+        )}
+      </section>
+    </>
+  );
+}
+
+function WorkSkeleton() {
+  return (
+    <div className="flex animate-pulse gap-4 px-4 pt-5" aria-busy>
+      <div className="aspect-[2/3] w-32 rounded-md bg-zinc-200 dark:bg-zinc-800" />
+      <div className="flex-1 space-y-2 pt-2">
+        <div className="h-5 w-3/4 rounded bg-zinc-200 dark:bg-zinc-800" />
+        <div className="h-4 w-1/2 rounded bg-zinc-200 dark:bg-zinc-800" />
+      </div>
+    </div>
   );
 }
