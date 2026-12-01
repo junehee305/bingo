@@ -14,8 +14,9 @@
 | `components/BackHeader.tsx` | 준희 | 상세 화면 위쪽 ← 뒤로 막대 |
 | `components/LogoutButton.tsx` | 준희 | 내 프로필 (누르면 로그아웃 → `/login`) |
 | `components/WorkSearch.tsx` | **하연** | 온보딩, 새 글 쓰기 |
+| `components/GoogleLoginButton.tsx` | **하연** | 로그인 화면 (이미 끼워져 있음, 지금은 빈 자리) |
 
-(WorkSearch는 아직 파일 없음. 아래 명세대로 만든다.)
+(WorkSearch는 아직 파일 없음. GoogleLoginButton은 빈 자리만 있음. 아래 명세대로 만든다.)
 
 ## 구현할 기능 (우선순위 순 체크리스트)
 ### 준희
@@ -29,7 +30,7 @@
 - [x] **ChatButton** — props: `{ matchId: string, label?: string }`
   - 누르면 앱 내 대화창 `/chat/[matchId]`로 이동
 - [x] **BackHeader** — props: `{ title?: string }` — ← 뒤로 가기(기록 없으면 홈) + 제목
-- [x] **BottomTab** — 홈(`/`) / 게시판(`/board`) / 매칭(`/match`) / 프로필(`/profile`)
+- [x] **BottomTab** — 홈(`/`) / 게시판(`/board`) / 매칭(`/match`) / 채팅(`/chat`) / 프로필(`/profile`)
   - 지금 주소의 탭 강조 (`usePathname`), `/login`, `/onboarding`에서는 숨김
 
 ### 하연
