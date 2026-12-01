@@ -9,9 +9,9 @@
 ## 담당 폴더 (본인 폴더 외에는 수정 금지)
 | 담당 | 폴더 |
 |---|---|
-| 하연 | app/onboarding, app/profile, app/api/search, components/WorkSearch.tsx |
-| 남길 | app/board |
-| 준희 | 그 외 전체 (app/login, app/auth, app/match, app/api(검색 제외), app/layout.tsx, app/page.tsx, components/(WorkSearch 제외), lib/, supabase/schema.sql, docs/, 설정 파일) |
+| 하연 | app/onboarding, app/profile, app/api/search, app/auth, components/WorkSearch.tsx, components/GoogleLoginButton.tsx |
+| 남길 | app/board, app/chat |
+| 준희 | 그 외 전체 (app/login, app/match, app/api(검색 제외), app/layout.tsx, app/page.tsx, components/(WorkSearch 제외), lib/, supabase/schema.sql, docs/, 설정 파일) |
 
 - 작업 시작 시 사용자가 누구인지(준희/하연/남길) 모르면 먼저 물어본다.
 - 자기 담당이 아닌 폴더나 파일을 수정해야 할 것 같으면, 수정하지 말고 사용자에게 먼저 알린다.
@@ -88,6 +88,8 @@
    - 이때 단톡 공지 문구를 만들어 준다: "⚠️ 충돌: 브랜치 / 파일 이름 / 이유 한 줄"
 
 ## DB 규칙
+- 팀원 모두 Supabase 프로젝트에 초대되어 있다. 아래 규칙 안에서의 DB 변경(칸 추가, 새 테이블)은 준희 승인 없이 각자 직접 한다.
+- Supabase SQL Editor는 관리자 권한이라 무엇이든 지울 수 있다. 그래서 Claude가 만든 SQL만 실행하게 하고, 아래 "하지 않는다" 항목은 SQL로도 절대 만들지 않는다.
 - 작업 시작 전: supabase/schema.sql과 supabase/migrations/의 모든 파일을 읽고 현재 DB 구조를 파악한다.
 - 칸 추가, 새 테이블 생성은 허용한다.
   - 만들기 전에 비슷한 칸이나 테이블이 이미 있는지 확인하고, 있으면 그걸 쓴다.
@@ -98,10 +100,12 @@
   3. 다른 테이블을 가리키는 칸에는 외래 키(references) 설정
 - 변경할 때마다:
   1. supabase/migrations/날짜_이름_내용.sql 새 파일로 만든다. (예: 20261203_namgil_add_post_like_count.sql)
-  2. 사용자에게 Supabase 대시보드 > SQL Editor에서 그 SQL을 실행하라고 안내한다.
-  3. 단톡 공지 문구를 만들어 준다.
+  2. 사용자에게 Supabase 대시보드 > SQL Editor에서 그 SQL을 실행하라고 안내한다. (그 SQL을 쓰는 코드를 main에 합치기 전에 실행)
+  3. 실행 후 확인하게 한다: Table Editor에서 칸·테이블이 생겼는지, 새 테이블이면 RLS가 켜져 있는지(🔒 표시)와 정책이 있는지(Authentication > Policies)
+  4. 단톡 공지 문구를 만들어 준다.
      - 칸: "📌 DB 추가: 테이블.칸이름 - 용도 - 타입"
-     - 테이블: "📌 새 테이블: 테이블이름 - 용도 - 주요 칸 / 준희님 RLS 확인 부탁드려요"
+     - 테이블: "📌 새 테이블: 테이블이름 - 용도 - 주요 칸 / RLS 켜짐 확인"
+  5. `lib/types.ts`, `lib/dummy.ts`(준희 폴더)에도 칸을 추가해야 하면 준희에게 요청하도록 안내한다.
 - 칸 이름 변경·삭제, 테이블 삭제, 기존 보안 규칙(RLS) 수정은 하지 않는다. 필요하면 준희에게 요청하도록 안내한다.
 
 ## 개인 claude 규칙

@@ -1,5 +1,5 @@
 "use client";
-// 대화창 화면 (담당: 준희): 위쪽 상대 정보 · 메시지 목록 · 아래 입력칸
+// 대화창 화면 (담당: 남길): 위쪽 상대 정보 · 메시지 목록 · 아래 입력칸
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";

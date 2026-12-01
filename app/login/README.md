@@ -1,13 +1,12 @@
-# app/login + app/auth/callback — 담당: 준희
+# app/login — 담당: 준희
 
 ## 한 줄 요약
-이메일(ID) + 비밀번호 로그인 · 회원가입(Supabase Auth)을 제공하고, 로그인 상태에 따라 온보딩·홈·로그인 화면으로 보내 준다. 구글 로그인은 나중에 추가.
+이메일(ID) + 비밀번호 로그인 · 회원가입(Supabase Auth)을 제공하고, 로그인 상태에 따라 온보딩·홈·로그인 화면으로 보내 준다. 구글 로그인은 하연 담당 (`app/auth/README.md`).
 
 ## 화면/파일 구성 (주소 → 파일)
 | 주소 | 파일 | 설명 |
 |---|---|---|
 | `/login` | `app/login/page.tsx` + `app/login/AuthForm.tsx` | 로그인 · 회원가입 화면 (탭으로 전환) |
-| `/auth/callback` | `app/auth/callback/route.ts` | 구글 로그인 후 돌아오는 주소. 로그인 완료 처리 후 다음 화면으로 이동 (화면 없음, 아직 파일 없음) |
 | (모든 주소) | `proxy.ts` (프로젝트 루트) | 로그인 안 한 사람을 `/login`으로 보냄. Next.js 16에서는 `middleware.ts`가 `proxy.ts`로 이름이 바뀜 |
 
 ## 구현할 기능 (우선순위 순 체크리스트)
@@ -24,7 +23,7 @@
 - [ ] 로그인한 사람이 `/login`에 들어오면 위 이동 규칙대로 보내기
 - [x] 로그아웃: `components/LogoutButton` → `supabase.auth.signOut()` 후 `/login`으로
 - [ ] 비밀번호 찾기 (재설정 메일)
-- [ ] (나중에) 구글 로그인: `signInWithOAuth({ provider: 'google', options: { redirectTo: <사이트주소>/auth/callback } })` + `app/auth/callback/route.ts`에서 `exchangeCodeForSession`
+- 구글 로그인은 하연이 맡는다 → `app/auth/README.md`. 로그인 화면에는 `components/GoogleLoginButton` 자리가 이미 있다
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기: `profiles.onboarded`
@@ -45,7 +44,6 @@
 - 관리자 권한
 
 ## 완료 기준 (이렇게 되면 PR)
-- 구글 계정으로 로그인 → 처음이면 `/onboarding`, 온보딩을 마친 계정이면 `/board`로 간다
-- 테스트 계정으로 로그인해도 같은 규칙으로 이동한다
+- 테스트 계정으로 로그인 → 처음이면 `/onboarding`, 온보딩을 마친 계정이면 `/`(홈)로 간다
 - 로그아웃 상태로 `/board`, `/profile` 등에 들어가면 `/login`으로 간다
 - `npm run build` 성공

@@ -22,13 +22,13 @@
   - [ ] "글쓰기" 버튼 → `/board/new`
   - [ ] 글이 없으면 빈 상태 문구
 - [ ] **`/board/new` 새 글 쓰기**
-  - [ ] 작품 고르기: 지금은 `lib/dummy.ts`의 `dummyWorks` 목록에서 선택
+  - [ ] 작품 고르기: `works` 테이블 목록에서 선택 — `supabase.from('works').select('id, title, creator, type, cover_url')` (로그인한 사람만 조회 가능한 보안 규칙)
   - [ ] `?workId=…`로 들어오면 그 작품을 미리 선택
   - [ ] 감상 입력: 1~2000자, 글자 수 표시, 범위 밖이면 등록 버튼 비활성
   - [ ] 작품을 안 고르면 등록 버튼 비활성
   - [ ] 등록: `posts` 저장 (`author_id` = 나, `work_id`, `content`) → `/board/[새 postId]`로 이동
   - [ ] 등록 중 버튼 중복 클릭 막기, 실패 시 안내 문구
-  - [ ] (하연의 `WorkSearch` 완성 후) 더미 목록을 `<WorkSearch onSelect={...} />`로 교체 — 둘 다 `Work` 모양이라 교체만 하면 됨
+  - [ ] (하연의 `WorkSearch` 완성 후) `works` 목록을 `<WorkSearch onSelect={...} />`로 교체 — 둘 다 `Work` 모양이라 교체만 하면 됨
 - [ ] **`/board/[postId]` 글 상세**
   - [ ] 글 전체: 작성자(아이콘 · 닉네임 → 프로필) · 작품(제목 · 표지 → 작품별 게시판) · 본문 · 작성 시간
   - [ ] 없는 글이면 `notFound()`

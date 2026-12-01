@@ -207,6 +207,27 @@ export function getDummyChat(matchId: string, meId: string) {
   };
 }
 
+/** 내 채팅 목록: 내 매칭 + 상대 · 작품 · 마지막 메시지, 최근 대화 순 */
+export function getDummyChatList(meId: string) {
+  return dummyMatches
+    .filter((m) => m.user_a === meId || m.user_b === meId)
+    .map((m) => {
+      const partnerId = m.user_a === meId ? m.user_b : m.user_a;
+      const last = dummyMessages
+        .filter((msg) => msg.match_id === m.id)
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
+      return {
+        match_id: m.id,
+        match_type: m.match_type,
+        partner: getDummyProfile(partnerId)!,
+        work: m.work_id ? getDummyWork(m.work_id) : null,
+        last_message: last,
+        updated_at: last?.created_at ?? m.created_at,
+      };
+    })
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+}
+
 /** 프로필의 "대화하기"가 갈 대화방 id: 이미 매칭이 있으면 그 방, 없으면 direct 방 */
 export function getDummyChatIdWith(meId: string, partnerId: string): string {
   const existing = dummyMatches.find(
