@@ -1,0 +1,65 @@
+# components — 담당: 준희 (WorkSearch.tsx만 하연)
+
+## 한 줄 요약
+여러 화면에서 같이 쓰는 화면 조각 모음. 다른 사람은 import해서 쓰기만 하고, 수정이 필요하면 준희에게 요청한다.
+
+## 화면/파일 구성 (주소 → 파일)
+| 파일 | 담당 | 쓰는 곳 |
+|---|---|---|
+| `components/BottomTab.tsx` | 준희 | `app/layout.tsx` (모든 화면 아래) |
+| `components/PostCard.tsx` | 준희 | 게시판, 작품별 게시판, 프로필 |
+| `components/WorkCover.tsx` | 준희 | 게시판, 프로필, 온보딩, 매칭 |
+| `components/Avatar.tsx` | 준희 | 게시판, 프로필, 매칭 |
+| `components/OpenChatButton.tsx` | 준희 | 프로필, 매칭 |
+| `components/WorkSearch.tsx` | **하연** | 온보딩, 새 글 쓰기 |
+
+(아직 파일 없음. 아래 명세대로 만든다.)
+
+## 구현할 기능 (우선순위 순 체크리스트)
+### 준희
+- [ ] **Avatar** — props: `{ src?: string | null, size?: number, href?: string }`
+  - 우선 기본 아이콘 하나로 통일 (`src`는 나중에 사용), `href`가 있으면 눌러서 이동 (예: `/profile/[id]`)
+- [ ] **WorkCover** — props: `{ work: Work, size?: 'sm' | 'md' | 'lg', href?: string }`
+  - `cover_url`이 없으면 제목 글자로 된 기본 표지, 책 · 영화 표지 비율 통일
+- [ ] **PostCard** — props: `{ post: Post & { author: Profile, work: Work | null } }`
+  - 작성자 Avatar(→ `/profile/[author_id]`) · 닉네임 · 작품 제목/표지(→ `/board/work/[work_id]`) · 본문 미리보기(3줄) · 작성 시간
+  - 카드 본문 누르면 `/board/[id]`
+- [ ] **OpenChatButton** — props: `{ url: string | null }`
+  - 누르면 새 탭으로 카카오 오픈채팅 열기 (`target="_blank" rel="noopener noreferrer"`)
+  - `url`이 없거나 `https://open.kakao.com/`으로 시작하지 않으면 비활성 + "오픈채팅 링크가 없어요"
+- [ ] **BottomTab** — 홈(`/`) / 게시판(`/board`) / 매칭(`/match`) / 프로필(`/profile`)
+  - 지금 주소의 탭 강조 (`usePathname`), `/login`, `/onboarding`에서는 숨김
+
+### 하연
+- [ ] **WorkSearch** — props: `{ onSelect: (work: Work) => void, type?: 'book' | 'movie' }`
+  - [ ] 검색창 + 책 / 영화·드라마 선택
+  - [ ] 입력 후 `/api/search?q=…&type=…` 호출 (타자 칠 때마다 부르지 않게 잠깐 기다렸다 호출)
+  - [ ] 결과 목록: 표지 · 제목 · 저자/감독, 불러오는 중 · 결과 없음 표시
+  - [ ] TMDB 출처 표기 (영화·드라마 결과일 때)
+  - [ ] 고르면 `works`에 저장:
+    - `(source, external_id)`로 이미 있으면 기존 `id` 사용
+    - 없으면 새로 저장 (`title`, `creator`, `type`, `cover_url`, `source`, `external_id`)
+    - 예: `upsert(..., { onConflict: 'source,external_id', ignoreDuplicates: true })` 후 `select`로 id 조회
+  - [ ] 저장된 `Work`(`{ id, title, creator, type, cover_url }`)를 `onSelect`로 넘김
+
+## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
+- 준희 컴포넌트: DB를 직접 읽지 않는다. 화면에서 데이터를 받아서(props) 보여 주기만 한다
+- WorkSearch: 읽기 · 쓰기 `works.id`, `works.title`, `works.creator`, `works.type`, `works.cover_url`, `works.source`, `works.external_id`
+
+## 가져다 쓰는 것 (components/, lib/)
+- `lib/types.ts` — `Work`, `Post`, `Profile`, `SearchResult`
+- `lib/supabase/client.ts` — WorkSearch 저장
+
+## 다른 사람과의 약속 (연결 지점)
+- 공통 작품 모양: `Work = { id, title, creator, type, cover_url }` — WorkSearch와 `lib/dummy.ts`가 똑같은 모양을 넘긴다
+- 남길: 지금은 더미 작품 목록 → WorkSearch 완성 후 `<WorkSearch onSelect={...} />`로 교체
+- props를 바꿔야 하면 쓰는 사람에게 먼저 알린다 (개발 톡방)
+
+## 이번 MVP에서 안 하는 것
+- 디자인 시스템 · 다크 모드
+- 프로필 사진 업로드 (Avatar는 아이콘 하나)
+
+## 완료 기준 (이렇게 되면 PR)
+- 각 컴포넌트를 더미 데이터로 화면에 띄워 모양 · 이동이 맞다
+- WorkSearch: 검색 → 선택 → `works`에 한 번만 저장되고 `onSelect`로 `Work`가 넘어온다 (같은 작품을 다시 골라도 중복 저장 안 됨)
+- `npm run build` 성공
