@@ -30,7 +30,7 @@ DB를 바꿀 때마다 이 순서로:
 - [ ] 준희에게 `lib/types.ts`, `lib/dummy.ts`에도 칸 추가를 요청한다
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
-- 현재 테이블: `profiles`, `works`, `user_works`, `posts`, `comments`, `matches`, `messages`(MVP 미사용), `events`(MVP 미사용)
+- 현재 테이블: `profiles`, `works`, `user_works`, `posts`, `comments`, `matches`, `messages`(앱 내 채팅), `events`(MVP 미사용)
 
 ## 가져다 쓰는 것 (components/, lib/)
 - 없음

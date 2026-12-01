@@ -15,10 +15,9 @@
 ## 구현할 기능 (우선순위 순 체크리스트)
 - [ ] **윗부분**: 프로필 아이콘(`components/Avatar`, 우선 하나로 통일) + 닉네임 + 취향 소개글(`preference`)
 - [ ] 없는 id면 "사용자를 찾을 수 없어요" (Next.js `notFound()`)
-- [ ] **다른 사람 프로필**: "대화하기" 버튼 (`components/OpenChatButton`, `openchat_url` 없으면 비활성)
-- [ ] **내 프로필**: "프로필 수정" → 닉네임 · 소개글 · 오픈채팅 링크 수정
+- [ ] **다른 사람 프로필**: "대화하기" 버튼 (`components/ChatButton`) → 앱 내 대화창 `/chat/[matchId]`
+- [ ] **내 프로필**: "프로필 수정" → 닉네임 · 소개글 수정
   - [ ] 닉네임 중복 확인 (온보딩과 같은 규칙)
-  - [ ] 오픈채팅 링크 `https://open.kakao.com/` 확인 (온보딩과 같은 규칙)
 - [ ] **본 작품**: 책 / 영화·드라마 탭
   - 책 탭: `works.type = 'book'`
   - 영화·드라마 탭: `works.type`이 `'movie'` 또는 `'drama'`
@@ -27,17 +26,17 @@
   - [ ] 본 작품이 없으면 빈 상태 문구
 - [ ] **쓴 글**: 아래로 스크롤하면 이 사람이 쓴 글 최신순 (`components/PostCard`), 누르면 `/board/[postId]`
   - 처음엔 20개, 더 보기는 나중에
-- [ ] 내 프로필에서 로그아웃 버튼 (준희가 만드는 로그아웃 함수 사용)
+- [x] 내 프로필에서 로그아웃 버튼 (`components/LogoutButton`, 상단 바 오른쪽)
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:
-  - `profiles.id`, `profiles.nickname`, `profiles.avatar_url`, `profiles.preference`, `profiles.openchat_url`
+  - `profiles.id`, `profiles.nickname`, `profiles.avatar_url`, `profiles.preference`
   - `user_works.user_id`, `user_works.work_id`, `user_works.rating` + `works.id`, `works.title`, `works.creator`, `works.type`, `works.cover_url`
   - `posts.id`, `posts.author_id`, `posts.work_id`, `posts.content`, `posts.created_at` (where `author_id` = 이 사람)
-- 쓰기 (내 프로필만): `profiles.nickname`, `profiles.preference`, `profiles.openchat_url`
+- 쓰기 (내 프로필만): `profiles.nickname`, `profiles.preference`
 
 ## 가져다 쓰는 것 (components/, lib/)
-- `components/Avatar.tsx`, `components/WorkCover.tsx`, `components/PostCard.tsx`, `components/OpenChatButton.tsx`
+- `components/Avatar.tsx`, `components/WorkCover.tsx`, `components/PostCard.tsx`, `components/ChatButton.tsx`
 - `lib/supabase/client.ts`, `lib/supabase/server.ts`
 - `lib/types.ts` — `Profile`, `Work`, `Post`
 - `lib/dummy.ts` — DB 연결 전: `dummyProfiles`, `dummyWorks`, `dummyUserWorks`, `dummyPosts`
@@ -45,7 +44,7 @@
 ## 다른 사람과의 약속 (연결 지점)
 - 남길(게시판): 글 카드의 작성자 아이콘을 누르면 `/profile/[author_id]`로 온다 → 이 주소를 바꾸지 않는다
 - 남길(게시판): 쓴 글을 누르면 `/board/[postId]`, 작품을 누르면 `/board/work/[workId]`로 보낸다
-- 준희(OpenChatButton): `url`에 `profiles.openchat_url`을 그대로 넘긴다
+- 준희(ChatButton · 채팅): 대화방 id를 `matchId`로 넘긴다. 둘 사이에 이미 매칭이 있으면 그 id, 없으면 `match_type = 'direct'` 매칭을 만들어 그 id (지금은 더미 `getDummyChatIdWith`)
 - 준희(매칭): 매칭 카드에서 상대 닉네임을 누르면 `/profile/[id]`로 온다
 
 ## 이번 MVP에서 안 하는 것
@@ -55,6 +54,6 @@
 
 ## 완료 기준 (이렇게 되면 PR)
 - `/profile`에서 내 정보 · 본 작품(탭) · 내 글이 보이고, 수정한 내용이 저장된다
-- `/profile/[다른 사람 id]`에서 그 사람 정보와 "대화하기" 버튼이 보이고, 링크가 없으면 비활성이다
+- `/profile/[다른 사람 id]`에서 그 사람 정보와 "대화하기" 버튼이 보이고, 누르면 그 사람과의 대화창으로 간다
 - 작품 · 글을 누르면 남길의 게시판 주소로 이동한다
 - `npm run build` 성공
