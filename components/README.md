@@ -10,24 +10,26 @@
 | `components/PostCard.tsx` | 준희 | 게시판, 작품별 게시판, 프로필 |
 | `components/WorkCover.tsx` | 준희 | 게시판, 프로필, 온보딩, 매칭 |
 | `components/Avatar.tsx` | 준희 | 게시판, 프로필, 매칭 |
-| `components/OpenChatButton.tsx` | 준희 | 프로필, 매칭 |
+| `components/ChatButton.tsx` | 준희 | 프로필, 매칭 |
+| `components/BackHeader.tsx` | 준희 | 상세 화면 위쪽 ← 뒤로 막대 |
+| `components/LogoutButton.tsx` | 준희 | 내 프로필 (누르면 로그아웃 → `/login`) |
 | `components/WorkSearch.tsx` | **하연** | 온보딩, 새 글 쓰기 |
 
-(아직 파일 없음. 아래 명세대로 만든다.)
+(WorkSearch는 아직 파일 없음. 아래 명세대로 만든다.)
 
 ## 구현할 기능 (우선순위 순 체크리스트)
 ### 준희
-- [ ] **Avatar** — props: `{ src?: string | null, size?: number, href?: string }`
+- [x] **Avatar** — props: `{ src?: string | null, size?: number, href?: string }`
   - 우선 기본 아이콘 하나로 통일 (`src`는 나중에 사용), `href`가 있으면 눌러서 이동 (예: `/profile/[id]`)
-- [ ] **WorkCover** — props: `{ work: Work, size?: 'sm' | 'md' | 'lg', href?: string }`
+- [x] **WorkCover** — props: `{ work: Work, size?: 'sm' | 'md' | 'lg', href?: string }`
   - `cover_url`이 없으면 제목 글자로 된 기본 표지, 책 · 영화 표지 비율 통일
-- [ ] **PostCard** — props: `{ post: Post & { author: Profile, work: Work | null } }`
+- [x] **PostCard** — props: `{ post: PostWithRelations }` (`Post` + `author` + `work` + `comment_count`, lib/types.ts)
   - 작성자 Avatar(→ `/profile/[author_id]`) · 닉네임 · 작품 제목/표지(→ `/board/work/[work_id]`) · 본문 미리보기(3줄) · 작성 시간
   - 카드 본문 누르면 `/board/[id]`
-- [ ] **OpenChatButton** — props: `{ url: string | null }`
-  - 누르면 새 탭으로 카카오 오픈채팅 열기 (`target="_blank" rel="noopener noreferrer"`)
-  - `url`이 없거나 `https://open.kakao.com/`으로 시작하지 않으면 비활성 + "오픈채팅 링크가 없어요"
-- [ ] **BottomTab** — 홈(`/`) / 게시판(`/board`) / 매칭(`/match`) / 프로필(`/profile`)
+- [x] **ChatButton** — props: `{ matchId: string, label?: string }`
+  - 누르면 앱 내 대화창 `/chat/[matchId]`로 이동
+- [x] **BackHeader** — props: `{ title?: string }` — ← 뒤로 가기(기록 없으면 홈) + 제목
+- [x] **BottomTab** — 홈(`/`) / 게시판(`/board`) / 매칭(`/match`) / 프로필(`/profile`)
   - 지금 주소의 탭 강조 (`usePathname`), `/login`, `/onboarding`에서는 숨김
 
 ### 하연

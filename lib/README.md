@@ -12,10 +12,10 @@ Supabase 연결, 공통 타입, 더미 데이터, Claude 호출처럼 화면이 
 | `lib/dummy.ts` | DB 연결 전 화면용 더미 데이터 |
 | `lib/claude.ts` | Anthropic(Claude) API 호출 + 백업 키 자동 전환 (서버 전용) |
 
-(아직 파일 없음. 아래 명세대로 만든다.)
+(claude.ts는 아직 파일 없음)
 
 ## 구현할 기능 (우선순위 순 체크리스트)
-- [ ] **types.ts** (가장 먼저, 다른 사람이 바로 쓸 수 있게)
+- [x] **types.ts** (가장 먼저, 다른 사람이 바로 쓸 수 있게)
   ```ts
   type WorkType = 'book' | 'movie' | 'drama' | 'musical' | 'etc'
   type Work = { id: string; title: string; creator: string | null; type: WorkType; cover_url: string | null }
@@ -26,13 +26,14 @@ Supabase 연결, 공통 타입, 더미 데이터, Claude 호출처럼 화면이 
   type Match = { id: string; user_a: string; user_b: string; work_id: string | null; match_type: 'common' | 'different' | 'direct'; ai_summary: string | null; created_at: string }
   type SearchResult = { source: 'kakao' | 'tmdb'; external_id: string; title: string; creator: string | null; type: WorkType; cover_url: string | null }
   ```
-- [ ] **dummy.ts** (types.ts 바로 다음)
-  - `dummyProfiles` 3명 (닉네임 · 소개글 · 오픈채팅 링크, 1명은 링크 없음)
+- [x] **dummy.ts** (seed.sql과 같은 id·내용, 피드용 `getDummyFeed()` 포함) (types.ts 바로 다음)
+  - `dummyProfiles` 3명 (닉네임 · 소개글)
   - `dummyWorks` 5개 (책 · 영화 · 드라마 섞어서, 표지 없는 것 1개)
   - `dummyUserWorks` (프로필 본 작품 탭용, 평가 5 / 3 / 1 / 없음 섞어서)
   - `dummyPosts` 5개 (같은 작품 글 2개 이상 → 작품별 게시판 확인용)
   - `dummyComments` 몇 개 (여러 사람)
   - `dummyMatches` 1~2개 (매칭 목업용)
+  - `dummyMessages` (대화창 목업용, 매칭 하나에 몇 개)
   - id는 고정된 uuid 모양 문자열, 칸 이름은 DB와 똑같이
 - [x] **supabase/client.ts, supabase/server.ts, supabase/proxy.ts** (+ 루트 `proxy.ts`: 요청마다 로그인 세션 갱신)
   - 패키지: `@supabase/supabase-js`, `@supabase/ssr` (설치 완료)
@@ -49,7 +50,7 @@ Supabase 연결, 공통 타입, 더미 데이터, Claude 호출처럼 화면이 
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - `types.ts`, `dummy.ts`의 칸 이름은 `supabase/schema.sql`과 같아야 한다. DB 칸을 추가하면 타입 · 더미도 같이 고친다
-- MVP에서 안 쓰는 칸 · 테이블(`profiles.bio`, `posts.has_spoiler`, `messages`, `events`)은 타입에서 빼도 된다
+- MVP에서 안 쓰는 칸 · 테이블(`profiles.bio`, `profiles.openchat_url`, `posts.has_spoiler`, `events`)은 타입에서 빼도 된다
 
 ## 가져다 쓰는 것 (components/, lib/)
 - 없음 (lib이 가장 아래층)

@@ -1,0 +1,97 @@
+// 공통 타입 (담당: 준희) — 칸 이름은 supabase/schema.sql과 똑같이 유지한다.
+
+export type WorkType = "book" | "movie" | "drama" | "musical" | "etc";
+
+/** 공통 작품 모양: WorkSearch와 lib/dummy.ts가 똑같이 이 모양을 넘긴다 */
+export type Work = {
+  id: string;
+  title: string;
+  creator: string | null; // 저자 / 감독
+  type: WorkType;
+  cover_url: string | null;
+};
+
+export type Profile = {
+  id: string;
+  nickname: string | null;
+  avatar_url: string | null;
+  preference: string | null; // 취향 소개글
+  openchat_url: string | null; // 카카오 오픈채팅 링크
+  onboarded: boolean;
+};
+
+export type Rating = 1 | 3 | 5; // 별로였다 1 / 그저 그랬다 3 / 좋았다 5
+
+export type UserWork = {
+  user_id: string;
+  work_id: string;
+  rating: Rating | null;
+};
+
+export type Post = {
+  id: string;
+  author_id: string;
+  work_id: string | null;
+  content: string;
+  created_at: string;
+};
+
+export type Comment = {
+  id: string;
+  post_id: string;
+  author_id: string;
+  content: string;
+  created_at: string;
+};
+
+export type Match = {
+  id: string;
+  user_a: string;
+  user_b: string;
+  work_id: string | null;
+  match_type: "common" | "different" | "direct";
+  ai_summary: string | null;
+  created_at: string;
+};
+
+/** 앱 내 채팅 메시지 (매칭 하나 = 대화방 하나) */
+export type Message = {
+  id: string;
+  match_id: string;
+  sender_id: string;
+  content: string;
+  created_at: string;
+};
+
+/** 피드·글 상세에서 쓰는 모양. Supabase 조회:
+ *  .from('posts').select('*, author:profiles(*), work:works(*), comments(count)')
+ */
+export type PostWithRelations = Post & {
+  author: Profile;
+  work: Work | null;
+  comment_count: number;
+};
+
+/** app/api/search 응답 한 줄 */
+export type SearchResult = {
+  source: "kakao" | "tmdb";
+  external_id: string;
+  title: string;
+  creator: string | null;
+  type: WorkType;
+  cover_url: string | null;
+};
+
+export const RATING_LABEL: Record<Rating, string> = {
+  5: "좋았다",
+  3: "그저 그랬다",
+  1: "별로였다",
+};
+
+export const WORK_TYPE_LABEL: Record<WorkType, string> = {
+  book: "책",
+  movie: "영화",
+  drama: "드라마",
+  musical: "뮤지컬",
+  etc: "기타",
+};
