@@ -106,6 +106,7 @@ export default function WorkSearch({ onSelect, type }: Props) {
   const isCurrent = searchedQuery === `${activeTab}:${trimmed}`;
   const showResults = trimmed !== "" && isCurrent && !loading;
   const hasMovieResults = showResults && results.some((r) => r.source === "tmdb");
+  const hasBookResults = showResults && results.some((r) => r.source === "kakao");
 
   return (
     <div className="flex flex-col gap-3">
@@ -179,6 +180,10 @@ export default function WorkSearch({ onSelect, type }: Props) {
       {hasMovieResults && (
         // TMDB 이용 조건: 영화·드라마 정보 출처 표시 (정식 영어 문구 + 로고는 내 프로필 "앱 정보"에 있음)
         <p className="text-[11px] text-gray-400">영화 정보 제공: TMDB</p>
+      )}
+      {hasBookResults && (
+        // 책 정보 출처 표시 (카카오 책 검색 API). 내 프로필 "앱 정보"에도 같은 표기가 있음
+        <p className="text-[11px] text-gray-400">책 정보 제공: Kakao</p>
       )}
     </div>
   );
