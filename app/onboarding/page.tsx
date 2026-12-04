@@ -1,11 +1,39 @@
-// 자리 표시 화면 (빌드 통과용). 기능 명세: app/onboarding/README.md
+// 처음 설정 화면 (담당: 하연). 기능 명세: app/onboarding/README.md
+// - 로그인 안 했으면 /login, 이미 마쳤으면(profiles.onboarded) 홈으로 보낸다.
+// - 로그인 쿠키를 읽으므로 <Suspense> 안에서 확인한다 (cacheComponents 규칙).
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import OnboardingFlow from "./OnboardingFlow";
+import { generateNickname } from "./nickname";
+
+export const metadata: Metadata = { title: "시작하기 · BINGO" };
+
 export default function OnboardingPage() {
   return (
-    <main className="p-6">
-      <h1 className="text-xl font-bold">온보딩</h1>
-      <p className="mt-2 text-sm text-gray-500">
-        담당: 하연 · 자세한 내용은 app/onboarding/README.md
-      </p>
+    <main className="flex min-h-screen flex-col px-6 py-8">
+      <Suspense fallback={<p className="text-sm text-zinc-500">불러오는 중…</p>}>
+        <OnboardingGate />
+      </Suspense>
     </main>
   );
+}
+
+async function OnboardingGate() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("onboarded")
+    .eq("id", user.id)
+    .single();
+  if (profile?.onboarded) redirect("/");
+
+  // 닉네임은 서버에서 한 번 만들어 넘긴다 (브라우저와 서버가 서로 다른 값을 만들지 않게)
+  return <OnboardingFlow userId={user.id} initialNickname={generateNickname()} />;
 }
