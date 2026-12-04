@@ -75,7 +75,7 @@ export default async function ProfileView({ userId, meId }: Props) {
       </section>
 
       {/* 본 작품: 책 / 영화·드라마 탭 */}
-      <WatchedWorks works={watched} />
+      <WatchedWorks works={watched} myId={isMe ? meId : undefined} />
 
       {/* 쓴 글 */}
       <section className="mt-2 border-t-8 border-zinc-100 dark:border-zinc-900" aria-label="쓴 글">

@@ -71,7 +71,7 @@ export default function PasswordForm({ email, hasPassword }: { email: string | n
       console.error(error);
       setNotice({
         type: "error",
-        text: error.code === "weak_password" ? "비밀번호가 너무 쉬워요. 더 복잡하게 만들어 주세요" : "비밀번호를 바꾸지 못했어요. 다시 시도해 주세요",
+        text: error.code === "weak_password" ? "비밀번호가 너무 쉬워요. 더 복잡하게 만들어 주세요" : "비밀번호를 변경하지 못했어요. 다시 시도해 주세요",
       });
       return;
     }
@@ -80,21 +80,21 @@ export default function PasswordForm({ email, hasPassword }: { email: string | n
     setNext("");
     setConfirm("");
     setOpen(false);
-    setNotice({ type: "info", text: "비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 쓰세요" });
+    setNotice({ type: "info", text: "비밀번호를 변경했어요. 다음 로그인부터 새 비밀번호를 쓰세요" });
   }
 
   if (!open) {
     return (
-      <div className="mt-4">
+      <div className="mt-2">
         <button
           type="button"
           onClick={() => {
             setOpen(true);
             setNotice(null);
           }}
-          className="w-full rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
+          className="text-xs text-zinc-500 underline underline-offset-2"
         >
-          비밀번호 바꾸기
+          비밀번호 변경
         </button>
         {notice && (
           <p className={`mt-2 text-sm ${notice.type === "error" ? "text-red-600" : "text-emerald-700 dark:text-emerald-400"}`}>
@@ -107,7 +107,7 @@ export default function PasswordForm({ email, hasPassword }: { email: string | n
 
   return (
     <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
-      <h3 className="text-sm font-semibold">비밀번호 바꾸기</h3>
+      <h3 className="text-sm font-semibold">비밀번호 변경</h3>
       <input
         type="password"
         autoComplete="current-password"
@@ -161,7 +161,7 @@ export default function PasswordForm({ email, hasPassword }: { email: string | n
           disabled={!canSubmit}
           className="flex-1 rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-50"
         >
-          {saving ? "바꾸는 중…" : "비밀번호 바꾸기"}
+          {saving ? "변경하는 중…" : "비밀번호 변경"}
         </button>
       </div>
     </form>
