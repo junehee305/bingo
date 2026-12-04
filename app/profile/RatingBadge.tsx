@@ -15,6 +15,26 @@ const MOUTH: Record<Rating, string> = {
   1: "M8 16.5c1-1.3 2.3-2 4-2s3 .7 4 2", // 찡그림
 };
 
+/** 평가 전 표시: 표정 아이콘과 같은 14px 동그라미 + 같은 선 굵기, 회색 */
+export function UnratedIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden
+      className="shrink-0 text-zinc-400 dark:text-zinc-500"
+    >
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M12 7.5v9M7.5 12h9" />
+    </svg>
+  );
+}
+
 export default function RatingBadge({ rating }: { rating: Rating }) {
   return (
     <span className={`inline-flex items-center gap-1 text-xs ${COLOR[rating]}`}>
