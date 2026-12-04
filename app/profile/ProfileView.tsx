@@ -1,51 +1,75 @@
 // 프로필 화면 본문 (담당: 하연) — /profile, /profile/[id]가 같이 쓴다.
-// 지금은 lib/dummy.ts 더미 데이터. DB 연결 시 getDummy… 함수를 Supabase 조회로 바꾼다. (app/profile/README.md)
+// 서버에서 profiles · user_works+works · posts(남길 담당, 읽기만)를 읽어 보여 준다.
+// 로그인 쿠키를 읽으므로 부르는 쪽에서 <Suspense>로 감싼다.
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import Avatar from "@/components/Avatar";
 import ChatButton from "@/components/ChatButton";
 import PostCard from "@/components/PostCard";
-import { DUMMY_ME_ID, getDummyChatIdWith, getDummyPostsByAuthor, getDummyProfile, getDummyWatched } from "@/lib/dummy";
+import { getDummyChatIdWith } from "@/lib/dummy";
+import { MyProfilePhoto } from "./AvatarPicker";
+import { getPostsByAuthor, getProfile, getWatched } from "./data";
+import ProfilePhoto from "./ProfilePhoto";
 import WatchedWorks from "./WatchedWorks";
 
-type Props = { userId: string; isMe: boolean };
+type Props = { userId: string; meId: string };
 
-export default function ProfileView({ userId, isMe }: Props) {
-  const profile = getDummyProfile(userId);
+export default async function ProfileView({ userId, meId }: Props) {
+  const isMe = userId === meId;
+  const [profile, watched, posts] = await Promise.all([
+    getProfile(userId),
+    getWatched(userId),
+    getPostsByAuthor(userId),
+  ]);
   if (!profile) notFound();
 
-  const watched = getDummyWatched(userId);
-  const posts = getDummyPostsByAuthor(userId);
+  const name = profile.nickname ?? "이름 없음";
 
   return (
     <>
-      {/* 윗부분: 아이콘 · 닉네임 · 소개글 · 버튼 */}
+      {/* 윗부분: 사진 · 닉네임 · 소개글 · 버튼 */}
       <section className="px-4 pt-6 pb-5">
         <div className="flex items-center gap-4">
-          <Avatar size={64} label={profile.nickname ?? undefined} />
+          {isMe ? (
+            <MyProfilePhoto
+              userId={profile.id}
+              avatarUrl={profile.avatar_url}
+              nickname={profile.nickname}
+              works={watched}
+            />
+          ) : (
+            <ProfilePhoto src={profile.avatar_url} size={64} label={name} />
+          )}
           <div className="min-w-0">
-            <h2 className="truncate text-xl font-bold">{profile.nickname ?? "이름 없음"}</h2>
+            <h2 className="truncate text-xl font-bold">{name}</h2>
             <p className="mt-0.5 text-xs text-zinc-500">
               본 작품 {watched.length} · 쓴 글 {posts.length}
             </p>
           </div>
         </div>
-        {profile.preference && (
-          <p className="mt-4 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300">
+
+        {profile.preference ? (
+          <p className="mt-4 text-sm leading-relaxed break-words text-zinc-700 dark:text-zinc-300">
             {profile.preference}
           </p>
+        ) : (
+          isMe && (
+            <p className="mt-4 text-sm text-zinc-500">
+              아직 취향 소개가 없어요. 프로필 수정에서 적어 보세요
+            </p>
+          )
         )}
+
         <div className="mt-4">
           {isMe ? (
-            <button
-              type="button"
-              disabled
-              className="w-full rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold disabled:opacity-60 dark:border-zinc-700"
-              title="아직 준비 중이에요"
+            <Link
+              href="/profile/edit"
+              className="block w-full rounded-lg border border-zinc-300 py-2.5 text-center text-sm font-semibold dark:border-zinc-700"
             >
-              프로필 수정 (준비 중)
-            </button>
+              프로필 수정
+            </Link>
           ) : (
-            <ChatButton matchId={getDummyChatIdWith(DUMMY_ME_ID, profile.id)} />
+            // 채팅 DB 연결 전이라 대화방 id는 더미 규칙을 쓴다 (남길·준희 작업)
+            <ChatButton matchId={getDummyChatIdWith(meId, profile.id)} />
           )}
         </div>
       </section>
@@ -61,7 +85,7 @@ export default function ProfileView({ userId, isMe }: Props) {
         {posts.length > 0 ? (
           posts.map((post) => <PostCard key={post.id} post={post} />)
         ) : (
-          <p className="px-4 py-10 text-center text-sm text-zinc-500">아직 쓴 글이 없어요.</p>
+          <p className="px-4 py-10 text-center text-sm text-zinc-500">아직 쓴 글이 없어요</p>
         )}
       </section>
     </>

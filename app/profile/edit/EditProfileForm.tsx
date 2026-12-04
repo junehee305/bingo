@@ -1,0 +1,160 @@
+"use client";
+// 프로필 수정 폼 (담당: 하연): 사진 · 닉네임 · 취향 한 줄 → profiles 저장
+import { useLayoutEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { createClient } from "@/lib/supabase/client";
+import type { Profile, Work } from "@/lib/types";
+import { NICKNAME_MAX, NICKNAME_MIN, nicknameProblem } from "@/app/onboarding/nickname";
+import { CoverPickerSheet } from "../AvatarPicker";
+import ProfilePhoto from "../ProfilePhoto";
+
+const PREFERENCE_MAX = 100; // 온보딩 3단계와 같은 길이
+const DUPLICATE_NICKNAME = "이미 사용 중인 닉네임이에요";
+
+const inputClass =
+  "w-full rounded-lg border border-zinc-300 bg-transparent px-4 py-3 text-[15px] outline-none focus:border-foreground dark:border-zinc-700";
+
+type Props = { profile: Profile; works: Work[] };
+
+export default function EditProfileForm({ profile, works }: Props) {
+  const router = useRouter();
+  const [avatarUrl, setAvatarUrl] = useState(profile.avatar_url);
+  const [nickname, setNickname] = useState(profile.nickname ?? "");
+  const [preference, setPreference] = useState(profile.preference ?? "");
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [nicknameError, setNicknameError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  // 다른 화면에 갔다 돌아와도 "저장 중" · 열린 창이 남지 않게 (Next.js가 화면 상태를 보관하기 때문)
+  useLayoutEffect(
+    () => () => {
+      setSaving(false);
+      setPickerOpen(false);
+    },
+    [],
+  );
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    const trimmed = nickname.trim();
+    const problem = nicknameProblem(trimmed);
+    if (problem) {
+      setNicknameError(problem);
+      return;
+    }
+
+    setSaving(true);
+    setNicknameError(null);
+    setSaveError(null);
+    const supabase = createClient();
+
+    // 닉네임 중복 확인 (나 말고 같은 닉네임이 있는지)
+    const { count, error: checkError } = await supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true })
+      .eq("nickname", trimmed)
+      .neq("id", profile.id);
+    if (checkError) {
+      setSaving(false);
+      setSaveError("저장하지 못했어요. 다시 시도해 주세요");
+      return;
+    }
+    if (count && count > 0) {
+      setSaving(false);
+      setNicknameError(DUPLICATE_NICKNAME);
+      return;
+    }
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({ nickname: trimmed, preference: preference.trim() || null, avatar_url: avatarUrl })
+      .eq("id", profile.id);
+
+    if (error) {
+      console.error(error);
+      setSaving(false);
+      if (error.code === "23505") setNicknameError(DUPLICATE_NICKNAME);
+      else setSaveError("저장하지 못했어요. 다시 시도해 주세요");
+      return;
+    }
+
+    router.push("/profile");
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5 px-4 py-6">
+      {/* 사진 */}
+      <div className="flex flex-col items-center gap-2">
+        <button type="button" onClick={() => setPickerOpen(true)} className="rounded-full" aria-label="프로필 사진 바꾸기">
+          <ProfilePhoto src={avatarUrl} size={88} label={nickname || undefined} />
+        </button>
+        <button type="button" onClick={() => setPickerOpen(true)} className="text-sm font-medium text-zinc-600 underline dark:text-zinc-300">
+          사진 바꾸기
+        </button>
+      </div>
+      <CoverPickerSheet
+        open={pickerOpen}
+        onClose={() => setPickerOpen(false)}
+        works={works}
+        selected={avatarUrl}
+        onPick={(url) => {
+          setAvatarUrl(url);
+          setPickerOpen(false);
+        }}
+      />
+
+      {/* 닉네임 */}
+      <div>
+        <label htmlFor="nickname" className="mb-1 block text-sm font-medium">
+          닉네임
+        </label>
+        <input
+          id="nickname"
+          type="text"
+          value={nickname}
+          onChange={(e) => {
+            setNickname(e.target.value);
+            setNicknameError(null);
+          }}
+          maxLength={NICKNAME_MAX + 5}
+          className={inputClass}
+        />
+        <p className="mt-1 text-xs text-zinc-500">
+          {NICKNAME_MIN}~{NICKNAME_MAX}자 · 지금 {nickname.trim().length}자
+        </p>
+        {nicknameError && <p className="mt-1 text-sm text-red-600">{nicknameError}</p>}
+      </div>
+
+      {/* 취향 한 줄 */}
+      <div>
+        <label htmlFor="preference" className="mb-1 block text-sm font-medium">
+          취향 한 줄
+        </label>
+        <input
+          id="preference"
+          type="text"
+          value={preference}
+          onChange={(e) => setPreference(e.target.value)}
+          maxLength={PREFERENCE_MAX}
+          placeholder="예: 여운이 긴 결말과 담담한 성장 이야기를 좋아해요"
+          className={inputClass}
+        />
+        <p className="mt-1 text-xs text-zinc-500">
+          {preference.length}/{PREFERENCE_MAX} · 비워 두어도 괜찮아요
+        </p>
+      </div>
+
+      {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+
+      <button
+        type="submit"
+        disabled={saving}
+        className="rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-50"
+      >
+        {saving ? "저장하는 중…" : "저장"}
+      </button>
+    </form>
+  );
+}

@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import LogoutButton from "@/components/LogoutButton";
-import { DUMMY_ME_ID } from "@/lib/dummy";
+import { getCurrentUser } from "./data";
+import ProfileSkeleton from "./ProfileSkeleton";
 import ProfileView from "./ProfileView";
 
 export const metadata: Metadata = { title: "내 프로필 · BINGO" };
 
 // 내 프로필 (담당: 하연). 기능 명세: app/profile/README.md
-// 지금은 더미 사용자(DUMMY_ME_ID)를 "나"로 보여 준다.
-// 로그인 연결 시: supabase.auth.getUser()로 내 id를 얻고, 그 부분을 <Suspense>로 감싼다.
+// 로그인 쿠키를 읽으므로 <Suspense> 안에서 내 id를 확인한다 (cacheComponents 규칙).
 export default function MyProfilePage() {
   return (
     <main>
@@ -15,7 +17,15 @@ export default function MyProfilePage() {
         <h1 className="text-base font-semibold">내 프로필</h1>
         <LogoutButton />
       </header>
-      <ProfileView userId={DUMMY_ME_ID} isMe />
+      <Suspense fallback={<ProfileSkeleton />}>
+        <MyProfile />
+      </Suspense>
     </main>
   );
+}
+
+async function MyProfile() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return <ProfileView userId={user.id} meId={user.id} />;
 }

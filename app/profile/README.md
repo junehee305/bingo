@@ -13,18 +13,20 @@
 - 두 화면이 같은 내용을 보여 주므로 이 폴더 안에 공용 컴포넌트(예: `app/profile/ProfileView.tsx`)를 만들어 함께 쓴다.
 
 ## 구현할 기능 (우선순위 순 체크리스트)
-- [ ] **윗부분**: 프로필 아이콘(`components/Avatar`, 우선 하나로 통일) + 닉네임 + 취향 소개글(`preference`)
-- [ ] 없는 id면 "사용자를 찾을 수 없어요" (Next.js `notFound()`)
-- [ ] **다른 사람 프로필**: "대화하기" 버튼 (`components/ChatButton`) → 앱 내 대화창 `/chat/[matchId]`
-- [ ] **내 프로필**: "프로필 수정" → 닉네임 · 소개글 수정
-  - [ ] 닉네임 중복 확인 (온보딩과 같은 규칙)
-- [ ] **본 작품**: 책 / 영화·드라마 탭
+- [x] **윗부분**: 프로필 사진 + 닉네임 + 취향 소개글(`preference`)
+  - [x] 프로필 사진: 내가 본 작품 표지 중 하나를 골라 `profiles.avatar_url`에 저장 (없으면 기본 아이콘, `ProfilePhoto` · `AvatarPicker`)
+- [x] 없는 id면 "사용자를 찾을 수 없어요" (Next.js `notFound()`)
+- [x] **다른 사람 프로필**: "대화하기" 버튼 (`components/ChatButton`) → 앱 내 대화창 `/chat/[matchId]`
+- [x] **내 프로필**: "프로필 수정"(`/profile/edit`) → 사진 · 닉네임 · 소개글 수정
+  - [x] 닉네임 중복 확인 (온보딩과 같은 규칙)
+  - [x] 로그인 정보(이메일) 보기 + 비밀번호 바꾸기 (현재 비밀번호 확인 후 변경)
+- [x] **본 작품**: 책 / 영화·드라마 탭
   - 책 탭: `works.type = 'book'`
   - 영화·드라마 탭: `works.type`이 `'movie'` 또는 `'drama'`
-  - [ ] 표지 격자 (`components/WorkCover`) + 평가 표시 (5 좋았다 / 3 그저 그랬다 / 1 별로였다 / 없으면 표시 안 함)
-  - [ ] 작품 누르면 `/board/work/[workId]` (남길의 작품별 게시판)
-  - [ ] 본 작품이 없으면 빈 상태 문구
-- [ ] **쓴 글**: 아래로 스크롤하면 이 사람이 쓴 글 최신순 (`components/PostCard`), 누르면 `/board/[postId]`
+  - [x] 표지 격자 (`components/WorkCover`) + 평가 표시 (표정 아이콘 `RatingBadge`) (5 좋았다 / 3 그저 그랬다 / 1 별로였다 / 없으면 표시 안 함)
+  - [x] 작품 누르면 `/board/work/[workId]` (남길의 작품별 게시판)
+  - [x] 본 작품이 없으면 빈 상태 문구
+- [x] **쓴 글**: 아래로 스크롤하면 이 사람이 쓴 글 최신순 (`components/PostCard`), 누르면 `/board/[postId]`
   - 처음엔 20개, 더 보기는 나중에
 - [x] 내 프로필에서 로그아웃 버튼 (`components/LogoutButton`, 상단 바 오른쪽)
 
@@ -33,7 +35,7 @@
   - `profiles.id`, `profiles.nickname`, `profiles.avatar_url`, `profiles.preference`
   - `user_works.user_id`, `user_works.work_id`, `user_works.rating` + `works.id`, `works.title`, `works.creator`, `works.type`, `works.cover_url`
   - `posts.id`, `posts.author_id`, `posts.work_id`, `posts.content`, `posts.created_at` (where `author_id` = 이 사람)
-- 쓰기 (내 프로필만): `profiles.nickname`, `profiles.preference`
+- 쓰기 (내 프로필만): `profiles.nickname`, `profiles.preference`, `profiles.avatar_url`
 
 ## 가져다 쓰는 것 (components/, lib/)
 - `components/Avatar.tsx`, `components/WorkCover.tsx`, `components/PostCard.tsx`, `components/ChatButton.tsx`
