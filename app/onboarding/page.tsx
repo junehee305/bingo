@@ -4,6 +4,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import OnboardingFlow from "./OnboardingFlow";
 import { generateNickname } from "./nickname";
@@ -21,6 +22,8 @@ export default function OnboardingPage() {
 }
 
 async function OnboardingGate() {
+  // 요청 때만 실행: Supabase 로그인 확인이 안에서 Date.now()를 쓰고, 닉네임은 Math.random()으로 만든다
+  await connection();
   const supabase = await createClient();
   const {
     data: { user },
