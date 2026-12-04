@@ -11,27 +11,29 @@
 검색 화면(검색창 · 결과 목록 · 저장)은 `components/WorkSearch.tsx`가 맡는다 ([components/README.md](../../../components/README.md) 참고).
 
 ## 구현할 기능 (우선순위 순 체크리스트)
-- [ ] 주소에서 `q`, `type` 읽기 (`request.nextUrl.searchParams` 또는 `new URL(request.url).searchParams`)
+- [x] 주소에서 `q`, `type` 읽기 (`request.nextUrl.searchParams` 또는 `new URL(request.url).searchParams`)
   - `q`가 비었거나 `type`이 `book`/`movie`가 아니면 `400` + 안내 메시지
-- [ ] **book**: 카카오 책 검색 API
+- [x] **book**: 카카오 책 검색 API
   - 키: `process.env.KAKAO_REST_API_KEY` (헤더 `Authorization: KakaoAK <키>`)
   - `external_id` = ISBN (카카오는 "ISBN10 ISBN13" 두 개를 공백으로 주므로 하나로 정해서 쓰기, 예: 13자리 우선)
   - `creator` = 저자 목록을 ", "로 합치기
   - `type` = `'book'`
-- [ ] **movie**: TMDB 영화 + TV 검색 (multi 검색 또는 movie · tv 각각)
+- [x] **movie**: TMDB 영화 + TV 검색 (multi 검색 또는 movie · tv 각각)
   - 키: `process.env.TMDB_API_KEY`
   - `external_id` = `"movie:123"` / `"tv:456"` (영화와 TV의 id가 겹칠 수 있어서 접두어를 붙인다)
   - `type` = 영화는 `'movie'`, TV는 `'drama'`
   - `cover_url` = 포스터 경로 앞에 TMDB 이미지 주소를 붙인 전체 주소
   - `creator` = 감독(영화) / 제작자(TV). 검색 결과에 없으면 비워 두거나 상세 조회 (느려지면 비워 둠)
   - 한국어 결과: `language=ko-KR`
-- [ ] 결과를 아래 모양의 목록으로 통일해서 반환: `{ results: SearchResult[] }`
+- [x] 결과를 아래 모양의 목록으로 통일해서 반환: `{ results: SearchResult[] }`
   ```ts
   { source: 'kakao' | 'tmdb', external_id: string, title: string, creator: string | null, type: 'book' | 'movie' | 'drama', cover_url: string | null }
   ```
-- [ ] 외부 API가 실패하면 `502` + `{ results: [], error: '...' }`
-- [ ] 결과 개수 제한 (예: 최대 20개)
+- [x] 외부 API가 실패하면 `502` + `{ results: [], error: '...' }`
+  - 키가 없으면 `503` + `{ results: [], error: '검색 키가 설정되지 않았어요', code: 'NO_KEY' }`
+- [x] 결과 개수 제한 (예: 최대 20개)
 - [ ] TMDB 출처 표기: 결과 목록 아래 "This product uses the TMDB API but is not endorsed or certified by TMDB." 문구 + 로고 (WorkSearch 화면에 표시)
+  - 문구는 표시 완료, 로고는 아직
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기 · 쓰기: 없음 (외부 API만 호출)

@@ -1,0 +1,186 @@
+"use client";
+// 작품 검색창 (담당: 하연). 온보딩 · 새 글 쓰기 등 여러 화면에서 재사용한다.
+// 사용: <WorkSearch onSelect={(work) => ...} />  (type="book" 또는 "movie"를 주면 탭 고정)
+// - 검색은 서버 API(/api/search)가 한다. 이 파일에는 API 키가 없다.
+// - 고른 작품은 works에 저장하고(이미 있으면 기존 작품 사용), 저장된 Work를 onSelect로 넘긴다.
+import { useEffect, useState } from "react";
+import WorkCover from "@/components/WorkCover";
+import { createClient } from "@/lib/supabase/client";
+import { WORK_TYPE_LABEL, type SearchResult, type Work } from "@/lib/types";
+
+type SearchType = "book" | "movie";
+
+type Props = {
+  onSelect: (work: Work) => void;
+  type?: SearchType;
+};
+
+const TABS: { value: SearchType; label: string }[] = [
+  { value: "book", label: "책" },
+  { value: "movie", label: "영화·드라마" },
+];
+
+const DEBOUNCE_MS = 400; // 타자를 멈추고 이만큼 기다렸다가 검색
+
+export default function WorkSearch({ onSelect, type }: Props) {
+  const [tab, setTab] = useState<SearchType>(type ?? "book");
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [searchedQuery, setSearchedQuery] = useState(""); // 결과가 어떤 검색어 것인지
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const activeTab = type ?? tab;
+  const trimmed = query.trim();
+
+  useEffect(() => {
+    if (!trimmed) return;
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(
+          `/api/search?q=${encodeURIComponent(trimmed)}&type=${activeTab}`,
+          { signal: controller.signal },
+        );
+        const data: { results: SearchResult[]; error?: string } = await res.json();
+        setResults(data.results ?? []);
+        setError(res.ok ? null : (data.error ?? "검색하지 못했어요"));
+      } catch (e) {
+        if (controller.signal.aborted) return; // 새 검색어가 들어와서 취소된 요청
+        console.error(e);
+        setResults([]);
+        setError("검색하지 못했어요. 인터넷 연결을 확인해 주세요");
+      }
+      setSearchedQuery(`${activeTab}:${trimmed}`);
+      setLoading(false);
+    }, DEBOUNCE_MS);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [trimmed, activeTab]);
+
+  async function handleSelect(result: SearchResult) {
+    const key = `${result.source}:${result.external_id}`;
+    setSavingId(key);
+    setSaveError(null);
+
+    const supabase = createClient();
+    // 1) 저장하되, 같은 (source, external_id)가 이미 있으면 아무것도 안 함 (중복 방지)
+    const { error: insertError } = await supabase.from("works").upsert(
+      {
+        title: result.title,
+        creator: result.creator,
+        type: result.type,
+        cover_url: result.cover_url,
+        source: result.source,
+        external_id: result.external_id,
+      },
+      { onConflict: "source,external_id", ignoreDuplicates: true },
+    );
+    // 2) 새로 만들었든 원래 있었든, 그 작품을 다시 조회해서 id를 받는다
+    const { data, error: selectError } = insertError
+      ? { data: null, error: insertError }
+      : await supabase
+          .from("works")
+          .select("id, title, creator, type, cover_url")
+          .eq("source", result.source)
+          .eq("external_id", result.external_id)
+          .single();
+
+    setSavingId(null);
+    if (selectError || !data) {
+      console.error(selectError);
+      setSaveError("작품을 저장하지 못했어요. 로그인했는지 확인해 주세요");
+      return;
+    }
+    onSelect(data as Work);
+  }
+
+  const isCurrent = searchedQuery === `${activeTab}:${trimmed}`;
+  const showResults = trimmed !== "" && isCurrent && !loading;
+  const hasMovieResults = showResults && results.some((r) => r.source === "tmdb");
+
+  return (
+    <div className="flex flex-col gap-3">
+      {!type && (
+        <div className="flex gap-2" role="tablist">
+          {TABS.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.value}
+              onClick={() => setTab(t.value)}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                tab === t.value ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        placeholder={activeTab === "book" ? "책 제목이나 저자로 검색" : "영화·드라마 제목으로 검색"}
+        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-900"
+      />
+
+      {trimmed !== "" && (loading || !isCurrent) && (
+        <p className="text-sm text-gray-500">검색하는 중…</p>
+      )}
+      {showResults && error && <p className="text-sm text-red-600">{error}</p>}
+      {showResults && !error && results.length === 0 && (
+        <p className="text-sm text-gray-500">검색 결과가 없어요</p>
+      )}
+      {saveError && <p className="text-sm text-red-600">{saveError}</p>}
+
+      {showResults && results.length > 0 && (
+        <ul className="flex flex-col divide-y divide-gray-100">
+          {results.map((r) => {
+            const key = `${r.source}:${r.external_id}`;
+            return (
+              <li key={key}>
+                <button
+                  type="button"
+                  onClick={() => handleSelect(r)}
+                  disabled={savingId !== null}
+                  className="flex w-full items-center gap-3 py-2 text-left disabled:opacity-50"
+                >
+                  <WorkCover
+                    work={{ id: key, title: r.title, creator: r.creator, type: r.type, cover_url: r.cover_url }}
+                    size="sm"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium">{r.title}</span>
+                    <span className="block truncate text-xs text-gray-500">
+                      {WORK_TYPE_LABEL[r.type]}
+                      {r.creator ? ` · ${r.creator}` : ""}
+                    </span>
+                  </span>
+                  {savingId === key && <span className="text-xs text-gray-500">저장 중…</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {hasMovieResults && (
+        <p className="text-[11px] text-gray-400">
+          This product uses the TMDB API but is not endorsed or certified by TMDB.
+        </p>
+      )}
+    </div>
+  );
+}
