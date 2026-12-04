@@ -1,0 +1,61 @@
+"use server";
+// 게시판 저장 · 삭제 (담당: 남길). Server Action: 브라우저 화면에서 부르지만 서버에서 실행된다.
+// 본인 확인은 DB 보안 규칙(RLS)이 한 번 더 막아 준다: 글 · 댓글은 author_id = 나 일 때만 저장, 내 댓글만 삭제.
+import { refresh } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { COMMENT_MAX, POST_MAX } from "./limits";
+
+type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
+
+async function getSupabaseAndMe() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return { supabase, myId: data?.claims?.sub ?? null };
+}
+
+/** 새 글 저장 → 새 글 id를 돌려준다 */
+export async function createPost(workId: string, content: string): Promise<Result<{ id: string }>> {
+  const text = content.trim();
+  if (!workId) return { ok: false, error: "작품을 골라 주세요." };
+  if (text.length < 1 || text.length > POST_MAX) return { ok: false, error: `감상은 1-${POST_MAX}자로 적어 주세요.` };
+
+  const { supabase, myId } = await getSupabaseAndMe();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  const { data, error } = await supabase
+    .from("posts")
+    .insert({ author_id: myId, work_id: workId, content: text })
+    .select("id")
+    .single();
+  if (error || !data) return { ok: false, error: "등록하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  return { ok: true, data: { id: data.id as string } };
+}
+
+/** 댓글 저장 → 화면(댓글 목록 · 댓글 수)을 새로 그린다 */
+export async function createComment(postId: string, content: string): Promise<Result> {
+  const text = content.trim();
+  if (text.length < 1 || text.length > COMMENT_MAX) return { ok: false, error: `댓글은 1-${COMMENT_MAX}자로 적어 주세요.` };
+
+  const { supabase, myId } = await getSupabaseAndMe();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  const { error } = await supabase.from("comments").insert({ post_id: postId, author_id: myId, content: text });
+  if (error) return { ok: false, error: "댓글을 등록하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  refresh();
+  return { ok: true, data: null };
+}
+
+/** 내 댓글 삭제 (남의 댓글은 DB 보안 규칙이 막아서 지워지지 않는다) */
+export async function deleteComment(commentId: string): Promise<Result> {
+  const { supabase, myId } = await getSupabaseAndMe();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  const { error, count } = await supabase
+    .from("comments")
+    .delete({ count: "exact" })
+    .eq("id", commentId)
+    .eq("author_id", myId);
+  if (error || count === 0) return { ok: false, error: "댓글을 삭제하지 못했어요." };
+  refresh();
+  return { ok: true, data: null };
+}

@@ -1,0 +1,87 @@
+"use client";
+// 댓글 입력창 (담당: 남길). 하단 탭 바로 위에 고정된다.
+// 하단 탭(components/BottomTab, 준희)은 건드리지 않고, 탭 높이(약 45px)만큼 띄워서 붙인다.
+// → 하단 탭 높이가 바뀌면 아래 TAB_HEIGHT도 같이 바꿔야 한다.
+import { useRef, useState, useTransition, type FormEvent } from "react";
+import { createComment } from "../actions";
+import { COMMENT_MAX } from "../limits";
+
+const TAB_HEIGHT = 45; // px
+const MAX_HEIGHT = 96; // 입력칸이 늘어나는 최대 높이 (약 4줄)
+
+export default function CommentForm({ postId }: { postId: string }) {
+  const [content, setContent] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, startSubmit] = useTransition();
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const length = content.trim().length;
+  const canSubmit = length >= 1 && content.length <= COMMENT_MAX && !submitting;
+
+  /** 내용에 맞춰 입력칸 높이를 늘리고 줄인다 (최대 약 4줄, 넘으면 안에서 스크롤) */
+  function resize() {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
+  }
+
+  function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!canSubmit) return;
+    setError(null);
+    startSubmit(async () => {
+      const result = await createComment(postId, content);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setContent("");
+      requestAnimationFrame(resize);
+    });
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="fixed inset-x-0 z-10 border-t border-zinc-200 bg-background/95 backdrop-blur dark:border-zinc-800"
+      style={{ bottom: TAB_HEIGHT }}
+    >
+      <div className="mx-auto max-w-md px-4 py-2">
+        {error && (
+          <p role="alert" className="pb-1.5 text-xs text-red-600">
+            {error}
+          </p>
+        )}
+        {content.length > COMMENT_MAX && (
+          <p className="pb-1.5 text-xs text-red-600">
+            {content.length.toLocaleString()} / {COMMENT_MAX.toLocaleString()}자
+          </p>
+        )}
+        <div className="flex items-end gap-2">
+          <textarea
+            ref={textareaRef}
+            value={content}
+            onChange={(e) => {
+              setContent(e.target.value);
+              resize();
+            }}
+            rows={1}
+            disabled={submitting}
+            placeholder="생각을 남겨 보세요"
+            aria-label="댓글 입력"
+            className="min-w-0 flex-1 resize-none rounded-2xl border border-zinc-300 bg-transparent px-3 py-2 text-sm leading-5 outline-none focus:border-foreground dark:border-zinc-700"
+            style={{ maxHeight: MAX_HEIGHT }}
+          />
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className="h-9 shrink-0 rounded-full bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-30"
+          >
+            {submitting ? "등록 중" : "등록"}
+          </button>
+        </div>
+      </div>
+    </form>
+  );
+}

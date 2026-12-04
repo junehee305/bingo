@@ -4,12 +4,11 @@ import { notFound } from "next/navigation";
 import BackHeader from "@/components/BackHeader";
 import PostCard from "@/components/PostCard";
 import WorkCover from "@/components/WorkCover";
-import { getDummyPostsByWork, getDummyRatingSummary, getDummyWork } from "@/lib/dummy";
 import { RATING_LABEL, WORK_TYPE_LABEL, type Rating } from "@/lib/types";
+import { getPostsByWork, getRatingSummary, getWork } from "../../queries";
 
 // 작품별 게시판 (담당: 남길). 기능 명세: app/board/README.md
-// 지금은 lib/dummy.ts 더미 데이터. DB 연결 시 getDummy… 함수를 Supabase 조회로 바꾼다.
-// 주소의 workId는 요청 때 정해지므로 <Suspense> 안에서 읽는다 (cacheComponents 규칙)
+// 주소의 workId와 DB 조회(로그인 쿠키)는 요청 때 정해지므로 <Suspense> 안에서 읽는다 (cacheComponents 규칙)
 export default function WorkBoardPage({ params }: PageProps<"/board/work/[workId]">) {
   return (
     <main>
@@ -23,11 +22,10 @@ export default function WorkBoardPage({ params }: PageProps<"/board/work/[workId
 
 async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">["params"] }) {
   const { workId } = await params;
-  const work = getDummyWork(workId);
+  const work = await getWork(workId);
   if (!work) notFound();
 
-  const posts = getDummyPostsByWork(workId);
-  const ratings = getDummyRatingSummary(workId);
+  const [posts, ratings] = await Promise.all([getPostsByWork(workId), getRatingSummary(workId)]);
   const ratedCount = ratings[5] + ratings[3] + ratings[1];
 
   return (

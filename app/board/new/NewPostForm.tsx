@@ -1,15 +1,12 @@
 "use client";
 // 새 글 쓰기 폼 (담당: 남길)
-// 지금은 저장하지 않는다 (DB 연결 전). 연결 시 handleSubmit에서:
-//   supabase.from('posts').insert({ author_id: 내 id, work_id: work.id, content }).select('id').single()
-//   → router.push(`/board/${id}`)
-import { useState, type FormEvent } from "react";
-import Link from "next/link";
+// 등록: createPost(Server Action)로 posts에 저장 → /board/[새 postId]로 이동
+import { useState, useTransition, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import WorkCover from "@/components/WorkCover";
 import { WORK_TYPE_LABEL, type Work } from "@/lib/types";
-
-const MAX = 2000;
+import { createPost } from "../actions";
+import { POST_MAX as MAX } from "../limits";
 
 export default function NewPostForm({ works }: { works: Work[] }) {
   const router = useRouter();
@@ -20,18 +17,31 @@ export default function NewPostForm({ works }: { works: Work[] }) {
   const [picking, setPicking] = useState(!initialWork);
   const [query, setQuery] = useState("");
   const [content, setContent] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, startSubmit] = useTransition();
+  // 성공 후 이동하는 동안에도 다시 못 누르게 잠가 둔다
   const [submitted, setSubmitted] = useState(false);
+  const locked = submitting || submitted;
 
   const length = content.trim().length;
-  const canSubmit = !!work && length >= 1 && content.length <= MAX && !submitted;
+  const canSubmit = !!work && length >= 1 && content.length <= MAX && !locked;
   const filtered = works.filter((w) =>
     `${w.title} ${w.creator ?? ""}`.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!canSubmit) return;
-    setSubmitted(true); // 더미: 저장 대신 완료 안내만
+    if (!canSubmit || !work) return;
+    setError(null);
+    startSubmit(async () => {
+      const result = await createPost(work.id, content);
+      if (!result.ok) {
+        setError(result.error);
+        return;
+      }
+      setSubmitted(true);
+      router.push(`/board/${result.data.id}`);
+    });
   }
 
   return (
@@ -47,18 +57,14 @@ export default function NewPostForm({ works }: { works: Work[] }) {
           disabled={!canSubmit}
           className="rounded-full bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-30"
         >
-          등록
+          {locked ? "등록 중" : "등록"}
         </button>
       </header>
 
-      {submitted && work && (
-        <div role="status" className="m-4 rounded-lg bg-blue-50 p-4 text-sm text-blue-800 dark:bg-blue-950 dark:text-blue-200">
-          <p className="font-semibold">등록됐어요! (더미)</p>
-          <p className="mt-1">DB 연결 전이라 실제로 저장되지는 않아요.</p>
-          <Link href={`/board/work/${work.id}`} className="mt-2 inline-block font-semibold underline">
-            {work.title} 게시판으로 가기
-          </Link>
-        </div>
+      {error && (
+        <p role="alert" className="m-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
+          {error}
+        </p>
       )}
 
       {/* 1. 작품 고르기 */}
@@ -78,7 +84,7 @@ export default function NewPostForm({ works }: { works: Work[] }) {
             <button
               type="button"
               onClick={() => setPicking(true)}
-              disabled={submitted}
+              disabled={locked}
               className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-semibold dark:border-zinc-700"
             >
               바꾸기
@@ -121,7 +127,7 @@ export default function NewPostForm({ works }: { works: Work[] }) {
                 <li className="py-6 text-center text-sm text-zinc-500">찾는 작품이 없어요.</li>
               )}
             </ul>
-            <p className="mt-2 text-[11px] text-zinc-400">지금은 샘플 작품만 보여요. 작품 검색은 곧 연결돼요.</p>
+            <p className="mt-2 text-[11px] text-zinc-400">등록된 작품만 보여요. 새 작품 검색은 곧 연결돼요.</p>
           </div>
         )}
       </section>
@@ -135,7 +141,7 @@ export default function NewPostForm({ works }: { works: Work[] }) {
           id="content"
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          disabled={submitted}
+          disabled={locked}
           rows={10}
           placeholder={work ? `${work.title}, 어떻게 보셨나요? 좋았던 점도, 아쉬웠던 점도 솔직하게 적어 주세요.` : "먼저 작품을 골라 주세요."}
           className="mt-2 w-full resize-none rounded-lg border border-zinc-300 bg-transparent p-3 text-[15px] leading-relaxed outline-none focus:border-foreground dark:border-zinc-700"
