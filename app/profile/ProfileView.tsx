@@ -9,6 +9,7 @@ import { getDummyChatIdWith } from "@/lib/dummy";
 import { MyProfilePhoto } from "./AvatarPicker";
 import { getPostsByAuthor, getProfile, getWatched } from "./data";
 import ProfilePhoto from "./ProfilePhoto";
+import TmdbAttribution from "./TmdbAttribution";
 import WatchedWorks from "./WatchedWorks";
 
 type Props = { userId: string; meId: string };
@@ -88,6 +89,9 @@ export default async function ProfileView({ userId, meId }: Props) {
           <p className="px-4 py-10 text-center text-sm text-zinc-500">아직 쓴 글이 없어요</p>
         )}
       </section>
+
+      {/* 앱 정보: TMDB 출처 표시 (내 프로필에만) */}
+      {isMe && <TmdbAttribution />}
     </>
   );
 }

@@ -32,8 +32,9 @@
 - [x] 외부 API가 실패하면 `502` + `{ results: [], error: '...' }`
   - 키가 없으면 `503` + `{ results: [], error: '검색 키가 설정되지 않았어요', code: 'NO_KEY' }`
 - [x] 결과 개수 제한 (예: 최대 20개)
-- [ ] TMDB 출처 표기: 결과 목록 아래 "This product uses the TMDB API but is not endorsed or certified by TMDB." 문구 + 로고 (WorkSearch 화면에 표시)
-  - 문구는 표시 완료, 로고는 아직
+- [x] TMDB 출처 표기: 결과 목록 아래 "This product uses the TMDB API but is not endorsed or certified by TMDB." 문구 + 로고 (WorkSearch 화면에 표시)
+  - 정식 영어 문구 + TMDB 공식 로고: 내 프로필(`/profile`) 맨 아래 "앱 정보" (`app/profile/TmdbAttribution.tsx`, 로고 파일 `app/profile/tmdb-logo.svg`)
+  - 영화·드라마 검색 결과 아래: "영화 정보 제공: TMDB" 작은 글씨 (`components/WorkSearch.tsx`)
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기 · 쓰기: 없음 (외부 API만 호출)

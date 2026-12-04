@@ -177,9 +177,8 @@ export default function WorkSearch({ onSelect, type }: Props) {
       )}
 
       {hasMovieResults && (
-        <p className="text-[11px] text-gray-400">
-          This product uses the TMDB API but is not endorsed or certified by TMDB.
-        </p>
+        // TMDB 이용 조건: 영화·드라마 정보 출처 표시 (정식 영어 문구 + 로고는 내 프로필 "앱 정보"에 있음)
+        <p className="text-[11px] text-gray-400">영화 정보 제공: TMDB</p>
       )}
     </div>
   );
