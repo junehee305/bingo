@@ -148,7 +148,7 @@ export function MyProfilePhoto({ userId, avatarUrl, nickname, works }: MyPhotoPr
       >
         <ProfilePhoto src={current} size={64} label={nickname ?? undefined} />
         <span className="absolute -right-0.5 -bottom-0.5 flex h-6 w-6 items-center justify-center rounded-full border-2 border-background bg-foreground text-[11px] text-background">
-          ✎
+          <span className="inline-block -scale-x-100">✎</span>
         </span>
       </button>
       <CoverPickerSheet
