@@ -1,60 +1,86 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import ChatButton from "@/components/ChatButton";
 import WorkCover from "@/components/WorkCover";
-import { DUMMY_ME_ID, getDummyTodayMatches } from "@/lib/dummy";
 import { RATING_LABEL, type Rating } from "@/lib/types";
+import { getTodayMatches, type TodayMatch } from "./queries";
+import NextMatchButton from "./NextMatchButton";
+import ResetMatchesButton from "./ResetMatchesButton";
 
 export const metadata: Metadata = { title: "오늘의 매칭 · BINGO" };
 
 // 오늘의 매칭 (담당: 준희). 기능 명세: app/match/README.md
-// 지금은 lib/dummy.ts 더미 매칭, "나" = DUMMY_ME_ID.
-// DB 연결 시: matches에서 내가 user_a 또는 user_b이고 오늘(KST) 만든 것 조회 → <Suspense>로 감싼다.
-type MatchItem = ReturnType<typeof getDummyTodayMatches>[number];
+// matches에서 내가 user_a 또는 user_b이고 오늘(KST) 만든 AI 매칭을 조회 (app/match/queries.ts)
+// 매칭을 만드는 쪽: app/api/match (하루 1번)
+type MatchItem = TodayMatch;
 
 const TYPE_STYLE = {
-  different: { label: "다른 관점", className: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200" },
-  common: { label: "같은 관점", className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" },
+  different: { label: "다른 평가", className: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200" },
+  common: { label: "같은 평가", className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" },
+  taste: { label: "비슷한 취향", className: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200" },
   direct: { label: "대화 신청", className: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200" },
 } as const;
 
 const dateFormat = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "short", timeZone: "Asia/Seoul" });
 
 export default function MatchPage() {
-  const matches = getDummyTodayMatches(DUMMY_ME_ID);
-
   return (
     <main>
+      <Suspense fallback={<MatchSkeleton />}>
+        <TodayMatches />
+      </Suspense>
+
+      <p className="px-4 pb-6 text-center text-[11px] text-zinc-400">매칭은 매일 오전 9시에 새로 도착해요.</p>
+
+      {/* 테스트용: 로컬 개발 서버에서만 (배포 사이트에는 안 보임) */}
+      {process.env.NODE_ENV !== "production" && <ResetMatchesButton />}
+    </main>
+  );
+}
+
+async function TodayMatches() {
+  // 가장 최근 매칭 하나만 보여 준다. "다른 사람 찾기"를 누르면 새 매칭이 생겨서 다음 사람으로 넘어간다
+  // (지난 매칭의 대화방은 채팅 탭에 그대로 남는다)
+  const [current] = await getTodayMatches();
+
+  return (
+    <>
       <header className="px-4 pt-6 pb-4">
-        <p className="text-xs text-zinc-500">
-          {matches[0] ? dateFormat.format(new Date(matches[0].created_at)) : "오늘"}
-        </p>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs text-zinc-500">{dateFormat.format(new Date())}</p>
+            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
+          </div>
+          <NextMatchButton hasMatch={!!current} />
+        </div>
         <p className="mt-1 text-sm text-zinc-500">
-          같은 작품을 본 사람 중, 이야기 나누면 좋을 분을 AI가 골랐어요.
+          같은 작품을 본 사람이나 취향이 비슷한 사람 중, 이야기 나누면 좋을 분을 골랐어요.
         </p>
       </header>
 
-      {matches.length > 0 ? (
-        <ul className="space-y-4 px-4 pb-6">
-          {matches.map((m) => (
-            <li key={m.id}>
-              <MatchCard match={m} />
-            </li>
-          ))}
-        </ul>
+      {current ? (
+        <div className="px-4 pb-6">
+          <MatchCard match={current} />
+        </div>
       ) : (
         <div className="px-4 py-16 text-center">
           <p className="text-sm font-semibold">오늘의 매칭을 준비 중이에요</p>
           <p className="mt-1 text-xs text-zinc-500">본 작품을 더 등록하고 감상을 남기면 매칭 확률이 올라가요.</p>
         </div>
       )}
+    </>
+  );
+}
 
-      <p className="px-4 pb-6 text-center text-[11px] text-zinc-400">
-        매칭은 매일 오전 9시에 새로 도착해요. (지금은 더미 데이터)
-      </p>
-    </main>
+function MatchSkeleton() {
+  return (
+    <div className="animate-pulse px-4 pt-6" aria-busy>
+      <div className="h-3 w-24 rounded bg-zinc-200 dark:bg-zinc-800" />
+      <div className="mt-2 h-7 w-40 rounded bg-zinc-200 dark:bg-zinc-800" />
+      <div className="mt-6 h-56 rounded-2xl bg-zinc-200 dark:bg-zinc-800" />
+    </div>
   );
 }
 
@@ -92,6 +118,17 @@ function MatchCard({ match }: { match: MatchItem }) {
               나 <RatingText rating={match.my_rating} /> · 상대 <RatingText rating={match.partner_rating} />
             </p>
           </div>
+        </div>
+      )}
+
+      {/* 비슷한 취향: 겹치는 취향 태그 */}
+      {match.match_type === "taste" && match.shared_tags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 bg-zinc-50 px-4 py-3 dark:bg-zinc-900">
+          {match.shared_tags.map((tag) => (
+            <span key={tag} className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-800 dark:bg-sky-950 dark:text-sky-200">
+              #{tag}
+            </span>
+          ))}
         </div>
       )}
 

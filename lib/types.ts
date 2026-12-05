@@ -49,9 +49,18 @@ export type Match = {
   user_a: string;
   user_b: string;
   work_id: string | null;
-  match_type: "common" | "different" | "direct";
+  match_type: "common" | "different" | "taste" | "direct"; // 같은 평가 / 다른 평가 / 비슷한 취향 / 프로필에서 대화
   ai_summary: string | null;
   created_at: string;
+};
+
+/** AI가 정리한 취향 카드 (taste_profiles). 비슷한 취향 매칭에 쓴다 (lib/match/taste.ts) */
+export type TasteProfile = {
+  user_id: string;
+  tags: string[];
+  summary: string | null;
+  source_hash: string | null;
+  updated_at: string;
 };
 
 /** 앱 내 채팅 메시지 (매칭 하나 = 대화방 하나) */
