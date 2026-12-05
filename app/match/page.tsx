@@ -7,6 +7,7 @@ import WorkCover from "@/components/WorkCover";
 import { RATING_LABEL, type Rating } from "@/lib/types";
 import { getTodayMatches, type TodayMatch } from "./queries";
 import NextMatchButton from "./NextMatchButton";
+import ResetMatchesButton from "./ResetMatchesButton";
 
 export const metadata: Metadata = { title: "오늘의 매칭 · BINGO" };
 
@@ -32,6 +33,9 @@ export default function MatchPage() {
       </Suspense>
 
       <p className="px-4 pb-6 text-center text-[11px] text-zinc-400">매칭은 매일 오전 9시에 새로 도착해요.</p>
+
+      {/* 테스트용: 로컬 개발 서버에서만 (배포 사이트에는 안 보임) */}
+      {process.env.NODE_ENV !== "production" && <ResetMatchesButton />}
     </main>
   );
 }

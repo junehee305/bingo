@@ -3,6 +3,7 @@
 // 로그인한 내 권한으로 저장한다: DB 보안 규칙상 내가 포함된 매칭은 내가 만들 수 있다 (서비스 키 불필요).
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { planNextForUser, type TasteCard } from "@/lib/match/engine";
 import { summarizeMatch } from "@/lib/match/summary";
 import { ensureTasteCards } from "@/lib/match/taste";
@@ -87,4 +88,26 @@ export async function findNextMatch(): Promise<Result> {
 
   refresh(); // 화면을 새 매칭으로 다시 그린다
   return { ok: true };
+}
+
+/** 테스트용 "내 매칭 초기화": 내가 들어간 AI 매칭(같은 평가 · 다른 평가 · 비슷한 취향)과 그 채팅을 지운다.
+ *  프로필에서 연 대화(direct)는 남긴다. 로컬 개발 서버(npm run dev)에서만 동작한다.
+ *  matches에는 삭제 보안 규칙이 없어서 서비스 키로 지운다 (내 매칭만 지우도록 아래에서 직접 거른다). */
+export async function resetMyMatches(): Promise<{ ok: true; deleted: number } | { ok: false; error: string }> {
+  if (process.env.NODE_ENV === "production") return { ok: false, error: "테스트 서버에서만 쓸 수 있어요." };
+
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const myId = claims?.claims?.sub;
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  const { error, count } = await createAdminClient()
+    .from("matches")
+    .delete({ count: "exact" })
+    .in("match_type", ["common", "different", "taste"])
+    .or(`user_a.eq.${myId},user_b.eq.${myId}`);
+  if (error) return { ok: false, error: "초기화하지 못했어요." };
+
+  refresh();
+  return { ok: true, deleted: count ?? 0 };
 }
