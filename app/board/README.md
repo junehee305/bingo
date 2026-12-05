@@ -15,31 +15,32 @@
 - 글 카드는 `components/PostCard`를 쓴다. 게시판에만 필요한 작은 컴포넌트는 이 폴더 안에 만든다. (예: `app/board/CommentList.tsx`)
 
 ## 구현할 기능 (우선순위 순 체크리스트)
-- [ ] **`/board` 전체 글**
-  - [ ] 최신순(`created_at` 내림차순), 처음엔 20개
-  - [ ] 카드: 작성자 아이콘(누르면 `/profile/[author_id]`) · 작성자 닉네임 · 작품 제목 · 표지(누르면 `/board/work/[workId]`) · 본문 미리보기(몇 줄만) · 작성 시간
-  - [ ] 카드 본문을 누르면 `/board/[postId]`
-  - [ ] "글쓰기" 버튼 → `/board/new`
-  - [ ] 글이 없으면 빈 상태 문구
-- [ ] **`/board/new` 새 글 쓰기**
-  - [ ] 작품 고르기: `works` 테이블 목록에서 선택 — `supabase.from('works').select('id, title, creator, type, cover_url')` (로그인한 사람만 조회 가능한 보안 규칙)
-  - [ ] `?workId=…`로 들어오면 그 작품을 미리 선택
-  - [ ] 감상 입력: 1~2000자, 글자 수 표시, 범위 밖이면 등록 버튼 비활성
-  - [ ] 작품을 안 고르면 등록 버튼 비활성
-  - [ ] 등록: `posts` 저장 (`author_id` = 나, `work_id`, `content`) → `/board/[새 postId]`로 이동
-  - [ ] 등록 중 버튼 중복 클릭 막기, 실패 시 안내 문구
+- [x] **`/board` 전체 글**
+  - [x] 최신순(`created_at` 내림차순), 처음엔 20개
+  - [x] 카드: 작성자 아이콘(누르면 `/profile/[author_id]`) · 작성자 닉네임 · 작품 제목 · 표지(누르면 `/board/work/[workId]`) · 본문 미리보기(몇 줄만) · 작성 시간
+  - [x] 카드 본문을 누르면 `/board/[postId]`
+  - [x] "글쓰기" 버튼 → `/board/new`
+  - [x] 글이 없으면 빈 상태 문구
+- [x] **`/board/new` 새 글 쓰기**
+  - [x] 작품 고르기: `works` 테이블 목록에서 선택 — `supabase.from('works').select('id, title, creator, type, cover_url')` (로그인한 사람만 조회 가능한 보안 규칙)
+  - [x] `?workId=…`로 들어오면 그 작품을 미리 선택
+  - [x] 감상 입력: 1~2000자, 글자 수 표시, 범위 밖이면 등록 버튼 비활성
+  - [x] 작품을 안 고르면 등록 버튼 비활성
+  - [x] 등록: `posts` 저장 (`author_id` = 나, `work_id`, `content`) → `/board/[새 postId]`로 이동
+  - [x] 등록 중 버튼 중복 클릭 막기, 실패 시 안내 문구
   - [ ] (하연의 `WorkSearch` 완성 후) `works` 목록을 `<WorkSearch onSelect={...} />`로 교체 — 둘 다 `Work` 모양이라 교체만 하면 됨
-- [ ] **`/board/[postId]` 글 상세**
-  - [ ] 글 전체: 작성자(아이콘 · 닉네임 → 프로필) · 작품(제목 · 표지 → 작품별 게시판) · 본문 · 작성 시간
-  - [ ] 없는 글이면 `notFound()`
-  - [ ] 댓글 목록: 오래된 순(`created_at` 오름차순), 작성자 닉네임 · 내용 · 시간
-  - [ ] 댓글 입력: 1~1000자 → `comments` 저장 (`post_id`, `author_id` = 나, `content`) → 목록에 바로 반영
-  - [ ] 내 댓글에만 삭제 버튼 → 삭제
-- [ ] **`/board/work/[workId]` 작품별 게시판**
-  - [ ] 작품 정보: 표지 · 제목 · 저자/감독(`creator`)
-  - [ ] 그 작품 글 최신순 (`posts where work_id`)
-  - [ ] "이 작품에 글쓰기" 버튼 → `/board/new?workId=[workId]`
-  - [ ] 없는 작품이면 `notFound()`
+- [x] **`/board/[postId]` 글 상세**
+  - [x] 글 전체: 작성자(아이콘 · 닉네임 → 프로필) · 작품(제목 · 표지 → 작품별 게시판) · 본문 · 작성 시간
+  - [x] 없는 글이면 `notFound()`
+  - [x] 댓글 목록: 오래된 순(`created_at` 오름차순), 작성자 닉네임 · 내용 · 시간
+  - [x] (추가) 댓글 작성자 아이콘 · 닉네임 누르면 `/profile/[author_id]`
+  - [x] 댓글 입력: 1~1000자 → `comments` 저장 (`post_id`, `author_id` = 나, `content`) → 목록에 바로 반영
+  - [x] 내 댓글에만 삭제 버튼 → 삭제
+- [x] **`/board/work/[workId]` 작품별 게시판**
+  - [x] 작품 정보: 표지 · 제목 · 저자/감독(`creator`)
+  - [x] 그 작품 글 최신순 (`posts where work_id`)
+  - [x] "이 작품에 글쓰기" 버튼 → `/board/new?workId=[workId]`
+  - [x] 없는 작품이면 `notFound()`
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:

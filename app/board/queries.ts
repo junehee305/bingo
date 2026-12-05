@@ -1,0 +1,137 @@
+// 게시판 조회 함수 (담당: 남길). 서버(page.tsx)에서만 쓴다.
+// lib/dummy.ts의 getDummy… 함수를 대신하는 Supabase 조회. 돌려주는 모양은 더미 함수와 같다.
+// 로그인 쿠키를 읽으므로, 부르는 화면 쪽은 반드시 <Suspense> 안에 둔다 (cacheComponents 규칙).
+// 보안 규칙상 로그인한 사람만 조회된다. 로그인 안 했으면 빈 목록 / null이 나온다.
+import { connection } from "next/server";
+import { createClient as createSupabase } from "@/lib/supabase/server";
+import type { Comment, PostWithRelations, Profile, Rating, Work } from "@/lib/types";
+
+/** DB 연결. Supabase가 로그인 토큰 만료 확인에 현재 시각(Date.now)을 쓰므로,
+ *  connection()으로 "미리 그리기(prerender/prefetch) 말고 실제 요청 때만 실행"이라고 표시한다. */
+async function createClient() {
+  await connection();
+  return createSupabase();
+}
+
+const WORK_COLUMNS = "id, title, creator, type, cover_url";
+const AUTHOR_COLUMNS = "id, nickname, avatar_url, preference, openchat_url, onboarded";
+const POST_SELECT = `id, author_id, work_id, content, created_at,
+  author:profiles(${AUTHOR_COLUMNS}),
+  work:works(${WORK_COLUMNS}),
+  comments(count)`;
+
+export const FEED_LIMIT = 20;
+
+type PostRow = Omit<PostWithRelations, "comment_count"> & { comments: { count: number }[] };
+
+/** Supabase가 주는 comments: [{ count }] 를 PostCard가 받는 comment_count로 바꾼다 */
+function toPost({ comments, ...post }: PostRow): PostWithRelations {
+  return { ...post, comment_count: comments?.[0]?.count ?? 0 };
+}
+
+/** 피드: 전체 글 최신순 20개 */
+export async function getFeed(): Promise<PostWithRelations[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .order("created_at", { ascending: false })
+    .limit(FEED_LIMIT)
+    .overrideTypes<PostRow[], { merge: false }>();
+  if (error) throw error;
+  return data.map(toPost);
+}
+
+/** 작품 목록 + 글 수 (글 많은 순) — 게시판의 작품별 바로가기용 */
+export async function getWorksWithPostCount(): Promise<(Work & { post_count: number })[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("works")
+    .select(`${WORK_COLUMNS}, posts(count)`)
+    .overrideTypes<(Work & { posts: { count: number }[] })[], { merge: false }>();
+  if (error) throw error;
+  return data
+    .map(({ posts, ...work }) => ({ ...work, post_count: posts?.[0]?.count ?? 0 }))
+    .sort((a, b) => b.post_count - a.post_count);
+}
+
+/** 작품 전체 (제목순) — 새 글 쓰기의 작품 고르기용. 하연의 WorkSearch 완성 후 교체 */
+export async function getWorks(): Promise<Work[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("works")
+    .select(WORK_COLUMNS)
+    .order("title")
+    .overrideTypes<Work[], { merge: false }>();
+  if (error) throw error;
+  return data;
+}
+
+/** 작품 하나. 없거나 주소가 잘못된 id면 null */
+export async function getWork(id: string): Promise<Work | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("works").select(WORK_COLUMNS).eq("id", id).maybeSingle<Work>();
+  return data;
+}
+
+/** 이 작품의 글 최신순 */
+export async function getPostsByWork(workId: string): Promise<PostWithRelations[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("work_id", workId)
+    .order("created_at", { ascending: false })
+    .overrideTypes<PostRow[], { merge: false }>();
+  if (error) throw error;
+  return data.map(toPost);
+}
+
+/** 이 작품의 평가 분포 (좋았다 / 그저 그랬다 / 별로였다 사람 수) */
+export async function getRatingSummary(workId: string): Promise<Record<Rating, number>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("user_works")
+    .select("rating")
+    .eq("work_id", workId)
+    .not("rating", "is", null)
+    .overrideTypes<{ rating: Rating }[], { merge: false }>();
+  if (error) throw error;
+  const summary: Record<Rating, number> = { 5: 0, 3: 0, 1: 0 };
+  for (const { rating } of data) summary[rating] += 1;
+  return summary;
+}
+
+/** 글 하나 (작성자 · 작품 · 댓글 수 포함). 없거나 주소가 잘못된 id면 null */
+export async function getPost(id: string): Promise<PostWithRelations | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .eq("id", id)
+    .maybeSingle()
+    .overrideTypes<PostRow, { merge: false }>();
+  return data ? toPost(data) : null;
+}
+
+export type CommentWithAuthor = Comment & { author: Profile };
+
+/** 이 글의 댓글 오래된 순 */
+export async function getComments(postId: string): Promise<CommentWithAuthor[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("comments")
+    .select(`id, post_id, author_id, content, created_at, author:profiles(${AUTHOR_COLUMNS})`)
+    .eq("post_id", postId)
+    .order("created_at", { ascending: true })
+    .overrideTypes<CommentWithAuthor[], { merge: false }>();
+  if (error) throw error;
+  return data;
+}
+
+/** 지금 로그인한 사람의 id (로그인 안 했으면 null) */
+export async function getMyId(): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  return data?.claims?.sub ?? null;
+}
