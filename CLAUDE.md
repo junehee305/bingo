@@ -36,6 +36,9 @@
   - "PR"은 항상 "PR + 머지"를 뜻한다. "PR 올려 줘", "PR 만들어 줘"라고만 해도 PR에서 멈추지 말고 머지와 main pull까지 한다.
   - 각 폴더 README의 "완료 기준 (이렇게 되면 PR)"도 같은 뜻이다. 완료 기준을 채우면 PR + 머지까지 한다.
 - 사용자는 Git이 처음일 수 있다. Git 명령을 실행하면 무엇을 왜 했는지 쉬운 말로 짧게 알려 준다.
+- **pull 후 패키지 맞추기**: `git pull`(main 받아오기)을 한 뒤에는 `git diff --name-only ORIG_HEAD HEAD -- package.json package-lock.json`으로 확인하고, 바뀌었으면 묻지 않고 바로 `npm install`을 실행한다. (작업 시작, 커밋·푸시, 머지 후 main pull 모두 해당)
+  - 이건 새 패키지 "설치(추가)"가 아니라 팀이 이미 정한 패키지를 내 컴퓨터에 받는 것이라, package.json 수정 금지 규칙에 해당하지 않는다.
+  - 실행 후 package.json · package-lock.json이 바뀌어 있으면 커밋하지 말고 `git checkout -- package.json package-lock.json`으로 되돌린다.
 - PR 만들기, 머지는 GitHub CLI(`gh`)로 한다. `gh`가 없거나 로그인이 안 되어 있으면 설치·로그인(`gh auth login`)을 도와주고, 그 전까지는 GitHub 사이트에서 하는 법을 안내한다.
 
 ## 작업 시작 ("main pull 해 줘", "작업 시작할게", "시작하자" 등)
@@ -51,7 +54,8 @@
      - (예: junehee/1201-skeleton, hayeon/1202-profile, namgil/1203-board) 이름 표기: 준희 junehee / 하연 hayeon / 남길 namgil
    - **아직 머지 안 된 작업 중 브랜치** → 그대로 머물고 `git pull origin main`으로 최신 main만 받아온다.
 5. 브랜치를 옮겨야 하는데 커밋 안 한 변경이 있으면 먼저 커밋할지 물어본다.
-6. 끝나면 "지금 ○○ 브랜치에서 작업 중"이라고 알려 준다.
+6. pull로 package.json · package-lock.json이 바뀌었으면 `npm install`을 실행한다. (위 "pull 후 패키지 맞추기")
+7. 끝나면 "지금 ○○ 브랜치에서 작업 중"이라고 알려 준다.
 
 ## 커밋·푸시 ("커밋해 줘", "커밋하고 푸시해 줘" 등)
 1. 바뀐 내용을 한국어 메시지로 커밋한다. (예: "게시판 목록 화면 추가") 여러 작업이 섞였으면 나눠 커밋해도 된다.
