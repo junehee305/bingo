@@ -129,6 +129,22 @@ export async function getComments(postId: string): Promise<CommentWithAuthor[]> 
   return data;
 }
 
+/** 내가 평가한 작품들 { work_id: rating } — 새 글 쓰기에서 평가 미리 선택용 */
+export async function getMyRatings(): Promise<Record<string, Rating>> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const myId = claims?.claims?.sub;
+  if (!myId) return {};
+  const { data, error } = await supabase
+    .from("user_works")
+    .select("work_id, rating")
+    .eq("user_id", myId)
+    .not("rating", "is", null)
+    .overrideTypes<{ work_id: string; rating: Rating }[], { merge: false }>();
+  if (error) throw error;
+  return Object.fromEntries(data.map((r) => [r.work_id, r.rating]));
+}
+
 /** 지금 로그인한 사람의 id (로그인 안 했으면 null) */
 export async function getMyId(): Promise<string | null> {
   const supabase = await createClient();

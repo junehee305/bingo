@@ -18,9 +18,10 @@
   - 이메일 중복: 가입 버튼을 누를 때 확인 (Supabase가 보안상 가입 전 조회를 막아 둠). 미리 확인 버튼이 필요하면 DB 함수 추가 필요
   - 이메일 인증이 켜져 있으면 "인증 메일을 보냈어요" 안내, 꺼져 있으면 바로 로그인
 - [x] 로그인 후 이동: `profiles.onboarded`가 `false`면 `/onboarding`, `true`면 `/` (홈 피드)
-- [ ] `proxy.ts`: 로그인 안 한 사람이 다른 화면에 들어오면 `/login`으로
+- [x] `proxy.ts`: 로그인 안 한 사람이 다른 화면에 들어오면 `/login`으로
   - 로그인 없이 열려야 하는 주소: `/login`, `/auth/callback`, `/api/match`(CRON_SECRET으로 따로 보호), 정적 파일
-- [ ] 로그인한 사람이 `/login`에 들어오면 위 이동 규칙대로 보내기
+  - 구현: `lib/supabase/proxy.ts`. 그 외 `/api/...`는 로그인 안 했으면 `/login`으로 보내지 않고 401을 돌려준다
+- [x] 로그인한 사람이 `/login`에 들어오면 위 이동 규칙대로 보내기
 - [x] 로그아웃: `components/LogoutButton` → `supabase.auth.signOut()` 후 `/login`으로
 - [ ] 비밀번호 찾기 (재설정 메일)
 - 구글 로그인은 하연이 맡는다 → `app/auth/README.md`. 로그인 화면에는 `components/GoogleLoginButton` 자리가 이미 있다
