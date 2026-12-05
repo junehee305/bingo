@@ -1,10 +1,12 @@
 "use client";
 // 새 글 쓰기 폼 (담당: 남길)
 // 등록: createPost(Server Action)로 평가는 user_works, 글은 posts에 저장 → /board/[새 postId]로 이동
+// 작품 고르기: 내가 본 작품(평가한 작품) 바로 고르기 + 하연의 WorkSearch로 새 작품 검색
 // 평가는 필수. 이미 평가한 작품이면 그 평가를 미리 선택해 둔다.
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import WorkCover from "@/components/WorkCover";
+import WorkSearch from "@/components/WorkSearch";
 import RatingBadge from "@/app/profile/RatingBadge";
 import { RATING_LABEL, WORK_TYPE_LABEL, type Rating, type Work } from "@/lib/types";
 import { createPost } from "../actions";
@@ -20,7 +22,6 @@ export default function NewPostForm({ works, myRatings }: { works: Work[]; myRat
   const [work, setWork] = useState<Work | null>(initialWork);
   const [picking, setPicking] = useState(!initialWork);
   const [rating, setRating] = useState<Rating | null>(initialWork ? (myRatings[initialWork.id] ?? null) : null);
-  const [query, setQuery] = useState("");
   const [content, setContent] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, startSubmit] = useTransition();
@@ -30,14 +31,19 @@ export default function NewPostForm({ works, myRatings }: { works: Work[]; myRat
 
   const length = content.trim().length;
   const canSubmit = !!work && !!rating && length >= 1 && content.length <= MAX && !locked;
-  // 내가 평가한 작품을 맨 위로 (같은 제목 작품이 여러 개일 때 헷갈리지 않게 평가도 표시)
-  const filtered = works
-    .filter((w) => `${w.title} ${w.creator ?? ""}`.toLowerCase().includes(query.trim().toLowerCase()))
-    .sort((a, b) => Number(b.id in myRatings) - Number(a.id in myRatings));
+  const ratedWorks = works.filter((w) => w.id in myRatings);
+
+  /** 작품 고르기: 이미 평가한 작품이면 그 평가를 미리 선택 */
+  function pick(w: Work) {
+    setWork(w);
+    setRating(myRatings[w.id] ?? null);
+    setPicking(false);
+  }
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!canSubmit || !work || !rating) return;
+    // 작품 검색창에서 Enter를 눌러도 글이 등록되지 않게, 작품 고르는 중에는 무시
+    if (picking || !canSubmit || !work || !rating) return;
     setError(null);
     startSubmit(async () => {
       const result = await createPost(work.id, rating, content);
@@ -97,49 +103,27 @@ export default function NewPostForm({ works, myRatings }: { works: Work[]; myRat
             </button>
           </div>
         ) : (
-          // TODO(남길): 하연의 WorkSearch 완성 후 아래 목록을 <WorkSearch onSelect={(w) => { setWork(w); setPicking(false); }} />로 교체
-          <div className="mt-3">
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="작품 제목이나 저자·감독으로 찾기"
-              className="w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2.5 text-sm outline-none focus:border-foreground dark:border-zinc-700"
-            />
-            <ul className="mt-2 max-h-72 divide-y divide-zinc-100 overflow-y-auto dark:divide-zinc-900">
-              {filtered.map((w) => (
-                <li key={w.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setWork(w);
-                      setRating(myRatings[w.id] ?? null);
-                      setPicking(false);
-                      setQuery("");
-                    }}
-                    className="flex w-full items-center gap-3 py-2 text-left"
-                  >
-                    <WorkCover work={w} size="sm" />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{w.title}</span>
-                      <span className="block truncate text-xs text-zinc-500">
-                        {WORK_TYPE_LABEL[w.type]}
-                        {w.creator && ` · ${w.creator}`}
-                      </span>
-                    </span>
-                    {myRatings[w.id] && (
-                      <span className="ml-auto shrink-0">
+          <div className="mt-3 space-y-4">
+            {/* 내가 평가한 작품 바로 고르기 */}
+            {ratedWorks.length > 0 && (
+              <div>
+                <p className="text-xs text-zinc-500">내가 본 작품</p>
+                <ul className="mt-2 flex gap-3 overflow-x-auto pb-1">
+                  {ratedWorks.map((w) => (
+                    <li key={w.id} className="w-16 shrink-0">
+                      <button type="button" onClick={() => pick(w)} className="block w-full text-left">
+                        <WorkCover work={w} size="sm" />
+                        <span className="mt-1 block truncate text-[11px] font-medium">{w.title}</span>
                         <RatingBadge rating={myRatings[w.id]} />
-                      </span>
-                    )}
-                  </button>
-                </li>
-              ))}
-              {filtered.length === 0 && (
-                <li className="py-6 text-center text-sm text-zinc-500">찾는 작품이 없어요.</li>
-              )}
-            </ul>
-            <p className="mt-2 text-[11px] text-zinc-400">등록된 작품만 보여요. 새 작품 검색은 곧 연결돼요.</p>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* 새 작품 검색 (하연의 WorkSearch: 고르면 works에 저장하고 저장된 작품을 넘겨 준다) */}
+            <WorkSearch onSelect={pick} />
           </div>
         )}
       </section>

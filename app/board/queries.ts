@@ -55,7 +55,7 @@ export async function getWorksWithPostCount(): Promise<(Work & { post_count: num
     .sort((a, b) => b.post_count - a.post_count);
 }
 
-/** 작품 전체 (제목순) — 새 글 쓰기의 작품 고르기용. 하연의 WorkSearch 완성 후 교체 */
+/** 작품 전체 (제목순) — 새 글 쓰기에서 ?workId 미리 선택 · 내가 본 작품 표시용 */
 export async function getWorks(): Promise<Work[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
