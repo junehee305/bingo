@@ -29,7 +29,7 @@
   - [x] (준희 추가) 평가 필수: 좋았다 / 그저 그랬다 / 별로였다 중 하나를 골라야 등록 버튼 활성. `posts`가 아니라 `user_works.rating`에 upsert (온보딩 · 프로필 · AI 매칭과 같은 곳). 이미 평가한 작품이면 미리 선택
   - [x] 등록: `posts` 저장 (`author_id` = 나, `work_id`, `content`) → `/board/[새 postId]`로 이동
   - [x] 등록 중 버튼 중복 클릭 막기, 실패 시 안내 문구
-  - [ ] (하연의 `WorkSearch` 완성 후) `works` 목록을 `<WorkSearch onSelect={...} />`로 교체 — 둘 다 `Work` 모양이라 교체만 하면 됨
+  - [x] (준희) `works` 목록을 `<WorkSearch onSelect={...} />`로 교체 + 위에 "내가 본 작품"(평가한 작품) 바로 고르기
 - [x] **`/board/[postId]` 글 상세**
   - [x] 글 전체: 작성자(아이콘 · 닉네임 → 프로필) · 작품(제목 · 표지 → 작품별 게시판) · 본문 · 작성 시간
   - [x] 없는 글이면 `notFound()`
