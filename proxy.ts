@@ -1,5 +1,5 @@
 // Next.js 16의 proxy (예전 이름: middleware). 모든 요청 전에 실행된다.
-// 지금은 Supabase 로그인 세션 갱신만 한다.
+// Supabase 로그인 세션 갱신 + 로그인 안 한 사람을 /login으로 보내기 (lib/supabase/proxy.ts)
 import type { NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/proxy";
 
