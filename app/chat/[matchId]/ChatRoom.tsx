@@ -11,7 +11,7 @@ import WorkCover from "@/components/WorkCover";
 import { createClient } from "@/lib/supabase/client";
 import type { Match, Message, Profile, Work } from "@/lib/types";
 import { sendMessage } from "../actions";
-import { MESSAGE_MAX as MAX } from "../limits";
+import { MESSAGE_LIMIT, MESSAGE_MAX as MAX } from "../limits";
 
 type Props = {
   matchId: string;
@@ -42,6 +42,14 @@ function upsert(list: ChatMessage[], msg: ChatMessage) {
 
 export default function ChatRoom({ matchId, meId, partner, work, matchType, initialMessages }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
+
+  // 다시 들어오면 Next.js가 숨겨 둔 이 화면을 그대로 보여 주면서 서버에서 새로 받은 메시지(initialMessages)만 바꿔 준다.
+  // useState는 처음 값만 쓰므로, 바뀐 서버 메시지를 지금 목록에 합친다 (React 권장 방식: 그리는 중에 비교)
+  const [lastInitial, setLastInitial] = useState(initialMessages);
+  if (lastInitial !== initialMessages) {
+    setLastInitial(initialMessages);
+    setMessages(initialMessages.reduce(upsert, messages));
+  }
   const [text, setText] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -67,7 +75,20 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
           { event: "INSERT", schema: "public", table: "messages", filter: `match_id=eq.${matchId}` },
           (payload) => setMessages((prev) => upsert(prev, payload.new as Message)),
         )
-        .subscribe();
+        .subscribe(async (status) => {
+          if (status !== "SUBSCRIBED") return;
+          // 듣기 시작한 뒤 최근 메시지를 한 번 더 받아 합친다.
+          // 다른 화면에 갔다 돌아오면 Next.js가 이 화면을 지우지 않고 숨겨 뒀다가 그대로 다시 보여 주므로,
+          // 자리를 비운 사이에 온 메시지는 이렇게 채워야 보인다.
+          const { data } = await supabase
+            .from("messages")
+            .select("id, match_id, sender_id, content, created_at")
+            .eq("match_id", matchId)
+            .order("created_at", { ascending: false })
+            .limit(MESSAGE_LIMIT);
+          if (closed || !data) return;
+          setMessages((prev) => (data as Message[]).reduce(upsert, prev));
+        });
     })();
 
     return () => {

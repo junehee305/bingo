@@ -3,11 +3,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import Avatar from "@/components/Avatar";
+import ChatListLive from "./ChatListLive";
 import { getChatList, getMyId } from "./queries";
 
 export const metadata: Metadata = { title: "채팅 · BINGO" };
 
 // 내 채팅 목록 (담당: 남길). 기능 명세: app/chat/README.md
+// 새 메시지가 오면 ChatListLive가 목록을 다시 불러온다 (실시간)
 // 내가 user_a 또는 user_b인 대화방 + 방마다 마지막 메시지, 최근 대화 순. 메시지 없는 방은 숨긴다.
 // DB 조회(로그인 쿠키)는 요청 때 정해지므로 <Suspense> 안에서 한다 (cacheComponents 규칙)
 const TYPE_LABEL = { different: "다른 관점", common: "같은 관점", direct: "프로필에서 대화" } as const;
@@ -20,6 +22,7 @@ export default function ChatListPage() {
       <header className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
         <h1 className="text-lg font-bold">채팅</h1>
       </header>
+      <ChatListLive />
       <Suspense fallback={<ChatListSkeleton />}>
         <ChatList />
       </Suspense>

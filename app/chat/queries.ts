@@ -3,6 +3,7 @@
 import { connection } from "next/server";
 import { createClient as createSupabase } from "@/lib/supabase/server";
 import type { Match, Message, Profile, Work } from "@/lib/types";
+import { MESSAGE_LIMIT } from "./limits";
 
 /** DB 연결. Supabase가 로그인 토큰 만료 확인에 현재 시각(Date.now)을 쓰므로,
  *  connection()으로 "미리 그리기(prerender/prefetch) 말고 실제 요청 때만 실행"이라고 표시한다. */
@@ -14,7 +15,6 @@ export async function createClient() {
 const PROFILE_COLUMNS = "id, nickname, avatar_url, preference, openchat_url, onboarded";
 const WORK_COLUMNS = "id, title, creator, type, cover_url";
 const MATCH_COLUMNS = "id, user_a, user_b, work_id, match_type, ai_summary, created_at";
-export const MESSAGE_LIMIT = 50;
 
 /** 지금 로그인한 사람의 id (로그인 안 했으면 null) */
 export async function getMyId(): Promise<string | null> {
