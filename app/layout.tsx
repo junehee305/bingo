@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import BottomTab, { TabBar } from "@/components/BottomTab";
+import DevPresence from "@/components/DevPresence";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,6 +32,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<TabBar />}>
           <BottomTab />
         </Suspense>
+        {/* 개발 중 배지: npm run dev에서만 보인다 (components/DevPresence.tsx) */}
+        {process.env.NODE_ENV === "development" && <DevPresence />}
       </body>
     </html>
   );
