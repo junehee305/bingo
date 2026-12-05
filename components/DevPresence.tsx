@@ -4,14 +4,16 @@
 // - 🟢 개발 중: 최근 10분 안에 로컬호스트를 켰거나 프로젝트 파일을 수정함 (node_modules, .next, .git 제외)
 // - 🟡 자리 비움: 로컬호스트는 켜져 있는데 10분 넘게 수정이 없음
 // 모든 사람 이름 아래에 "○분 전 파일 수정"(고친 파일이 하나도 없으면 "○분 전 로컬호스트 접속")을 같이 보여 주고,
+// 배지를 열 때마다 모두의 상태를 바로 갱신한다 (평소엔 1분마다).
 // "main에 아직 안 합친 파일 ○개 보기"를 누르면 바뀐 파일 목록이 펼쳐진다 (클코한테 "이 파일들 뭐야?"라고 물어보기용)
 // - 목록에서 사라짐: 탭을 닫았거나, 서버를 껐거나, 노트북이 잠자기에 들어감 (Supabase Presence가 자동 처리)
 // 이름은 브랜치 앞부분(junehee/... → 준희)으로 정해진다. 바꾸려면 .env.local에 DEV_NAME=이름
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 const ACTIVE_MS = 10 * 60 * 1000; // 10분
 const CHECK_MS = 60 * 1000; // 1분마다 확인
+const REFRESH_GAP_MS = 3 * 1000; // 배지를 연달아 눌러도 3초에 한 번만 모두에게 갱신 요청
 
 type Status = "active" | "away";
 type Member = {
@@ -30,6 +32,8 @@ export default function DevPresence() {
   const [open, setOpen] = useState(false);
   // "○분 전" 계산 기준 시각. 화면을 그리는 중에 Date.now()를 부르면 안 되므로(cacheComponents) 확인할 때마다 채운다
   const [now, setNow] = useState(0);
+  // 배지를 열 때 부르는 함수: 내 상태를 바로 다시 알리고, 다른 사람들에게도 "지금 갱신해 줘" 신호를 보낸다
+  const refreshAll = useRef<() => void>(() => {});
 
   useEffect(() => {
     const supabase = createClient();
@@ -66,6 +70,8 @@ export default function DevPresence() {
       if (closed) return;
       channel = supabase
         .channel("dev-presence", { config: { presence: { key: crypto.randomUUID() } } })
+        // 누가 배지를 열면 모두 바로 자기 상태를 다시 알린다 (1분을 기다리지 않게)
+        .on("broadcast", { event: "refresh" }, () => void report())
         .on("presence", { event: "sync" }, () => {
           if (!channel) return;
           const all = Object.values(channel.presenceState<Partial<Member>>()).flat().map(normalize);
@@ -77,6 +83,14 @@ export default function DevPresence() {
           void report();
         });
       timer = setInterval(() => void report(), CHECK_MS);
+
+      let lastRefresh = 0;
+      refreshAll.current = () => {
+        void report();
+        if (Date.now() - lastRefresh < REFRESH_GAP_MS) return;
+        lastRefresh = Date.now();
+        void channel?.send({ type: "broadcast", event: "refresh", payload: {} });
+      };
     })();
 
     return () => {
@@ -103,7 +117,10 @@ export default function DevPresence() {
       )}
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          if (!open) refreshAll.current(); // 열 때 모두의 상태를 바로 갱신
+          setOpen(!open);
+        }}
         className="ml-auto block rounded-full border border-zinc-200 bg-background/95 px-3 py-1.5 font-semibold shadow-md backdrop-blur dark:border-zinc-800"
         aria-expanded={open}
         aria-label="개발 중인 팀원 보기"
