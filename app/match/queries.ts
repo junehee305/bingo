@@ -14,11 +14,12 @@ export type TodayMatch = Match & {
   work: Work | null;
   my_rating: Rating | null;
   partner_rating: Rating | null;
+  shared_tags: string[]; // 비슷한 취향: 두 사람의 겹치는 취향 태그
 };
 
 type Row = Match & { a: Profile; b: Profile; work: Work | null };
 
-/** 내 오늘(KST) AI 매칭 (common · different). 로그인 안 했으면 빈 목록 */
+/** 내 오늘(KST) AI 매칭 (같은 평가 · 다른 평가 · 비슷한 취향). 로그인 안 했으면 빈 목록 */
 export async function getTodayMatches(): Promise<TodayMatch[]> {
   await connection(); // 실제 요청 때만 실행 (현재 시각 · 로그인 쿠키 사용)
   const supabase = await createSupabase();
@@ -35,7 +36,7 @@ export async function getTodayMatches(): Promise<TodayMatch[]> {
       work:works(${WORK_COLUMNS})`,
     )
     .or(`user_a.eq.${myId},user_b.eq.${myId}`)
-    .in("match_type", ["common", "different"])
+    .in("match_type", ["common", "different", "taste"])
     .gte("created_at", startOfTodayKST())
     .order("created_at", { ascending: false })
     .overrideTypes<Row[], { merge: false }>();
@@ -55,6 +56,13 @@ export async function getTodayMatches(): Promise<TodayMatch[]> {
   const ratingOf = (userId: string, workId: string | null) =>
     ratings.find((r) => r.user_id === userId && r.work_id === workId)?.rating ?? null;
 
+  // 비슷한 취향 매칭: 두 사람의 취향 태그 (테이블이 아직 없으면 태그 없이 보여 준다)
+  const tasteUserIds = [...new Set(data.filter((m) => m.match_type === "taste").flatMap((m) => [m.user_a, m.user_b]))];
+  const { data: tastes } = tasteUserIds.length
+    ? await supabase.from("taste_profiles").select("user_id, tags").in("user_id", tasteUserIds)
+    : { data: [] };
+  const tagsOf = (userId: string) => (tastes ?? []).find((t) => t.user_id === userId)?.tags as string[] | undefined ?? [];
+
   return data.map(({ a, b, work, ...match }) => {
     const partner = match.user_a === myId ? b : a;
     return {
@@ -63,6 +71,8 @@ export async function getTodayMatches(): Promise<TodayMatch[]> {
       work,
       my_rating: ratingOf(myId, match.work_id),
       partner_rating: ratingOf(partner.id, match.work_id),
+      shared_tags:
+        match.match_type === "taste" ? tagsOf(myId).filter((t) => tagsOf(partner.id).includes(t)) : [],
     };
   });
 }

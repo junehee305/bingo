@@ -102,8 +102,8 @@ create table public.matches (
   user_b      uuid not null references public.profiles(id) on delete cascade,
   work_id     uuid references public.works(id) on delete set null,  -- 어떤 작품 때문에 연결됐는지
   match_type  text not null default 'direct'
-              check (match_type in ('common', 'different', 'direct')),
-              -- common: 공통 관점 AI 매칭 / different: 다른 관점 AI 매칭 / direct: 프로필 눌러 대화 신청
+              check (match_type in ('common', 'different', 'taste', 'direct')),
+              -- common: 같은 평가 / different: 다른 평가 / taste: 비슷한 취향 (work_id 없음) / direct: 프로필 눌러 대화 신청
   ai_summary  text,                                 -- AI가 만든 공통점·차이점 요약
   created_at  timestamptz not null default now(),
   check (user_a <> user_b)
@@ -204,3 +204,21 @@ create policy "messages_insert_participant" on public.messages for insert to aut
 -- events: 본인 로그만 기록 가능, 조회는 대시보드(관리자)에서만
 create policy "events_insert_own" on public.events for insert to authenticated
   with check (user_id = auth.uid());
+
+-- ---------------------------------------------------------
+-- 9. taste_profiles : AI가 정리한 취향 카드 (비슷한 취향 매칭용)
+--    추가: migrations/20261205_junehee_taste_match.sql
+-- ---------------------------------------------------------
+create table public.taste_profiles (
+  user_id      uuid primary key references public.profiles(id) on delete cascade,
+  tags         text[] not null default '{}',   -- 취향 태그 (lib/match/taste.ts의 TASTE_TAGS 중에서)
+  summary      text,                            -- 취향 한 줄 요약
+  source_hash  text,                            -- 재료가 바뀌었을 때만 다시 만들려고 저장하는 지문
+  updated_at   timestamptz not null default now()
+);
+alter table public.taste_profiles enable row level security;
+create policy "taste_profiles_select" on public.taste_profiles for select to authenticated using (true);
+create policy "taste_profiles_insert_own" on public.taste_profiles for insert to authenticated with check (auth.uid() = user_id);
+create policy "taste_profiles_update_own" on public.taste_profiles for update to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "taste_profiles_delete_own" on public.taste_profiles for delete to authenticated using (auth.uid() = user_id);

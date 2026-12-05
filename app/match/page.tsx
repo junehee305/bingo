@@ -16,8 +16,9 @@ export const metadata: Metadata = { title: "오늘의 매칭 · BINGO" };
 type MatchItem = TodayMatch;
 
 const TYPE_STYLE = {
-  different: { label: "다른 관점", className: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200" },
-  common: { label: "같은 관점", className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" },
+  different: { label: "다른 평가", className: "bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200" },
+  common: { label: "같은 평가", className: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" },
+  taste: { label: "비슷한 취향", className: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200" },
   direct: { label: "대화 신청", className: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200" },
 } as const;
 
@@ -51,7 +52,7 @@ async function TodayMatches() {
           <NextMatchButton hasMatch={!!current} />
         </div>
         <p className="mt-1 text-sm text-zinc-500">
-          같은 작품을 본 사람 중, 이야기 나누면 좋을 분을 골랐어요.
+          같은 작품을 본 사람이나 취향이 비슷한 사람 중, 이야기 나누면 좋을 분을 골랐어요.
         </p>
       </header>
 
@@ -113,6 +114,17 @@ function MatchCard({ match }: { match: MatchItem }) {
               나 <RatingText rating={match.my_rating} /> · 상대 <RatingText rating={match.partner_rating} />
             </p>
           </div>
+        </div>
+      )}
+
+      {/* 비슷한 취향: 겹치는 취향 태그 */}
+      {match.match_type === "taste" && match.shared_tags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 bg-zinc-50 px-4 py-3 dark:bg-zinc-900">
+          {match.shared_tags.map((tag) => (
+            <span key={tag} className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-800 dark:bg-sky-950 dark:text-sky-200">
+              #{tag}
+            </span>
+          ))}
         </div>
       )}
 

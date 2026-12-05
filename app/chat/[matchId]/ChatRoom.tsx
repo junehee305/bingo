@@ -29,9 +29,9 @@ const timeFormat = new Intl.DateTimeFormat("ko-KR", { hour: "numeric", minute: "
 const dayFormat = new Intl.DateTimeFormat("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long", timeZone: "Asia/Seoul" });
 const dayKey = (iso: string) => dayFormat.format(new Date(iso));
 /** 상단 바 제목: 대화 종류 */
-const TITLE = { different: "매칭 대화", common: "매칭 대화", direct: "프로필에서 대화" };
+const TITLE = { different: "매칭 대화", common: "매칭 대화", taste: "매칭 대화", direct: "프로필에서 대화" };
 /** 닉네임 아래 작은 글씨: 매칭 방만 관점 표시 */
-const SUBLABEL = { different: "다른 관점", common: "같은 관점", direct: null };
+const SUBLABEL = { different: "다른 평가", common: "같은 평가", taste: "비슷한 취향", direct: null };
 
 /** 같은 id면 새 것으로 바꾸고, 없으면 붙인 뒤 시간순 정렬 */
 function upsert(list: ChatMessage[], msg: ChatMessage) {

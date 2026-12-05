@@ -15,7 +15,7 @@
 - [x] 매칭 카드
   - [x] 상대 아이콘 + 닉네임 (누르면 `/profile/[상대 id]`)
   - [x] 연결된 작품: 표지 + 제목 (누르면 `/board/work/[workId]`)
-  - [x] 매칭 종류 표시: `common` 같은 관점 / `different` 다른 관점
+  - [x] 매칭 종류 표시: `common` 같은 평가 / `different` 다른 평가 / `taste` 비슷한 취향
   - [x] AI 요약 (`matches.ai_summary`)
   - [x] "대화하기" 버튼 (`components/ChatButton`, 그 매칭 id) → `/chat/[matchId]`
 - [x] 오늘 매칭이 없으면 "오늘의 매칭을 준비 중이에요" 빈 상태
