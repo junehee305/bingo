@@ -15,7 +15,7 @@
 | `components/LogoutButton.tsx` | 준희 | 내 프로필 (누르면 로그아웃 → `/login`) |
 | `components/WorkSearch.tsx` | **하연** | 온보딩, 새 글 쓰기 |
 | `components/GoogleLoginButton.tsx` | **하연** | 로그인 화면 (이미 끼워져 있음, 지금은 빈 자리) |
-| `components/DevPresence.tsx` | 준희 | `app/layout.tsx` (npm run dev에서만, 오른쪽 아래 "개발 중 팀원" 배지 · 🟢 10분 안에 로컬호스트를 켰거나 파일 수정 / 🟡 자리 비움 · 이름 아래 ○분 전 파일 수정 · main에 아직 안 합친 파일 ○개 보기) |
+| `components/DevPresence.tsx` | 준희 | `app/layout.tsx` (npm run dev에서만, 오른쪽 아래 "개발 중 팀원" 배지 · 🟢 10분 안에 로컬호스트를 켰거나 파일 수정 / 🟡 자리 비움 · 이름 아래 ○분 전 파일 수정 · 작업 중인 파일 ○개 보기, 파일마다 로컬 수정 · 커밋함 · 푸시함 표시) |
 
 (WorkSearch는 아직 파일 없음. GoogleLoginButton은 빈 자리만 있음. 아래 명세대로 만든다.)
 
