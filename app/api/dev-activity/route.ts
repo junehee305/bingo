@@ -20,30 +20,42 @@ export async function GET() {
   }
 
   const root = process.cwd();
-  const [branch, files] = await Promise.all([readBranch(root), changedFiles(root)]);
-  // 마지막 파일 수정 = "main에 아직 안 합친 파일"(내가 고친 파일) 중 가장 최근 수정 시각.
+  const [branch, { files, uncommitted, unpushed }] = await Promise.all([readBranch(root), changedFiles(root)]);
+  // 마지막 파일 수정 = "작업 중인 파일"(내가 고친 파일) 중 가장 최근 수정 시각.
   // 프로젝트 전체를 보면 main pull로 받은 파일도 "방금 수정"으로 잡혀서 이렇게 한다. 고친 파일이 없으면 0
   const lastSavedAt = await latestMtime(root, files);
   // 로컬호스트(개발 서버)를 켠 시각 = 지금 - 서버가 켜져 있던 시간
   const startedAt = Date.now() - process.uptime() * 1000;
 
   const name = process.env.DEV_NAME || NAMES[branch?.split("/")[0] ?? ""] || "누군가";
-  return Response.json({ name, branch, files, lastSavedAt, startedAt });
+  return Response.json({ name, branch, files, uncommitted, unpushed, lastSavedAt, startedAt });
 }
 
-/** 이 브랜치에서 main과 달라진 파일 (커밋 안 한 것 · 새 파일 포함), 이름순 */
-async function changedFiles(root: string): Promise<string[]> {
+/** 작업 중인 파일: 이 브랜치에서 main과 달라진 파일 (커밋 안 한 것 · 새 파일 포함), 이름순.
+ *  uncommitted = 아직 커밋 안 한 파일 (로컬 수정), unpushed = 커밋했지만 GitHub 브랜치에 아직 안 올린 파일.
+ *  둘 다 아니면 푸시한 파일이다. 브랜치를 한 번도 푸시 안 했으면 커밋한 파일은 모두 unpushed */
+async function changedFiles(root: string): Promise<{ files: string[]; uncommitted: string[]; unpushed: string[] }> {
   const git = (...args: string[]) =>
-    promisify(execFile)("git", args, { cwd: root }).then(({ stdout }) => stdout, () => "");
-  const [committed, working] = await Promise.all([
+    promisify(execFile)("git", args, { cwd: root }).then(({ stdout }) => stdout, () => null);
+  const [committed, working, upstream] = await Promise.all([
     git("diff", "--name-only", "main...HEAD"), // 이 브랜치에서 커밋한 것
     git("status", "--porcelain", "--untracked-files=all"), // 아직 커밋 안 한 것 (새 파일 포함)
+    git("rev-parse", "--abbrev-ref", "@{u}"), // GitHub 브랜치 (푸시한 적 없으면 null)
   ]);
-  const files = [
-    ...committed.split("\n"),
-    ...working.split("\n").map((line) => line.slice(3).split(" -> ").pop() ?? ""),
-  ].filter((file) => file && !AUTO_FILES.has(file));
-  return [...new Set(files)].sort();
+  const keep = (file: string) => Boolean(file) && !AUTO_FILES.has(file);
+  const lines = (out: string | null) => (out ?? "").split("\n").filter(keep);
+  const committedFiles = lines(committed);
+  const uncommitted = (working ?? "")
+    .split("\n")
+    .map((line) => line.slice(3).split(" -> ").pop() ?? "")
+    .filter(keep);
+  // 푸시 안 한 커밋에 들어 있는 파일 (GitHub 브랜치가 없으면 커밋한 파일 전부)
+  const unpushed = upstream
+    ? lines(await git("log", "@{u}..HEAD", "--name-only", "--format="))
+    : committedFiles;
+  const files = [...new Set([...committedFiles, ...uncommitted])].sort();
+  const uniq = (list: string[]) => [...new Set(list)].filter((f) => files.includes(f)).sort();
+  return { files, uncommitted: uniq(uncommitted), unpushed: uniq(unpushed) };
 }
 
 /** 파일들 중 가장 최근에 수정된 시각 (ms). 지운 파일은 건너뛴다. 없으면 0 */

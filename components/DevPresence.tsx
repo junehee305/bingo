@@ -5,7 +5,7 @@
 // - 🟡 자리 비움: 로컬호스트는 켜져 있는데 10분 넘게 수정이 없음
 // 모든 사람 이름 아래에 "○분 전 파일 수정"(고친 파일이 하나도 없으면 "○분 전 로컬호스트 접속")을 같이 보여 주고,
 // 배지를 열 때마다 모두의 상태를 바로 갱신한다 (평소엔 1분마다).
-// "main에 아직 안 합친 파일 ○개 보기"를 누르면 바뀐 파일 목록이 펼쳐진다 (클코한테 "이 파일들 뭐야?"라고 물어보기용)
+// "작업 중인 파일 ○개 보기"를 누르면 바뀐 파일 목록이 펼쳐진다 (클코한테 "이 파일들 뭐야?"라고 물어보기용)
 // - 목록에서 사라짐: 탭을 닫았거나, 서버를 껐거나, 노트북이 잠자기에 들어감 (Supabase Presence가 자동 처리)
 // 이름은 브랜치 앞부분(junehee/... → 준희)으로 정해진다. 바꾸려면 .env.local에 DEV_NAME=이름
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -13,18 +13,22 @@ import { createClient } from "@/lib/supabase/client";
 
 const ACTIVE_MS = 10 * 60 * 1000; // 10분
 const CHECK_MS = 60 * 1000; // 1분마다 확인
+const VERSION = 3; // 배지 버전. 같은 사람이 예전 버전 탭도 열어 두었으면 새 버전 정보를 쓴다
 const REFRESH_GAP_MS = 3 * 1000; // 배지를 연달아 눌러도 3초에 한 번만 모두에게 갱신 요청
 
 type Status = "active" | "away";
 type Member = {
   name: string;
   branch: string | null;
-  files: string[];
+  files: string[]; // 작업 중인 파일 (main과 다른 파일)
+  uncommitted: string[]; // 그중 아직 커밋 안 한 파일 (로컬 수정)
+  unpushed: string[]; // 커밋했지만 아직 푸시 안 한 파일 (커밋함). 둘 다 아니면 푸시함
   status: Status;
   lastSavedAt: number; // main에 안 합친 내 파일을 마지막으로 고친 시각 (없으면 0)
   startedAt: number; // 로컬호스트를 켠 시각
+  v: number; // 배지 버전 (VERSION)
 };
-type Activity = Omit<Member, "status">;
+type Activity = Omit<Member, "status" | "v">;
 
 export default function DevPresence() {
   const [members, setMembers] = useState<Member[]>([]);
@@ -54,9 +58,12 @@ export default function DevPresence() {
         name: activity.name,
         branch: activity.branch,
         files: activity.files,
+        uncommitted: activity.uncommitted,
+        unpushed: activity.unpushed,
         status,
         lastSavedAt: activity.lastSavedAt,
         startedAt: activity.startedAt,
+        v: VERSION,
       };
       setMe(activity.name);
       const key = JSON.stringify(member);
@@ -144,7 +151,7 @@ function MemberGroup({ title, icon, members, me, now }: { title: string; icon: s
   );
 }
 
-/** 한 사람: 이름 · 브랜치 / ○분 전 파일 수정(또는 로컬호스트 접속) / main에 아직 안 합친 파일 ○개 보기 */
+/** 한 사람: 이름 · 브랜치 / ○분 전 파일 수정(또는 로컬호스트 접속) / 작업 중인 파일 ○개 보기 */
 function MemberRow({ member: m, icon, isMe, now }: { member: Member; icon: string; isMe: boolean; now: number }) {
   const [showFiles, setShowFiles] = useState(false);
   return (
@@ -166,7 +173,7 @@ function MemberRow({ member: m, icon, isMe, now }: { member: Member; icon: strin
             className="text-zinc-500 underline-offset-2 hover:underline"
             aria-expanded={showFiles}
           >
-            main에 아직 안 합친 파일 {m.files.length}개 {showFiles ? "접기 ▴" : "보기 ▾"}
+            작업 중인 파일 {m.files.length}개 {showFiles ? "접기 ▴" : "보기 ▾"}
           </button>
         </Sub>
       )}
@@ -175,6 +182,7 @@ function MemberRow({ member: m, icon, isMe, now }: { member: Member; icon: strin
           {m.files.map((file) => (
             <li key={file} className="break-all">
               {file}
+              {m.v >= 3 && <span className="font-sans text-zinc-400"> ({fileState(m, file)})</span>}
             </li>
           ))}
         </ul>
@@ -194,17 +202,28 @@ function normalize(p: Partial<Member>): Member {
     name: p.name ?? "누군가",
     branch: p.branch ?? null,
     files: Array.isArray(p.files) ? p.files : [],
+    uncommitted: Array.isArray(p.uncommitted) ? p.uncommitted : [],
+    unpushed: Array.isArray(p.unpushed) ? p.unpushed : [],
     status: p.status === "active" ? "active" : "away",
     lastSavedAt: typeof p.lastSavedAt === "number" ? p.lastSavedAt : 0,
     startedAt: typeof p.startedAt === "number" ? p.startedAt : 0,
+    v: typeof p.v === "number" ? p.v : 0,
   };
 }
 
 /** 고친 파일(main에 안 합친 내 파일)이 있으면 "파일 수정", 하나도 없으면 "로컬호스트 접속" */
 function lastActivity(m: Member, now: number): string | null {
-  if (m.lastSavedAt > 0) return `${timeAgo(now - m.lastSavedAt)} 파일 수정`;
+  // 예전 버전 배지(v<2)는 프로젝트 전체 수정 시각을 보내서, main pull만 해도 "파일 수정"이 된다. 고친 파일이 없으면 믿지 않는다
+  if (m.lastSavedAt > 0 && (m.v >= 2 || m.files.length > 0)) return `${timeAgo(now - m.lastSavedAt)} 파일 수정`;
   if (m.startedAt > 0) return `${timeAgo(now - m.startedAt)} 로컬호스트 접속`;
   return null;
+}
+
+/** 파일 하나가 어디까지 갔는지: 로컬 수정 → 커밋함 → 푸시함 (여러 단계에 걸치면 덜 진행된 쪽) */
+function fileState(m: Member, file: string): string {
+  if (m.uncommitted.includes(file)) return "로컬 수정";
+  if (m.unpushed.includes(file)) return "커밋함";
+  return "푸시함";
 }
 
 /** 방금 / 15분 전 / 3시간 전 / 2일 전 */
@@ -217,16 +236,18 @@ function timeAgo(ms: number): string {
   return `${Math.floor(hour / 24)}일 전`;
 }
 
-/** 같은 사람이 탭을 여러 개 열었으면 하나로 합친다 (개발 중이 하나라도 있으면 개발 중) */
+/** 같은 사람이 탭을 여러 개 열었으면 하나로 합친다 (새 버전 → 개발 중 → 더 최근 순으로 고름) */
 function mergeByName(all: Member[]): Member[] {
   const byName = new Map<string, Member>();
   for (const m of all) {
     const prev = byName.get(m.name);
     const better =
       !prev ||
-      (prev.status === "away" && m.status === "active") ||
-      (prev.status === m.status &&
-        Math.max(m.lastSavedAt, m.startedAt) > Math.max(prev.lastSavedAt, prev.startedAt));
+      m.v > prev.v || // 새 버전 배지 정보 우선
+      (m.v === prev.v &&
+        ((prev.status === "away" && m.status === "active") || // 개발 중 우선
+          (prev.status === m.status &&
+            Math.max(m.lastSavedAt, m.startedAt) > Math.max(prev.lastSavedAt, prev.startedAt)))); // 더 최근 것
     if (better) byName.set(m.name, m);
   }
   return [...byName.values()].sort(
