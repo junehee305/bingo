@@ -61,12 +61,14 @@ export async function updateSession(request: NextRequest) {
 // - /login: 로그인 화면
 // - /auth/...: 구글 로그인 콜백 (하연)
 // - /api/match: Vercel Cron이 부름 (CRON_SECRET으로 따로 보호)
+// - /api/dev-activity: 개발 중 배지 (개발 모드에서만 동작, 배포 사이트에서는 404)
 function isPublicPath(pathname: string) {
   return (
     pathname === "/login" ||
     pathname.startsWith("/auth/") ||
     pathname === "/api/match" ||
-    pathname.startsWith("/api/match/")
+    pathname.startsWith("/api/match/") ||
+    pathname === "/api/dev-activity"
   );
 }
 
