@@ -58,7 +58,7 @@ Supabase 연결, 공통 타입, 더미 데이터, Claude 호출처럼 화면이 
 ## 다른 사람과의 약속 (연결 지점)
 - 모든 사람: DB 연결 전에는 `lib/dummy.ts`로 화면을 만들고, DB를 연결할 때는 더미를 Supabase 조회로 바꾸기만 한다. 데이터 모양을 바꾸지 않는다
 - 공통 작품 모양: `Work = { id, title, creator, type, cover_url }`
-- 수정이 필요하면 준희에게 요청 (직접 고치지 않음)
+- 누구나 수정할 수 있다. 바꿨으면 PR 본문 "팀원 참고"에 적는다
 
 ## 이번 MVP에서 안 하는 것
 - DB 타입 자동 생성 (`supabase gen types`) — 나중에 바꿀 수 있음

@@ -55,7 +55,7 @@
 - 하연(프로필): 다른 사람 프로필의 대화하기 → 둘 사이 매칭 id (없으면 direct 매칭 생성)
 - 준희(매칭): 매칭 카드의 대화하기 → 그 매칭 id
 - 준희(채팅 푸시 알림): 새 메시지 푸시 알림은 준희가 맡는다. 이메일 알림과 같은 "새 메시지" 시점을 쓰므로 어디서 알림을 보낼지(예: DB 트리거 / API) 함께 정한다
-- `components/ChatButton`, `components/BackHeader`는 준희 폴더 — 수정이 필요하면 준희에게 요청
+- `components/ChatButton`, `components/BackHeader`는 준희가 만든 공용 컴포넌트 — 직접 수정 가능 (바꾸면 PR "팀원 참고"에 적기)
 - `profiles.openchat_url`(카카오 오픈채팅)은 더 이상 쓰지 않는다
 - AI 매칭(`app/api/match`)은 채팅 내용을 읽지 않는다
 
