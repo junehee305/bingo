@@ -3,7 +3,7 @@
 // 지금 같이 개발 중인 팀원을 보여 준다. app/layout.tsx에서 개발 모드일 때만 붙는다 (배포 사이트에는 없음).
 // - 🟢 개발 중: 최근 10분 안에 로컬호스트를 켰거나 프로젝트 파일을 수정함 (node_modules, .next, .git 제외)
 // - 🟡 자리 비움: 로컬호스트는 켜져 있는데 10분 넘게 수정이 없음
-// 모든 사람 이름 아래에 "○분 전 파일 수정"을 같이 보여 주고,
+// 모든 사람 이름 아래에 "○분 전 파일 수정"(고친 파일이 하나도 없으면 "○분 전 로컬호스트 접속")을 같이 보여 주고,
 // "main에 아직 안 합친 파일 ○개 보기"를 누르면 바뀐 파일 목록이 펼쳐진다 (클코한테 "이 파일들 뭐야?"라고 물어보기용)
 // - 목록에서 사라짐: 탭을 닫았거나, 서버를 껐거나, 노트북이 잠자기에 들어감 (Supabase Presence가 자동 처리)
 // 이름은 브랜치 앞부분(junehee/... → 준희)으로 정해진다. 바꾸려면 .env.local에 DEV_NAME=이름
@@ -14,8 +14,15 @@ const ACTIVE_MS = 10 * 60 * 1000; // 10분
 const CHECK_MS = 60 * 1000; // 1분마다 확인
 
 type Status = "active" | "away";
-type Member = { name: string; branch: string | null; files: string[]; status: Status; lastSavedAt: number };
-type Activity = Omit<Member, "status"> & { startedAt: number };
+type Member = {
+  name: string;
+  branch: string | null;
+  files: string[];
+  status: Status;
+  lastSavedAt: number; // main에 안 합친 내 파일을 마지막으로 고친 시각 (없으면 0)
+  startedAt: number; // 로컬호스트를 켠 시각
+};
+type Activity = Omit<Member, "status">;
 
 export default function DevPresence() {
   const [members, setMembers] = useState<Member[]>([]);
@@ -36,7 +43,7 @@ export default function DevPresence() {
       if (!res?.ok || closed || !channel) return;
       const activity = (await res.json()) as Activity;
       setNow(Date.now());
-      // 🟢/🟡 판단: 파일 수정과 로컬호스트를 켠 시각 중 더 최근 것. 표시("○분 전 파일 수정")는 파일 시각만 쓴다
+      // 🟢/🟡 판단: 파일 수정과 로컬호스트를 켠 시각 중 더 최근 것
       const lastActive = Math.max(activity.lastSavedAt, activity.startedAt);
       const status: Status = Date.now() - lastActive < ACTIVE_MS ? "active" : "away";
       const member: Member = {
@@ -45,6 +52,7 @@ export default function DevPresence() {
         files: activity.files,
         status,
         lastSavedAt: activity.lastSavedAt,
+        startedAt: activity.startedAt,
       };
       setMe(activity.name);
       const key = JSON.stringify(member);
@@ -119,7 +127,7 @@ function MemberGroup({ title, icon, members, me, now }: { title: string; icon: s
   );
 }
 
-/** 한 사람: 이름 · 브랜치 / ○분 전 파일 수정 / main에 아직 안 합친 파일 ○개 보기 */
+/** 한 사람: 이름 · 브랜치 / ○분 전 파일 수정(또는 로컬호스트 접속) / main에 아직 안 합친 파일 ○개 보기 */
 function MemberRow({ member: m, icon, isMe, now }: { member: Member; icon: string; isMe: boolean; now: number }) {
   const [showFiles, setShowFiles] = useState(false);
   return (
@@ -132,7 +140,7 @@ function MemberRow({ member: m, icon, isMe, now }: { member: Member; icon: strin
         </span>
         <span className="truncate text-zinc-500">{m.branch ?? ""}</span>
       </div>
-      {m.lastSavedAt > 0 && now > 0 && <Sub className="text-zinc-400">{timeAgo(now - m.lastSavedAt)} 파일 수정</Sub>}
+      {now > 0 && <Sub className="text-zinc-400">{lastActivity(m, now)}</Sub>}
       {m.files.length > 0 && (
         <Sub>
           <button
@@ -171,7 +179,15 @@ function normalize(p: Partial<Member>): Member {
     files: Array.isArray(p.files) ? p.files : [],
     status: p.status === "active" ? "active" : "away",
     lastSavedAt: typeof p.lastSavedAt === "number" ? p.lastSavedAt : 0,
+    startedAt: typeof p.startedAt === "number" ? p.startedAt : 0,
   };
+}
+
+/** 고친 파일(main에 안 합친 내 파일)이 있으면 "파일 수정", 하나도 없으면 "로컬호스트 접속" */
+function lastActivity(m: Member, now: number): string | null {
+  if (m.lastSavedAt > 0) return `${timeAgo(now - m.lastSavedAt)} 파일 수정`;
+  if (m.startedAt > 0) return `${timeAgo(now - m.startedAt)} 로컬호스트 접속`;
+  return null;
 }
 
 /** 방금 / 15분 전 / 3시간 전 / 2일 전 */
@@ -192,7 +208,8 @@ function mergeByName(all: Member[]): Member[] {
     const better =
       !prev ||
       (prev.status === "away" && m.status === "active") ||
-      (prev.status === m.status && m.lastSavedAt > prev.lastSavedAt);
+      (prev.status === m.status &&
+        Math.max(m.lastSavedAt, m.startedAt) > Math.max(prev.lastSavedAt, prev.startedAt));
     if (better) byName.set(m.name, m);
   }
   return [...byName.values()].sort(
