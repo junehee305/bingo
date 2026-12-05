@@ -42,6 +42,7 @@
   - [x] 그 작품 글 최신순 (`posts where work_id`)
   - [x] "이 작품에 글쓰기" 버튼 → `/board/new?workId=[workId]`
   - [x] 없는 작품이면 `notFound()`
+- [x] (추가) **오류 화면** `app/board/error.tsx` — 불러오기 실패 시 안내 + 다시 시도 + 게시판(전체 글이면 홈)으로
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:
