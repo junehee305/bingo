@@ -1,20 +1,25 @@
 "use client";
 // 새 글 쓰기 폼 (담당: 남길)
-// 등록: createPost(Server Action)로 posts에 저장 → /board/[새 postId]로 이동
+// 등록: createPost(Server Action)로 평가는 user_works, 글은 posts에 저장 → /board/[새 postId]로 이동
+// 평가는 필수. 이미 평가한 작품이면 그 평가를 미리 선택해 둔다.
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import WorkCover from "@/components/WorkCover";
-import { WORK_TYPE_LABEL, type Work } from "@/lib/types";
+import RatingBadge from "@/app/profile/RatingBadge";
+import { RATING_LABEL, WORK_TYPE_LABEL, type Rating, type Work } from "@/lib/types";
 import { createPost } from "../actions";
 import { POST_MAX as MAX } from "../limits";
 
-export default function NewPostForm({ works }: { works: Work[] }) {
+const RATINGS: Rating[] = [5, 3, 1]; // 좋았다 / 그저 그랬다 / 별로였다 (온보딩과 같은 순서)
+
+export default function NewPostForm({ works, myRatings }: { works: Work[]; myRatings: Record<string, Rating> }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialWork = works.find((w) => w.id === searchParams.get("workId")) ?? null;
 
   const [work, setWork] = useState<Work | null>(initialWork);
   const [picking, setPicking] = useState(!initialWork);
+  const [rating, setRating] = useState<Rating | null>(initialWork ? (myRatings[initialWork.id] ?? null) : null);
   const [query, setQuery] = useState("");
   const [content, setContent] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -24,17 +29,18 @@ export default function NewPostForm({ works }: { works: Work[] }) {
   const locked = submitting || submitted;
 
   const length = content.trim().length;
-  const canSubmit = !!work && length >= 1 && content.length <= MAX && !locked;
-  const filtered = works.filter((w) =>
-    `${w.title} ${w.creator ?? ""}`.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const canSubmit = !!work && !!rating && length >= 1 && content.length <= MAX && !locked;
+  // 내가 평가한 작품을 맨 위로 (같은 제목 작품이 여러 개일 때 헷갈리지 않게 평가도 표시)
+  const filtered = works
+    .filter((w) => `${w.title} ${w.creator ?? ""}`.toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((a, b) => Number(b.id in myRatings) - Number(a.id in myRatings));
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!canSubmit || !work) return;
+    if (!canSubmit || !work || !rating) return;
     setError(null);
     startSubmit(async () => {
-      const result = await createPost(work.id, content);
+      const result = await createPost(work.id, rating, content);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -107,6 +113,7 @@ export default function NewPostForm({ works }: { works: Work[] }) {
                     type="button"
                     onClick={() => {
                       setWork(w);
+                      setRating(myRatings[w.id] ?? null);
                       setPicking(false);
                       setQuery("");
                     }}
@@ -120,6 +127,11 @@ export default function NewPostForm({ works }: { works: Work[] }) {
                         {w.creator && ` · ${w.creator}`}
                       </span>
                     </span>
+                    {myRatings[w.id] && (
+                      <span className="ml-auto shrink-0">
+                        <RatingBadge rating={myRatings[w.id]} />
+                      </span>
+                    )}
                   </button>
                 </li>
               ))}
@@ -132,7 +144,37 @@ export default function NewPostForm({ works }: { works: Work[] }) {
         )}
       </section>
 
-      {/* 2. 감상 입력 */}
+      {/* 2. 평가 (필수) */}
+      {work && !picking && (
+        <section className="border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
+          <h2 className="text-sm font-semibold">
+            어떻게 보셨나요? <span className="font-normal text-rose-600">*</span>
+          </h2>
+          <div className="mt-3 flex gap-2" role="group" aria-label="작품 평가">
+            {RATINGS.map((r) => (
+              <button
+                key={r}
+                type="button"
+                aria-pressed={rating === r}
+                onClick={() => setRating(r)}
+                disabled={locked}
+                className={`flex-1 rounded-full py-2 text-sm ${
+                  rating === r
+                    ? "bg-foreground font-semibold text-background"
+                    : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                }`}
+              >
+                {RATING_LABEL[r]}
+              </button>
+            ))}
+          </div>
+          {work.id in myRatings && (
+            <p className="mt-2 text-[11px] text-zinc-400">전에 남긴 평가예요. 바꾸면 내 프로필 평가도 같이 바뀌어요.</p>
+          )}
+        </section>
+      )}
+
+      {/* 3. 감상 입력 */}
       <section className="px-4 py-4">
         <label htmlFor="content" className="text-sm font-semibold">
           감상
