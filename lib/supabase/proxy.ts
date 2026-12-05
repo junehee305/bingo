@@ -1,5 +1,7 @@
 // proxy.ts(프로젝트 루트)에서 부르는 함수: 요청마다 로그인 세션을 확인하고, 만료가 가까우면 갱신해서 쿠키에 다시 써 준다.
-// 로그인 안 한 사람을 /login으로 보내는 규칙은 로그인 작업 때 여기에 추가한다. (app/login/README.md)
+// 그리고 로그인 여부에 따라 화면을 보낸다. (app/login/README.md)
+// - 로그인 안 함 + 보호된 화면 → /login (API는 401)
+// - 로그인 함 + /login → onboarded면 /, 아니면 /onboarding
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -32,7 +34,53 @@ export async function updateSession(request: NextRequest) {
   );
 
   // 이 호출이 세션을 확인·갱신한다. 이 줄과 createServerClient 사이에 다른 코드를 넣지 않는다.
-  await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  const { pathname } = request.nextUrl;
+
+  if (!userId && !isPublicPath(pathname)) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "로그인이 필요해요" }, { status: 401 });
+    }
+    return redirectWithCookies(request, response, "/login");
+  }
+
+  if (userId && pathname === "/login") {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("onboarded")
+      .eq("id", userId)
+      .maybeSingle();
+    return redirectWithCookies(request, response, profile?.onboarded ? "/" : "/onboarding");
+  }
 
   return response;
+}
+
+// 로그인 없이 열리는 주소
+// - /login: 로그인 화면
+// - /auth/...: 구글 로그인 콜백 (하연)
+// - /api/match: Vercel Cron이 부름 (CRON_SECRET으로 따로 보호)
+function isPublicPath(pathname: string) {
+  return (
+    pathname === "/login" ||
+    pathname.startsWith("/auth/") ||
+    pathname === "/api/match" ||
+    pathname.startsWith("/api/match/")
+  );
+}
+
+// 다른 주소로 보낼 때도 방금 갱신한 로그인 쿠키를 잃지 않게 옮겨 담는다
+function redirectWithCookies(request: NextRequest, from: NextResponse, path: string) {
+  const url = request.nextUrl.clone();
+  url.pathname = path;
+  url.search = "";
+  const redirect = NextResponse.redirect(url);
+  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  from.headers.forEach((value, key) => {
+    if (key.toLowerCase().startsWith("cache-control") || key.toLowerCase() === "expires" || key.toLowerCase() === "pragma") {
+      redirect.headers.set(key, value);
+    }
+  });
+  return redirect;
 }

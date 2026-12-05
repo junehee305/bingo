@@ -3,6 +3,7 @@
 // 본인 확인은 DB 보안 규칙(RLS)이 한 번 더 막아 준다: 글 · 댓글은 author_id = 나 일 때만 저장, 내 댓글만 삭제.
 import { refresh } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import type { Rating } from "@/lib/types";
 import { COMMENT_MAX, POST_MAX } from "./limits";
 
 type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
@@ -13,14 +14,21 @@ async function getSupabaseAndMe() {
   return { supabase, myId: data?.claims?.sub ?? null };
 }
 
-/** 새 글 저장 → 새 글 id를 돌려준다 */
-export async function createPost(workId: string, content: string): Promise<Result<{ id: string }>> {
+/** 새 글 저장 → 새 글 id를 돌려준다.
+ *  평가는 필수이고 posts가 아니라 user_works에 저장한다 (온보딩 · 프로필 · AI 매칭과 같은 곳). 이미 있으면 새 평가로 바꾼다. */
+export async function createPost(workId: string, rating: Rating, content: string): Promise<Result<{ id: string }>> {
   const text = content.trim();
   if (!workId) return { ok: false, error: "작품을 골라 주세요." };
+  if (![1, 3, 5].includes(rating)) return { ok: false, error: "작품 평가를 골라 주세요." };
   if (text.length < 1 || text.length > POST_MAX) return { ok: false, error: `감상은 1-${POST_MAX}자로 적어 주세요.` };
 
   const { supabase, myId } = await getSupabaseAndMe();
   if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  const { error: ratingError } = await supabase
+    .from("user_works")
+    .upsert({ user_id: myId, work_id: workId, rating }, { onConflict: "user_id,work_id" });
+  if (ratingError) return { ok: false, error: "평가를 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
 
   const { data, error } = await supabase
     .from("posts")
