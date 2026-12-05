@@ -22,8 +22,12 @@ export async function GET() {
   const root = process.cwd();
   const [branch, { files, uncommitted, unpushed }] = await Promise.all([readBranch(root), changedFiles(root)]);
   // 마지막 파일 수정 = "작업 중인 파일"(내가 고친 파일) 중 가장 최근 수정 시각.
-  // 프로젝트 전체를 보면 main pull로 받은 파일도 "방금 수정"으로 잡혀서 이렇게 한다. 고친 파일이 없으면 0
-  const lastSavedAt = await latestMtime(root, files);
+  // 프로젝트 전체를 보면 main pull로 받은 파일도 "방금 수정"으로 잡혀서 이렇게 한다. 로컬호스트를 켠 뒤 고친 파일이 없으면 0
+  // 머지하면 작업 중인 파일이 0개가 되므로, 서버가 켜져 있는 동안은 지금까지 본 가장 최근 수정 시각을 기억해 둔다
+  // (globalThis에 두는 이유: 개발 모드에서 이 파일을 고치면 모듈이 다시 불려도 값이 남도록)
+  const memory = globalThis as typeof globalThis & { __devLastSavedAt?: number };
+  const lastSavedAt = Math.max(memory.__devLastSavedAt ?? 0, await latestMtime(root, files));
+  memory.__devLastSavedAt = lastSavedAt;
   // 로컬호스트(개발 서버)를 켠 시각 = 지금 - 서버가 켜져 있던 시간
   const startedAt = Date.now() - process.uptime() * 1000;
 
