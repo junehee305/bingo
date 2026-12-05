@@ -11,18 +11,18 @@
 매칭을 만드는 쪽은 [app/api/match/README.md](../api/match/README.md) 참고.
 
 ## 구현할 기능 (우선순위 순 체크리스트)
-- [ ] **목업 화면 먼저**: `lib/dummy.ts`의 `dummyMatches`로 카드 표시
-- [ ] 매칭 카드
-  - [ ] 상대 아이콘 + 닉네임 (누르면 `/profile/[상대 id]`)
-  - [ ] 연결된 작품: 표지 + 제목 (누르면 `/board/work/[workId]`)
-  - [ ] 매칭 종류 표시: `common` 같은 관점 / `different` 다른 관점
-  - [ ] AI 요약 (`matches.ai_summary`)
-  - [ ] "대화하기" 버튼 (`components/ChatButton`, 그 매칭 id) → `/chat/[matchId]`
-- [ ] 오늘 매칭이 없으면 "오늘의 매칭을 준비 중이에요" 빈 상태
-- [ ] DB 연결: `matches`에서 내가 `user_a` 또는 `user_b`이고 오늘 만든 것 조회
+- [x] **목업 화면 먼저**: `lib/dummy.ts`의 `dummyMatches`로 카드 표시
+- [x] 매칭 카드
+  - [x] 상대 아이콘 + 닉네임 (누르면 `/profile/[상대 id]`)
+  - [x] 연결된 작품: 표지 + 제목 (누르면 `/board/work/[workId]`)
+  - [x] 매칭 종류 표시: `common` 같은 관점 / `different` 다른 관점
+  - [x] AI 요약 (`matches.ai_summary`)
+  - [x] "대화하기" 버튼 (`components/ChatButton`, 그 매칭 id) → `/chat/[matchId]`
+- [x] 오늘 매칭이 없으면 "오늘의 매칭을 준비 중이에요" 빈 상태
+- [x] DB 연결 (`app/match/queries.ts`): `matches`에서 내가 `user_a` 또는 `user_b`이고 오늘 만든 것 조회
   - 상대 = 내가 아닌 쪽 (`user_a`가 나면 `user_b`)
   - "오늘" 기준은 한국 시간(KST) 0시~24시
-- [ ] 하단 탭(`components/BottomTab`)의 "매칭"과 연결
+- [x] 하단 탭(`components/BottomTab`)의 "매칭"과 연결
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:

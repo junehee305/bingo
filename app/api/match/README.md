@@ -12,22 +12,26 @@
 매칭 결과를 보여 주는 화면은 [app/match/README.md](../../match/README.md) 참고.
 
 ## 구현할 기능 (우선순위 순 체크리스트)
-- [ ] **목업 먼저**: 실제 AI 호출 없이 정해진 규칙(같은 작품을 본 두 사람)으로 `matches`에 저장
-- [ ] **보호**: 요청 헤더 `Authorization: Bearer <CRON_SECRET>` 확인, 다르면 `401`
+- [x] **목업 먼저**: 실제 AI 호출 없이 정해진 규칙(같은 작품을 본 두 사람)으로 `matches`에 저장
+  - 엔진: `lib/match/engine.ts` (순수 함수, 점수표 `SCORE`), 요약: `lib/match/summary.ts` (지금은 템플릿 문장)
+  - **실험**: `?dry=1`이면 저장 없이 매칭 결과 · 점수 근거 · 후보 통계를 돌려준다
+    `curl -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3000/api/match?dry=1"`
+- [x] **보호**: 요청 헤더 `Authorization: Bearer <CRON_SECRET>` 확인, 다르면 `401`
   - `process.env.CRON_SECRET` (Vercel Cron이 자동으로 이 헤더를 붙여 줌)
-- [ ] **데이터 읽기** (서비스 키로 전체 읽기, 채팅 `messages`는 읽지 않음)
+- [x] **데이터 읽기** (서비스 키로 전체 읽기, 채팅 `messages`는 읽지 않음) — `lib/supabase/admin.ts`
   - `user_works` (누가 무엇을 어떻게 평가했는지)
-  - `posts` (감상 글), `comments` (댓글)
-- [ ] **후보 고르기**: 같은 작품을 본 두 사람 중
+  - `posts` (감상 글: 그 작품에 둘 다 글을 썼으면 가산점), `comments` (댓글: 아직 안 씀)
+- [x] **후보 고르기**: 같은 작품을 본 두 사람 중
   - `different`: 평가가 다른 쌍 (예: 5와 1) → 다른 관점
   - `common`: 평가가 같은 쌍 → 같은 관점
-  - 오늘 이미 매칭된 사람은 제외, 같은 쌍 반복 피하기
+  - 오늘 이미 매칭된 사람은 제외, 같은 쌍 반복 피하기 (최근 7일 안에 매칭된 쌍은 종류 무관 제외)
+  - 한 사람당 하루 1개, 점수 높은 쌍부터 확정 (different 우선)
 - [ ] **Claude API**: 두 사람의 글 · 평가를 넘겨 공통점 · 차이점 요약 생성 → `matches.ai_summary`
   - `lib/claude.ts` 사용 (기본 키 실패 시 백업 키로 자동 전환)
   - 한 번에 너무 많이 부르지 않기 (사람 수 제한, 실패한 쌍은 건너뛰기)
-- [ ] **저장**: `matches` (`user_a`, `user_b`, `work_id`, `match_type`, `ai_summary`)
+- [x] **저장**: `matches` (`user_a`, `user_b`, `work_id`, `match_type`, `ai_summary`)
 - [ ] **이메일 알림**: 매칭된 두 사람에게 "오늘의 매칭이 도착했어요" + `/match` 링크
-- [ ] 결과 반환: `{ ok: true, created: 매칭 수 }`, 실패 시 `{ ok: false, error }` + 로그
+- [x] 결과 반환: `{ ok: true, created: 매칭 수 }`, 실패 시 `{ ok: false, error }` + 로그
 
 ### 정할 것 (준희)
 - 이메일 발송 서비스 (예: Resend) → 패키지 설치 · 키 필요
