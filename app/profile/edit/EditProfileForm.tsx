@@ -87,11 +87,11 @@ export default function EditProfileForm({ profile, works }: Props) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 px-4 py-6">
       {/* 사진 */}
       <div className="flex flex-col items-center gap-2">
-        <button type="button" onClick={() => setPickerOpen(true)} className="rounded-full" aria-label="프로필 사진 바꾸기">
+        <button type="button" onClick={() => setPickerOpen(true)} className="relative rounded-full" aria-label="프로필 사진 바꾸기">
           <ProfilePhoto src={avatarUrl} size={88} label={nickname || undefined} />
-        </button>
-        <button type="button" onClick={() => setPickerOpen(true)} className="text-sm font-medium text-zinc-600 underline dark:text-zinc-300">
-          사진 바꾸기
+          <span className="absolute right-0 bottom-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-foreground text-[13px] text-background">
+            <span className="inline-block -scale-x-100">✎</span>
+          </span>
         </button>
       </div>
       <CoverPickerSheet
