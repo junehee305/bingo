@@ -6,7 +6,7 @@
 - 서비스: 같은 작품을 본 사람과 다른 관점을 주고받는 감상 공유 웹앱 (PULSE 5팀)
 - 스택: Next.js(App Router) + Supabase(DB, Auth) + Vercel
 
-## 담당 폴더 (본인 폴더 외에는 수정 금지)
+## 담당 폴더 (본인 폴더 외에는 수정 금지, 개발 팀장 준희는 예외)
 | 담당 | 폴더 |
 |---|---|
 | 하연 | app/onboarding, app/profile, app/api/search, app/auth, components/WorkSearch.tsx, components/GoogleLoginButton.tsx |
@@ -15,6 +15,7 @@
 
 - 작업 시작 시 사용자가 누구인지(준희/하연/남길) 모르면 먼저 물어본다.
 - 자기 담당이 아닌 폴더나 파일을 수정해야 할 것 같으면, 수정하지 말고 사용자에게 먼저 알린다.
+- **준희는 개발 팀장이라 모든 폴더·파일을 직접 수정할 수 있다.** 사용자가 준희면 담당 폴더 제한 없이 작업한다. 다른 사람 폴더를 고쳤으면 무엇을 바꿨는지 그 담당자에게 알릴 공지 문구를 만들어 준다.
 - components/, lib/의 공통 코드는 import해서 쓰기만 한다. 수정이 필요하면 준희에게 요청하도록 안내한다.
 - package.json(패키지 설치), Supabase 설정, .env 파일은 수정하지 않는다. 필요하면 사용자에게 알린다.
 - API 키(카카오, TMDB, Anthropic 등)는 서버 코드(app/api)에서만 process.env로 사용하고, 브라우저 코드나 파일에 직접 쓰지 않는다.
@@ -87,7 +88,7 @@
 2. **공용 파일** (package.json, package-lock.json, app/layout.tsx, app/page.tsx, components/, lib/, supabase/schema.sql, CLAUDE.md, docs/, 설정 파일): main 쪽 내용을 그대로 쓴다. (공용 파일은 준희만 수정하므로 main이 기준) 내 브랜치의 변경이 꼭 필요했다면 사용자에게 준희에게 요청하도록 안내한다.
 3. 해결한 뒤 `npm run build`가 성공하는지 확인하고 커밋한다.
 4. 아래 경우에는 직접 해결하지 말고 `git merge --abort`로 되돌린 뒤 준희에게 넘긴다:
-   - 다른 사람의 담당 폴더에서 충돌이 났을 때
+   - 다른 사람의 담당 폴더에서 충돌이 났을 때 (사용자가 준희면 직접 해결해도 된다)
    - 양쪽 변경이 같은 기능의 로직을 서로 다르게 바꿔서 어느 쪽이 맞는지 판단하기 어려울 때
    - 해결 후에도 빌드가 실패할 때
    - 이때 단톡 공지 문구를 만들어 준다: "⚠️ 충돌: 브랜치 / 파일 이름 / 이유 한 줄"
