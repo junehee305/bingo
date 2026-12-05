@@ -133,6 +133,25 @@ export function selectPairs(candidates: MatchPlan[], matchedToday: string[]): Ma
   return chosen;
 }
 
+/** "다른 사람 찾기"(새로고침): 나와 같은 작품을 본 사람 중, 아직 AI 매칭된 적 없는 사람 1명을 점수 높은 순으로.
+ *  하루 1개 제한은 적용하지 않는다 (테스트 · 직접 요청용). 돌려주는 plan은 user_a = 나. 없으면 null */
+export function planNextForUser(
+  input: Pick<MatchInput, "ratings" | "posts">,
+  myId: string,
+  excludePartnerIds: string[],
+): MatchPlan | null {
+  const exclude = new Set(excludePartnerIds);
+  const mine = scoreCandidates({ ...input, recentMatches: [], matchedToday: [] })
+    .filter((c) => c.user_a === myId || c.user_b === myId)
+    .map((c) => (c.user_a === myId ? c : { ...c, user_a: c.user_b, user_b: c.user_a, rating_a: c.rating_b, rating_b: c.rating_a }))
+    .filter((c) => !exclude.has(c.user_b));
+  if (mine.length === 0) return null;
+
+  const best = Math.max(...mine.map((c) => c.score));
+  const top = mine.filter((c) => c.score === best);
+  return top[Math.floor(Math.random() * top.length)];
+}
+
 /** 두 사람 순서와 상관없는 쌍 이름 */
 export function pairKey(x: string, y: string) {
   return x < y ? `${x}|${y}` : `${y}|${x}`;

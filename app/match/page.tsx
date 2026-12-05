@@ -6,6 +6,7 @@ import ChatButton from "@/components/ChatButton";
 import WorkCover from "@/components/WorkCover";
 import { RATING_LABEL, type Rating } from "@/lib/types";
 import { getTodayMatches, type TodayMatch } from "./queries";
+import NextMatchButton from "./NextMatchButton";
 
 export const metadata: Metadata = { title: "오늘의 매칭 · BINGO" };
 
@@ -35,26 +36,29 @@ export default function MatchPage() {
 }
 
 async function TodayMatches() {
-  const matches = await getTodayMatches();
+  // 가장 최근 매칭 하나만 보여 준다. "다른 사람 찾기"를 누르면 새 매칭이 생겨서 다음 사람으로 넘어간다
+  // (지난 매칭의 대화방은 채팅 탭에 그대로 남는다)
+  const [current] = await getTodayMatches();
 
   return (
     <>
       <header className="px-4 pt-6 pb-4">
-        <p className="text-xs text-zinc-500">{dateFormat.format(new Date())}</p>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs text-zinc-500">{dateFormat.format(new Date())}</p>
+            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
+          </div>
+          <NextMatchButton hasMatch={!!current} />
+        </div>
         <p className="mt-1 text-sm text-zinc-500">
           같은 작품을 본 사람 중, 이야기 나누면 좋을 분을 골랐어요.
         </p>
       </header>
 
-      {matches.length > 0 ? (
-        <ul className="space-y-4 px-4 pb-6">
-          {matches.map((m) => (
-            <li key={m.id}>
-              <MatchCard match={m} />
-            </li>
-          ))}
-        </ul>
+      {current ? (
+        <div className="px-4 pb-6">
+          <MatchCard match={current} />
+        </div>
       ) : (
         <div className="px-4 py-16 text-center">
           <p className="text-sm font-semibold">오늘의 매칭을 준비 중이에요</p>
