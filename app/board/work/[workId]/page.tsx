@@ -5,7 +5,8 @@ import BackHeader from "@/components/BackHeader";
 import PostCard from "@/components/PostCard";
 import WorkCover from "@/components/WorkCover";
 import { RATING_LABEL, WORK_TYPE_LABEL, type Rating } from "@/lib/types";
-import { getPostsByWork, getRatingSummary, getWork } from "../../queries";
+import { getPostsByWork, getRaters, getWork } from "../../queries";
+import RaterStrip from "./RaterStrip";
 
 // 작품별 게시판 (담당: 남길). 기능 명세: app/board/README.md
 // 주소의 workId와 DB 조회(로그인 쿠키)는 요청 때 정해지므로 <Suspense> 안에서 읽는다 (cacheComponents 규칙)
@@ -25,8 +26,11 @@ async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">
   const work = await getWork(workId);
   if (!work) notFound();
 
-  const [posts, ratings] = await Promise.all([getPostsByWork(workId), getRatingSummary(workId)]);
-  const ratedCount = ratings[5] + ratings[3] + ratings[1];
+  const [posts, raters] = await Promise.all([getPostsByWork(workId), getRaters(workId)]);
+  // 평가 분포 (좋았다 / 그저 그랬다 / 별로였다 사람 수)
+  const ratings: Record<Rating, number> = { 5: 0, 3: 0, 1: 0 };
+  for (const r of raters) ratings[r.rating] += 1;
+  const ratedCount = raters.length;
 
   return (
     <>
@@ -69,16 +73,19 @@ async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">
         </Link>
       </div>
 
+      {/* 감상한 사람: 사진 · 닉네임 · 평가 표정, 옆으로 넘겨 보기 */}
+      <RaterStrip raters={raters} />
+
       {/* 이 작품의 글 */}
       <section className="border-t-8 border-zinc-100 dark:border-zinc-900" aria-label="이 작품의 글">
         <h3 className="px-4 pt-4 pb-1 text-sm font-semibold">
-          감상 글 <span className="text-zinc-500">{posts.length}</span>
+          게시글 <span className="text-zinc-500">{posts.length}</span>
         </h3>
         {posts.length > 0 ? (
           posts.map((post) => <PostCard key={post.id} post={post} />)
         ) : (
           <p className="px-4 py-10 text-center text-sm text-zinc-500">
-            아직 이 작품에 쓴 글이 없어요.
+            아직 게시글이 없어요.
             <br />첫 감상을 남겨 보세요!
           </p>
         )}
