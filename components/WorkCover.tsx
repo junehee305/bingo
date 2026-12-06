@@ -5,7 +5,7 @@ import type { Work } from "@/lib/types";
 
 type Props = {
   work: Work;
-  size?: "sm" | "md" | "lg";
+  size?: "sm" | "md" | "lg" | "fill"; // fill: 감싼 칸 너비를 꽉 채움 (그리드용)
   href?: string;
 };
 
@@ -13,6 +13,7 @@ const SIZE = {
   sm: "w-10 text-[9px]",
   md: "w-20 text-xs",
   lg: "w-32 text-sm",
+  fill: "w-full text-sm",
 };
 
 const COLOR: Record<Work["type"], string> = {
