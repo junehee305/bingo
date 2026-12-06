@@ -45,6 +45,7 @@ export async function getFeed(): Promise<PostWithRelations[]> {
 export type WorkWithPostStats = Work & {
   post_count: number;
   latest_post_at: string | null; // 이 작품에 마지막으로 글이 올라온 시각 (글 없으면 null)
+  rater_count: number; // 이 작품을 평가한(감상한) 사람 수
 };
 
 /** 작품 목록 + 글 수 + 마지막 글 시각 (글 많은 순) — 게시판 작품 그리드용 */
@@ -52,13 +53,17 @@ export async function getWorksWithPostCount(): Promise<WorkWithPostStats[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("works")
-    .select(`${WORK_COLUMNS}, posts(created_at)`)
-    .overrideTypes<(Work & { posts: { created_at: string }[] })[], { merge: false }>();
+    .select(`${WORK_COLUMNS}, posts(created_at), user_works(rating)`)
+    .overrideTypes<
+      (Work & { posts: { created_at: string }[]; user_works: { rating: number | null }[] })[],
+      { merge: false }
+    >();
   if (error) throw error;
   return data
-    .map(({ posts, ...work }) => {
+    .map(({ posts, user_works, ...work }) => {
       const times = (posts ?? []).map((p) => p.created_at).sort();
-      return { ...work, post_count: times.length, latest_post_at: times.at(-1) ?? null };
+      const raterCount = (user_works ?? []).filter((u) => u.rating !== null).length;
+      return { ...work, post_count: times.length, latest_post_at: times.at(-1) ?? null, rater_count: raterCount };
     })
     .sort((a, b) => b.post_count - a.post_count);
 }

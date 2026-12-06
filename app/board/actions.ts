@@ -85,3 +85,35 @@ export async function setWorkBookmark(
   if (error) return { ok: false, error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
   return { ok: true, data: null };
 }
+
+/** 내 글 내용 고치기 (하연 추가). 남의 글은 DB 보안 규칙이 막아서 고쳐지지 않는다 */
+export async function updatePost(postId: string, content: string): Promise<Result> {
+  const text = content.trim();
+  if (text.length < 1 || text.length > POST_MAX) return { ok: false, error: `감상은 1-${POST_MAX}자로 적어 주세요.` };
+
+  const { supabase, myId } = await getSupabaseAndMe();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  const { error, count } = await supabase
+    .from("posts")
+    .update({ content: text }, { count: "exact" })
+    .eq("id", postId)
+    .eq("author_id", myId);
+  if (error || count === 0) return { ok: false, error: "글을 고치지 못했어요. 잠시 후 다시 시도해 주세요." };
+  refresh();
+  return { ok: true, data: null };
+}
+
+/** 내 글 삭제 (하연 추가). 댓글도 함께 지워진다 (DB: comments.post_id on delete cascade) */
+export async function deletePost(postId: string): Promise<Result> {
+  const { supabase, myId } = await getSupabaseAndMe();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  const { error, count } = await supabase
+    .from("posts")
+    .delete({ count: "exact" })
+    .eq("id", postId)
+    .eq("author_id", myId);
+  if (error || count === 0) return { ok: false, error: "글을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  return { ok: true, data: null };
+}

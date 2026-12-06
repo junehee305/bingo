@@ -1,6 +1,6 @@
 "use client";
 // 내 프로필에서 본 작품 추가 (담당: 하연)
-// "+ 추가" 버튼 → 화면 가운데 창: 작품 검색(WorkSearch) → 평가 고르기(선택) → user_works 저장
+// "+ 추가" 버튼 → 화면 가운데 창: 작품 검색(WorkSearch) → 평가 고르기(필수) → user_works 저장
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import WorkCover from "@/components/WorkCover";
@@ -48,7 +48,7 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  async function save(rating: Rating | null) {
+  async function save(rating: Rating) {
     if (!picked) return;
     setSaving(true);
     setError(null);
@@ -113,24 +113,15 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
                       </button>
                     ))}
                   </div>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => setPicked(null)}
-                      className="rounded-lg border border-zinc-300 px-4 py-2.5 text-sm dark:border-zinc-700"
-                    >
-                      다시 고르기
-                    </button>
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => save(null)}
-                      className="flex-1 rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background disabled:opacity-50"
-                    >
-                      {saving ? "추가하는 중…" : "평가 없이 추가"}
-                    </button>
-                  </div>
+                  <p className="text-center text-xs text-zinc-500">{saving ? "추가하는 중…" : "평가를 고르면 바로 추가돼요"}</p>
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() => setPicked(null)}
+                    className="rounded-lg border border-zinc-300 py-2.5 text-sm disabled:opacity-50 dark:border-zinc-700"
+                  >
+                    다시 고르기
+                  </button>
                   {error && <p className="text-sm text-red-600">{error}</p>}
                 </div>
               ) : (

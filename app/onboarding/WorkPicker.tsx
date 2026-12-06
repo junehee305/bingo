@@ -26,12 +26,8 @@ export default function WorkPicker({ picked, onChange }: Props) {
   }
 
   function rate(id: string, rating: Rating) {
-    // 같은 평가를 다시 누르면 해제 (평가는 선택 사항)
-    onChange(
-      picked.map((p) =>
-        p.work.id === id ? { ...p, rating: p.rating === rating ? null : rating } : p,
-      ),
-    );
+    // 평가는 필수: 다시 눌러도 해제되지 않고, 다른 평가를 누르면 바뀐다
+    onChange(picked.map((p) => (p.work.id === id ? { ...p, rating } : p)));
   }
 
   return (
@@ -39,7 +35,7 @@ export default function WorkPicker({ picked, onChange }: Props) {
       {picked.length > 0 && (
         <div>
           <p className="mb-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            고른 작품 {picked.length}개 · 평가는 골라도 되고 안 골라도 돼요
+            고른 작품 {picked.length}개 · 작품마다 평가를 골라 주세요
           </p>
           <ul className="flex flex-col gap-3">
             {picked.map(({ work, rating }) => (
@@ -73,6 +69,9 @@ export default function WorkPicker({ picked, onChange }: Props) {
                       </button>
                     ))}
                   </div>
+                  {rating === null && (
+                    <p className="mt-1 text-[11px] text-amber-700 dark:text-amber-400">평가를 골라 주세요</p>
+                  )}
                 </div>
               </li>
             ))}

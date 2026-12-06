@@ -39,7 +39,7 @@ export default function PostCard({ post }: { post: PostWithRelations }) {
               {WORK_TYPE_LABEL[work.type]} · <span className="font-medium text-zinc-700 dark:text-zinc-300">{work.title}</span>
             </p>
           )}
-          <p className="line-clamp-3 text-[15px] leading-relaxed">{post.content}</p>
+          <p className="line-clamp-3 text-[15px] leading-relaxed break-words whitespace-pre-line">{post.content}</p>
           <p className="mt-2 text-xs text-zinc-500">댓글 {post.comment_count}</p>
         </Link>
 

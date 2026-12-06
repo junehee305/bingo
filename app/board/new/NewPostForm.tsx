@@ -52,7 +52,8 @@ export default function NewPostForm({ works, myRatings }: { works: Work[]; myRat
         return;
       }
       setSubmitted(true);
-      router.push(`/board/${result.data.id}`);
+      // 글쓰기 화면을 방문 기록에서 새 글로 바꿔 넣는다 → 새 글에서 뒤로 가기를 누르면 글쓰기 전 화면(작품별 게시판 등)으로 간다
+      router.replace(`/board/${result.data.id}`);
     });
   }
 

@@ -79,7 +79,8 @@ export default function EditProfileForm({ profile, works }: Props) {
       return;
     }
 
-    router.push("/profile");
+    // 프로필 관리 화면을 방문 기록에서 빼고 내 프로필로 (뒤로 가기로 수정 화면에 다시 오지 않게)
+    router.replace("/profile");
     router.refresh();
   }
 
