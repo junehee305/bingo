@@ -42,17 +42,43 @@ export async function getFeed(): Promise<PostWithRelations[]> {
   return data.map(toPost);
 }
 
-/** 작품 목록 + 글 수 (글 많은 순) — 게시판의 작품별 바로가기용 */
-export async function getWorksWithPostCount(): Promise<(Work & { post_count: number })[]> {
+export type WorkWithPostStats = Work & {
+  post_count: number;
+  latest_post_at: string | null; // 이 작품에 마지막으로 글이 올라온 시각 (글 없으면 null)
+};
+
+/** 작품 목록 + 글 수 + 마지막 글 시각 (글 많은 순) — 게시판 작품 그리드용 */
+export async function getWorksWithPostCount(): Promise<WorkWithPostStats[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("works")
-    .select(`${WORK_COLUMNS}, posts(count)`)
-    .overrideTypes<(Work & { posts: { count: number }[] })[], { merge: false }>();
+    .select(`${WORK_COLUMNS}, posts(created_at)`)
+    .overrideTypes<(Work & { posts: { created_at: string }[] })[], { merge: false }>();
   if (error) throw error;
   return data
-    .map(({ posts, ...work }) => ({ ...work, post_count: posts?.[0]?.count ?? 0 }))
+    .map(({ posts, ...work }) => {
+      const times = (posts ?? []).map((p) => p.created_at).sort();
+      return { ...work, post_count: times.length, latest_post_at: times.at(-1) ?? null };
+    })
     .sort((a, b) => b.post_count - a.post_count);
+}
+
+export type WorkBookmark = { is_favorite: boolean; is_pinned: boolean; pinned_at: string | null };
+
+/** 내 즐겨찾기 · 상단 고정 { work_id: 표시 } — 게시판 작품 그리드용.
+ *  아직 work_bookmarks 테이블을 안 만들었거나 오류가 나면 빈 값 (화면은 그대로 열리게) */
+export async function getMyBookmarks(): Promise<Record<string, WorkBookmark>> {
+  const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+  const myId = claims?.claims?.sub;
+  if (!myId) return {};
+  const { data, error } = await supabase
+    .from("work_bookmarks")
+    .select("work_id, is_favorite, is_pinned, pinned_at")
+    .eq("user_id", myId)
+    .overrideTypes<({ work_id: string } & WorkBookmark)[], { merge: false }>();
+  if (error) return {};
+  return Object.fromEntries(data.map(({ work_id, ...mark }) => [work_id, mark]));
 }
 
 /** 작품 전체 (제목순) — 새 글 쓰기에서 ?workId 미리 선택 · 내가 본 작품 표시용 */

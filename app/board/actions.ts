@@ -67,3 +67,21 @@ export async function deleteComment(commentId: string): Promise<Result> {
   refresh();
   return { ok: true, data: null };
 }
+
+/** 작품 즐겨찾기 · 상단 고정 켜고 끄기 (담당: 하연). 내 것만 저장된다 (DB 보안 규칙).
+ *  화면은 누르자마자 먼저 바뀌고, 실패하면 화면이 되돌린다. */
+export async function setWorkBookmark(
+  workId: string,
+  field: "is_favorite" | "is_pinned",
+  value: boolean,
+): Promise<Result> {
+  const { supabase, myId } = await getSupabaseAndMe();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  // 바꾸는 칸만 보낸다 (다른 칸은 그대로 유지, 처음 저장이면 기본값 false)
+  const row: Record<string, string | boolean | null> = { user_id: myId, work_id: workId, [field]: value };
+  if (field === "is_pinned") row.pinned_at = value ? new Date().toISOString() : null;
+  const { error } = await supabase.from("work_bookmarks").upsert(row, { onConflict: "user_id,work_id" });
+  if (error) return { ok: false, error: "저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  return { ok: true, data: null };
+}

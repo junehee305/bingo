@@ -19,6 +19,11 @@
   }
 }
 
+/* 스크롤바 자리를 항상 비워 둔다: 글이 적어 스크롤바가 없어져도 화면 폭이 바뀌어 내용이 커지거나 밀리지 않게 */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

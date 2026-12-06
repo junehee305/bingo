@@ -35,25 +35,41 @@ export function UnratedIcon() {
   );
 }
 
+function Face({ rating }: { rating: Rating }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden
+      className="shrink-0"
+    >
+      <circle cx="12" cy="12" r="9.5" />
+      <circle cx="9" cy="10" r="0.6" fill="currentColor" />
+      <circle cx="15" cy="10" r="0.6" fill="currentColor" />
+      <path d={MOUTH[rating]} />
+    </svg>
+  );
+}
+
+/** 표정 아이콘만 (글자 없이). 좁은 곳(게시판 작품 그리드)에서 쓴다 */
+export function RatingIcon({ rating }: { rating: Rating }) {
+  return (
+    <span className={`inline-flex ${COLOR[rating]}`} title={`내 평가: ${RATING_LABEL[rating]}`}>
+      <Face rating={rating} />
+      <span className="sr-only">내 평가: {RATING_LABEL[rating]}</span>
+    </span>
+  );
+}
+
 export default function RatingBadge({ rating }: { rating: Rating }) {
   return (
     <span className={`inline-flex items-center gap-1 text-xs ${COLOR[rating]}`}>
-      <svg
-        viewBox="0 0 24 24"
-        width="14"
-        height="14"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        aria-hidden
-        className="shrink-0"
-      >
-        <circle cx="12" cy="12" r="9.5" />
-        <circle cx="9" cy="10" r="0.6" fill="currentColor" />
-        <circle cx="15" cy="10" r="0.6" fill="currentColor" />
-        <path d={MOUTH[rating]} />
-      </svg>
+      <Face rating={rating} />
       {RATING_LABEL[rating]}
     </span>
   );

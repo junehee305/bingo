@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { getWorksWithPostCount } from "./queries";
+import { getMyBookmarks, getMyRatings, getWorksWithPostCount } from "./queries";
 import WorkGrid from "./WorkGrid";
 
 export const metadata: Metadata = { title: "게시판 · BINGO" };
@@ -29,7 +29,11 @@ export default function BoardPage() {
 }
 
 async function Board() {
-  const works = await getWorksWithPostCount();
+  const [works, bookmarks, myRatings] = await Promise.all([
+    getWorksWithPostCount(),
+    getMyBookmarks(),
+    getMyRatings(),
+  ]);
 
   if (works.length === 0) {
     return (
@@ -39,8 +43,8 @@ async function Board() {
     );
   }
 
-  // 작품 검색 + 종류 필터 + 3열 표지 그리드 (글 목록은 홈과 겹쳐서 여기선 안 보여 준다)
-  return <WorkGrid works={works} />;
+  // 작품 검색 + 종류 필터 + 정렬 + 3열 표지 그리드 (글 목록은 홈과 겹쳐서 여기선 안 보여 준다)
+  return <WorkGrid works={works} bookmarks={bookmarks} myRatings={myRatings} />;
 }
 
 function BoardSkeleton() {
