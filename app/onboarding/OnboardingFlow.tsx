@@ -135,6 +135,7 @@ export default function OnboardingFlow({ userId, initialNickname }: Props) {
       <div className="flex-1">
         {step === 1 && (
           <StepNickname
+            userId={userId}
             value={nickname}
             onChange={(v) => {
               setNickname(v);

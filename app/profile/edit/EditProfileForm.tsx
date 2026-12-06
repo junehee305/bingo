@@ -1,10 +1,11 @@
 "use client";
 // 프로필 수정 폼 (담당: 하연): 사진 · 닉네임 · 취향 한 줄 → profiles 저장
-import { useLayoutEffect, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile, Work } from "@/lib/types";
 import { NICKNAME_MAX, NICKNAME_MIN, nicknameProblem } from "@/app/onboarding/nickname";
+import { NicknameStatusText, useNicknameCheck } from "@/app/onboarding/NicknameCheck";
 import { CoverPickerSheet } from "../AvatarPicker";
 import ProfilePhoto from "../ProfilePhoto";
 
@@ -25,10 +26,24 @@ export default function EditProfileForm({ profile, works }: Props) {
   const [saving, setSaving] = useState(false);
   const [nicknameError, setNicknameError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  // 입력하는 동안 실시간 중복 확인 (원래 닉네임 그대로면 안내를 띄우지 않음)
+  const checked = useNicknameCheck(nickname, profile.id);
+  const nicknameStatus = nickname.trim() === (profile.nickname ?? "").trim() ? null : checked;
 
-  // 다른 화면에 갔다 돌아와도 "저장 중" · 열린 창이 남지 않게 (Next.js가 화면 상태를 보관하기 때문)
+  // 다른 화면에 갔다 돌아오면 저장 안 한 입력 · "저장 중" · 열린 창은 원래대로 (Next.js가 화면 상태를 보관하기 때문)
+  // 되돌릴 값은 가장 최근에 받은 프로필(저장했다면 새로 저장한 값)
+  const savedRef = useRef(profile);
+  useLayoutEffect(() => {
+    savedRef.current = profile;
+  }, [profile]);
   useLayoutEffect(
     () => () => {
+      const saved = savedRef.current;
+      setNickname(saved.nickname ?? "");
+      setPreference(saved.preference ?? "");
+      setAvatarUrl(saved.avatar_url);
+      setNicknameError(null);
+      setSaveError(null);
       setSaving(false);
       setPickerOpen(false);
     },
@@ -120,12 +135,15 @@ export default function EditProfileForm({ profile, works }: Props) {
             setNicknameError(null);
           }}
           maxLength={NICKNAME_MAX + 5}
-          className={inputClass}
+          aria-describedby="nickname-status"
+          className={`${inputClass} ${nicknameStatus === true || nicknameError ? "border-red-500!" : ""}`}
         />
         <p className="mt-1 text-xs text-zinc-500">
           {NICKNAME_MIN}~{NICKNAME_MAX}자 · 현재 {nickname.trim().length}자
         </p>
-        {nicknameError && <p className="mt-1 text-sm text-red-600">{nicknameError}</p>}
+        <div className="mt-1">
+          <NicknameStatusText id="nickname-status" status={nicknameStatus} error={nicknameError} />
+        </div>
       </div>
 
       {/* 취향 소개 */}
