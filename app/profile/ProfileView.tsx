@@ -43,7 +43,7 @@ export default async function ProfileView({ userId, meId }: Props) {
           <div className="min-w-0">
             <h2 className="truncate text-xl font-bold">{name}</h2>
             <p className="mt-0.5 text-xs text-zinc-500">
-              본 작품 {watched.length} · 쓴 글 {posts.length}
+              감상한 작품 {watched.length} · 작성한 게시글 {posts.length}
             </p>
           </div>
         </div>
@@ -55,7 +55,7 @@ export default async function ProfileView({ userId, meId }: Props) {
         ) : (
           isMe && (
             <p className="mt-4 text-sm text-zinc-500">
-              아직 취향 소개가 없어요. 프로필 수정에서 적어 보세요
+              아직 취향 소개가 없어요.
             </p>
           )
         )}
@@ -66,7 +66,7 @@ export default async function ProfileView({ userId, meId }: Props) {
               href="/profile/edit"
               className="block w-full rounded-lg border border-zinc-300 py-2.5 text-center text-sm font-semibold dark:border-zinc-700"
             >
-              프로필 수정
+              프로필 관리
             </Link>
           ) : (
             // 채팅 DB 연결 전이라 대화방 id는 더미 규칙을 쓴다 (남길·준희 작업)
@@ -75,18 +75,18 @@ export default async function ProfileView({ userId, meId }: Props) {
         </div>
       </section>
 
-      {/* 본 작품: 책 / 영화·드라마 탭 */}
+      {/* 감상한 작품: 책 / 영화·드라마 탭 */}
       <WatchedWorks works={watched} myId={isMe ? meId : undefined} />
 
-      {/* 쓴 글 */}
-      <section className="mt-2 border-t-8 border-zinc-100 dark:border-zinc-900" aria-label="쓴 글">
+      {/* 작성한 게시글 */}
+      <section className="mt-2 border-t-8 border-zinc-100 dark:border-zinc-900" aria-label="작성한 게시글">
         <h3 className="px-4 pt-4 pb-1 text-sm font-semibold">
-          {isMe ? "내가 쓴 글" : "쓴 글"} <span className="text-zinc-500">{posts.length}</span>
+          {isMe ? "내가 작성한 게시글" : "작성한 게시글"} <span className="text-zinc-500">{posts.length}</span>
         </h3>
         {posts.length > 0 ? (
           posts.map((post) => <PostCard key={post.id} post={post} />)
         ) : (
-          <p className="px-4 py-10 text-center text-sm text-zinc-500">아직 쓴 글이 없어요</p>
+          <p className="px-4 py-10 text-center text-sm text-zinc-500">아직 작성한 게시글이 없어요</p>
         )}
       </section>
 

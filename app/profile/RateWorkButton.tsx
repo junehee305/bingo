@@ -1,7 +1,7 @@
 "use client";
 // 내 프로필의 평가 자리 (담당: 하연)
 // - 평가 없음: 회색 "+" (표정 아이콘과 같은 14px) / 평가 있음: 표정 + 글자
-// - 누르면 창에서 좋았다 / 그저 그랬다 / 별로였다를 고르고 → user_works.rating 저장 (변경도 같은 방법)
+// - 누르면 창에서 좋아요 / 그저 그래요 / 별로예요를 고르고 → user_works.rating 저장 (변경도 같은 방법)
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import WorkCover from "@/components/WorkCover";

@@ -122,15 +122,15 @@ export default function EditProfileForm({ profile, works }: Props) {
           className={inputClass}
         />
         <p className="mt-1 text-xs text-zinc-500">
-          {NICKNAME_MIN}~{NICKNAME_MAX}자 · 지금 {nickname.trim().length}자
+          {NICKNAME_MIN}~{NICKNAME_MAX}자 · 현재 {nickname.trim().length}자
         </p>
         {nicknameError && <p className="mt-1 text-sm text-red-600">{nicknameError}</p>}
       </div>
 
-      {/* 취향 한 줄 */}
+      {/* 취향 소개 */}
       <div>
         <label htmlFor="preference" className="mb-1 block text-sm font-medium">
-          취향 한 줄
+          취향 소개
         </label>
         <input
           id="preference"

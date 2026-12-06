@@ -14,6 +14,7 @@ const TABS = [
     key: "book",
     label: "책",
     subject: "책이", // 빈 안내 문구용 (책이 / 영화·드라마가)
+    seen: "읽은", // 책은 읽은, 영화·드라마는 본
     search: "book",
     match: (w: Work) => w.type === "book",
   },
@@ -21,12 +22,13 @@ const TABS = [
     key: "screen",
     label: "영화·드라마",
     subject: "영화·드라마가",
+    seen: "본",
     search: "movie",
     match: (w: Work) => w.type === "movie" || w.type === "drama",
   },
 ] as const;
 
-// 평가별 모아 보기: 전체 / 좋았다 / 그저 그랬다 / 별로였다 / 평가 전
+// 평가별 모아 보기: 전체 / 좋아요 / 그저 그래요 / 별로예요 / 평가 전
 type Filter = "all" | Rating | "none";
 const RATINGS: Rating[] = [5, 3, 1];
 
@@ -36,10 +38,10 @@ function matchFilter(w: Watched, filter: Filter) {
   return w.rating === filter;
 }
 
-function emptyMessage(subject: string, filter: Filter) {
-  if (filter === "all") return `아직 본 ${subject} 없어요`;
+function emptyMessage(subject: string, seen: string, filter: Filter) {
+  if (filter === "all") return `아직 ${seen} ${subject} 없어요`;
   if (filter === "none") return `평가 전인 ${subject} 없어요`;
-  return `${RATING_LABEL[filter]}고 평가한 ${subject} 없어요`;
+  return `'${RATING_LABEL[filter]}'로 평가한 ${subject} 없어요`;
 }
 
 type Props = {
@@ -64,7 +66,7 @@ export default function WatchedWorks({ works, myId }: Props) {
     } ${empty && !active ? "opacity-40" : ""}`;
 
   return (
-    <section className="border-t-8 border-zinc-100 dark:border-zinc-900" aria-label="본 작품">
+    <section className="border-t-8 border-zinc-100 dark:border-zinc-900" aria-label="감상한 작품">
       <div className="flex border-b border-zinc-200 dark:border-zinc-800" role="tablist">
         {TABS.map((t) => {
           const count = works.filter(t.match).length;
@@ -149,7 +151,7 @@ export default function WatchedWorks({ works, myId }: Props) {
         </ul>
       ) : (
         <p className="px-4 pt-8 pb-4 text-center text-sm text-zinc-500">
-          {emptyMessage(current.subject, inTab.length === 0 ? "all" : filter)}
+          {emptyMessage(current.subject, current.seen, inTab.length === 0 ? "all" : filter)}
         </p>
       )}
 

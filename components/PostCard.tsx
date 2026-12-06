@@ -20,7 +20,7 @@ export default function PostCard({ post }: { post: PostWithRelations }) {
     <article className="border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
       {/* 작성자 */}
       <header className="flex items-center gap-2">
-        <Avatar href={`/profile/${author.id}`} size={32} label={author.nickname ?? undefined} />
+        <Avatar src={author.avatar_url} href={`/profile/${author.id}`} size={32} label={author.nickname ?? undefined} />
         <div className="min-w-0">
           <Link href={`/profile/${author.id}`} className="block truncate text-sm font-semibold">
             {author.nickname ?? "이름 없음"}

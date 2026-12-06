@@ -27,7 +27,7 @@ async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">
   if (!work) notFound();
 
   const [posts, raters] = await Promise.all([getPostsByWork(workId), getRaters(workId)]);
-  // 평가 분포 (좋았다 / 그저 그랬다 / 별로였다 사람 수)
+  // 평가 분포 (좋아요 / 그저 그래요 / 별로예요 사람 수)
   const ratings: Record<Rating, number> = { 5: 0, 3: 0, 1: 0 };
   for (const r of raters) ratings[r.rating] += 1;
   const ratedCount = raters.length;

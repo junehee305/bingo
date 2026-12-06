@@ -52,7 +52,7 @@ export async function findNextMatch(): Promise<Result> {
     if (pool.length > 0) {
       tasteCards = await ensureTasteCards([myId, ...pool]);
       if (!tasteCards.some((c) => c.user_id === myId)) {
-        return { ok: false, error: "취향을 알 수 있는 정보가 아직 없어요. 본 작품이나 취향 소개글을 먼저 남겨 주세요." };
+        return { ok: false, error: "취향을 알 수 있는 정보가 아직 없어요. 감상한 작품이나 취향 소개를 먼저 남겨주세요." };
       }
       plan = planNextForUser({ ...input, tasteCards }, myId, excluded);
     }

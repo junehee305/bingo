@@ -6,13 +6,13 @@ import { getCurrentUser, getProfile, getWatched } from "../data";
 import EditProfileForm from "./EditProfileForm";
 import PasswordForm from "./PasswordForm";
 
-export const metadata: Metadata = { title: "프로필 수정 · BINGO" };
+export const metadata: Metadata = { title: "프로필 관리 · BINGO" };
 
 // 프로필 수정 (담당: 하연): 사진 · 닉네임 · 취향 한 줄 + 로그인 정보(이메일) · 비밀번호 바꾸기
 export default function EditProfilePage() {
   return (
     <main>
-      <BackHeader title="프로필 수정" />
+      <BackHeader title="프로필 관리" />
       <Suspense fallback={<p className="px-4 py-8 text-sm text-zinc-500">불러오는 중…</p>}>
         <EditProfile />
       </Suspense>

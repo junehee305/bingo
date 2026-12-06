@@ -12,7 +12,7 @@ import { RATING_LABEL, WORK_TYPE_LABEL, type Rating, type Work } from "@/lib/typ
 import { createPost } from "../actions";
 import { POST_MAX as MAX } from "../limits";
 
-const RATINGS: Rating[] = [5, 3, 1]; // 좋았다 / 그저 그랬다 / 별로였다 (온보딩과 같은 순서)
+const RATINGS: Rating[] = [5, 3, 1]; // 좋아요 / 그저 그래요 / 별로예요 (온보딩과 같은 순서)
 
 export default function NewPostForm({ works, myRatings }: { works: Work[]; myRatings: Record<string, Rating> }) {
   const router = useRouter();
@@ -107,7 +107,7 @@ export default function NewPostForm({ works, myRatings }: { works: Work[]; myRat
             {/* 내가 평가한 작품 바로 고르기 */}
             {ratedWorks.length > 0 && (
               <div>
-                <p className="text-xs text-zinc-500">내가 본 작품</p>
+                <p className="text-xs text-zinc-500">내가 감상한 작품</p>
                 <ul className="mt-2 flex gap-3 overflow-x-auto pb-1">
                   {ratedWorks.map((w) => (
                     <li key={w.id} className="w-16 shrink-0">

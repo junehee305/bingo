@@ -37,7 +37,7 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
       <article className="px-4 pt-4 pb-5">
         {/* 작성자 + 작성 시간 */}
         <header className="flex items-center gap-2">
-          <Avatar href={`/profile/${author.id}`} size={40} label={author.nickname ?? undefined} />
+          <Avatar src={author.avatar_url} href={`/profile/${author.id}`} size={40} label={author.nickname ?? undefined} />
           <div className="min-w-0">
             <Link href={`/profile/${author.id}`} className="block truncate text-sm font-semibold">
               {author.nickname ?? "이름 없음"}
@@ -92,7 +92,7 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
           <ul>
             {comments.map((comment) => (
               <li key={comment.id} className="flex gap-2 border-b border-zinc-100 px-4 py-3 dark:border-zinc-900">
-                <Avatar href={`/profile/${comment.author.id}`} size={32} label={comment.author.nickname ?? undefined} />
+                <Avatar src={comment.author.avatar_url} href={`/profile/${comment.author.id}`} size={32} label={comment.author.nickname ?? undefined} />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-baseline gap-2">
                     <Link href={`/profile/${comment.author.id}`} className="truncate text-sm font-semibold">

@@ -12,7 +12,7 @@ type Props = {
   onChange: (picked: PickedWork[]) => void;
 };
 
-const RATINGS: Rating[] = [5, 3, 1]; // 좋았다 / 그저 그랬다 / 별로였다
+const RATINGS: Rating[] = [5, 3, 1]; // 좋아요 / 그저 그래요 / 별로예요
 
 export default function WorkPicker({ picked, onChange }: Props) {
   function add(work: Work) {

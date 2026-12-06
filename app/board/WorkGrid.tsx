@@ -1,5 +1,5 @@
 "use client";
-// 게시판 작품 목록 (담당: 남길, 하연 추가): 작품 이름 검색 + 종류 필터 + 정렬 + 3열 표지 그리드
+// 게시판 작품 목록 (담당: 남길, 하연 추가): 작품 검색 + 종류 필터 + 정렬 + 3열 표지 그리드
 // - 정렬: 최신순(마지막 글 올라온 시각, 기본) / 게시글 많은 순 / 즐겨찾기한 작품
 // - 작품마다 ⋮ 메뉴: 즐겨찾기(★ 노랑) · 상단 고정(핀 빨강). 고정한 작품은 어떤 정렬이든 맨 위
 // - ⋮ 왼쪽에 내 평가 표정 아이콘 (평가한 작품만)
@@ -130,8 +130,8 @@ export default function WorkGrid({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="작품 이름 검색"
-            aria-label="작품 이름 검색"
+            placeholder="작품 검색"
+            aria-label="작품 검색"
             className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-zinc-500 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (

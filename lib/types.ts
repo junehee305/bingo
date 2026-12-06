@@ -20,7 +20,7 @@ export type Profile = {
   onboarded: boolean;
 };
 
-export type Rating = 1 | 3 | 5; // 별로였다 1 / 그저 그랬다 3 / 좋았다 5
+export type Rating = 1 | 3 | 5; // 별로예요 1 / 그저 그래요 3 / 좋아요 5
 
 export type UserWork = {
   user_id: string;
@@ -92,9 +92,9 @@ export type SearchResult = {
 };
 
 export const RATING_LABEL: Record<Rating, string> = {
-  5: "좋았다",
-  3: "그저 그랬다",
-  1: "별로였다",
+  5: "좋아요",
+  3: "그저 그래요",
+  1: "별로예요",
 };
 
 export const WORK_TYPE_LABEL: Record<WorkType, string> = {
