@@ -106,12 +106,7 @@ export default function OnboardingFlow({ userId, initialNickname }: Props) {
     router.refresh();
   }
 
-  // 고른 작품은 모두 평가해야 다음으로 (평가 없는 감상 작품은 만들지 않는다)
-  const unratedCount = picked.filter((p) => p.rating === null).length;
-  const blocked = step === 2 && unratedCount > 0;
-
   function next() {
-    if (blocked) return;
     if (step === 1) void goFromNickname();
     else if (step < LAST_STEP) setStep(step + 1);
     else void finish(preference);
@@ -152,11 +147,6 @@ export default function OnboardingFlow({ userId, initialNickname }: Props) {
         {step === 3 && <StepPreference value={preference} onChange={setPreference} />}
       </div>
 
-      {blocked && (
-        <p className="mt-4 text-sm text-amber-700 dark:text-amber-400">
-          평가하지 않은 작품이 {unratedCount}개 있어요. 평가를 고르거나 빼 주세요
-        </p>
-      )}
       {saveError && <p className="mt-4 text-sm text-red-600">{saveError}</p>}
 
       {/* 아래 버튼 */}
@@ -174,7 +164,7 @@ export default function OnboardingFlow({ userId, initialNickname }: Props) {
         <button
           type="button"
           onClick={next}
-          disabled={busy || blocked}
+          disabled={busy}
           className="flex-1 rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-50"
         >
           {busy ? (step === LAST_STEP ? "저장하는 중…" : "확인하는 중…") : nextLabel}
