@@ -4,11 +4,12 @@ import { redirect } from "next/navigation";
 import BackHeader from "@/components/BackHeader";
 import { getCurrentUser, getProfile, getWatched } from "../data";
 import EditProfileForm from "./EditProfileForm";
+import DeleteAccount from "./DeleteAccount";
 import PasswordForm from "./PasswordForm";
 
 export const metadata: Metadata = { title: "프로필 관리 · BINGO" };
 
-// 프로필 수정 (담당: 하연): 사진 · 닉네임 · 취향 한 줄 + 로그인 정보(이메일) · 비밀번호 바꾸기
+// 프로필 수정 (담당: 하연): 사진 · 닉네임 · 취향 한 줄 + 로그인 정보(이메일) · 비밀번호 바꾸기 · 회원 탈퇴
 export default function EditProfilePage() {
   return (
     <main>
@@ -41,6 +42,7 @@ async function EditProfile() {
         </dl>
         <PasswordForm email={user.email ?? null} hasPassword={hasPassword} />
       </section>
+      <DeleteAccount />
     </>
   );
 }
