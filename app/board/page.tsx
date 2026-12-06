@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import WorkCover from "@/components/WorkCover";
-import BoardFeed from "./BoardFeed";
-import { getFeed, getWorksWithPostCount } from "./queries";
+import { getMyBookmarks, getMyRatings, getWorksWithPostCount } from "./queries";
+import WorkGrid from "./WorkGrid";
 
 export const metadata: Metadata = { title: "게시판 · BINGO" };
 
@@ -30,47 +29,43 @@ export default function BoardPage() {
 }
 
 async function Board() {
-  const [works, posts] = await Promise.all([getWorksWithPostCount(), getFeed()]);
+  const [works, bookmarks, myRatings] = await Promise.all([
+    getWorksWithPostCount(),
+    getMyBookmarks(),
+    getMyRatings(),
+  ]);
 
-  return (
-    <>
-      {/* 작품별 게시판 바로가기 */}
-      {works.length > 0 && (
-        <section aria-label="작품별 게시판" className="pt-4">
-          <h2 className="px-4 text-sm font-semibold">작품별 게시판</h2>
-          <ul className="flex gap-3 overflow-x-auto px-4 pt-3 pb-4">
-            {works.map((work) => (
-              <li key={work.id} className="w-20 shrink-0">
-                <WorkCover work={work} size="md" href={`/board/work/${work.id}`} />
-                <p className="mt-1.5 truncate text-xs font-medium">{work.title}</p>
-                <p className="text-[11px] text-zinc-500">글 {work.post_count}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+  if (works.length === 0) {
+    return (
+      <p className="px-4 py-16 text-center text-sm text-zinc-500">
+        아직 작품이 없어요. 글쓰기에서 작품을 찾아 첫 감상을 남겨 보세요.
+      </p>
+    );
+  }
 
-      {/* 전체 글 (전체 / 책 / 영화·드라마 필터) */}
-      <BoardFeed posts={posts} />
-    </>
-  );
+  // 작품 검색 + 종류 필터 + 정렬 + 3열 표지 그리드 (글 목록은 홈과 겹쳐서 여기선 안 보여 준다)
+  return <WorkGrid works={works} bookmarks={bookmarks} myRatings={myRatings} />;
 }
 
 function BoardSkeleton() {
   return (
     <div className="animate-pulse" aria-busy>
-      <div className="flex gap-3 px-4 pt-11 pb-4">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="aspect-[2/3] w-20 shrink-0 rounded-md bg-zinc-200 dark:bg-zinc-800" />
+      <div className="px-4 pt-4">
+        <div className="h-10 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+      </div>
+      <div className="flex gap-2 px-4 pt-3 pb-4">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-7 w-14 rounded-full bg-zinc-200 dark:bg-zinc-800" />
         ))}
       </div>
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="space-y-2 border-t border-zinc-200 px-4 py-4 dark:border-zinc-800">
-          <div className="h-4 w-1/3 rounded bg-zinc-200 dark:bg-zinc-800" />
-          <div className="h-4 w-full rounded bg-zinc-200 dark:bg-zinc-800" />
-          <div className="h-4 w-2/3 rounded bg-zinc-200 dark:bg-zinc-800" />
-        </div>
-      ))}
+      <div className="grid grid-cols-3 gap-x-3 gap-y-5 px-4">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i}>
+            <div className="aspect-[2/3] w-full rounded-md bg-zinc-200 dark:bg-zinc-800" />
+            <div className="mt-1.5 h-3.5 w-3/4 rounded bg-zinc-200 dark:bg-zinc-800" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

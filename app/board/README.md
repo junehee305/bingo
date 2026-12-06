@@ -6,7 +6,7 @@
 ## 화면/파일 구성 (주소 → 파일)
 | 주소 | 파일 | 설명 |
 |---|---|---|
-| `/board` | `app/board/page.tsx` | 전체 글 최신순 |
+| `/board` | `app/board/page.tsx` | 작품 이름 검색 + 3열 표지 그리드 (`WorkGrid.tsx`) → 작품별 게시판 |
 | `/board/new` | `app/board/new/page.tsx` | 새 글 쓰기 (`?workId=…`로 들어오면 작품 미리 선택) |
 | `/board/[postId]` | `app/board/[postId]/page.tsx` | 글 전체 + 댓글 |
 | `/board/work/[workId]` | `app/board/work/[workId]/page.tsx` | 작품 정보 + 그 작품 글 모음 |
@@ -42,6 +42,14 @@
   - [x] 그 작품 글 최신순 (`posts where work_id`)
   - [x] "이 작품에 글쓰기" 버튼 → `/board/new?workId=[workId]`
   - [x] 없는 작품이면 `notFound()`
+- [x] (하연 추가) **`/board` 작품 고르기 화면으로 변경** — 글 목록은 홈과 겹쳐서 없앰
+  - [x] 맨 위 작품 이름 검색바 (제목 · 저자/감독, 띄어쓰기 · 대소문자 무시, 입력하는 대로 걸러짐)
+  - [x] 종류 필터: 전체 / 책 / 영화·드라마
+  - [x] 3열 표지 그리드 (표지 · 제목 · 저자/감독 · 글 수, 글 많은 순) → 누르면 `/board/work/[workId]`
+  - [x] 검색 결과 · 작품이 없을 때 빈 상태 문구
+  - [x] 정렬 메뉴(필터 줄 오른쪽 끝): 최신순(마지막 글 시각, 기본) / 게시글 많은 순 / 즐겨찾기한 작품
+  - [x] 작품마다 ⋮ 메뉴: 즐겨찾기(별, 노랑) · 상단 고정(핀, 빨강, 고정 작품은 항상 맨 위) → `work_bookmarks` 테이블 (`supabase/migrations/20261206_hayeon_create_work_bookmarks.sql`)
+  - [x] ⋮ 왼쪽에 내 평가 표정 아이콘 (`user_works.rating`)
 - [x] (추가) **오류 화면** `app/board/error.tsx` — 불러오기 실패 시 안내 + 다시 시도 + 게시판(전체 글이면 홈)으로
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
