@@ -29,11 +29,14 @@ export default function BoardPage() {
 }
 
 async function Board() {
-  const [works, bookmarks, myRatings] = await Promise.all([
+  const [allWorks, bookmarks, myRatings] = await Promise.all([
     getWorksWithPostCount(),
     getMyBookmarks(),
     getMyRatings(),
   ]);
+
+  // 글도 없고 감상한(평가한) 사람도 없는 작품은 피드에서 빼기
+  const works = allWorks.filter((w) => w.post_count > 0 || w.rater_count > 0);
 
   if (works.length === 0) {
     return (

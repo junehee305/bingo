@@ -48,13 +48,10 @@ async function TodayMatches() {
   return (
     <>
       <header className="px-4 pt-6 pb-4">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-xs text-zinc-500">{dateFormat.format(new Date())}</p>
-            <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
-          </div>
-          <NextMatchButton hasMatch={!!current} />
-        </div>
+        <NextMatchButton hasMatch={!!current}>
+          <p className="text-xs text-zinc-500">{dateFormat.format(new Date())}</p>
+          <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
+        </NextMatchButton>
         <p className="mt-1 text-sm text-zinc-500">
           같은 작품을 본 사람이나 취향이 비슷한 사람 중, 이야기 나누면 좋을 분을 골랐어요.
         </p>
@@ -67,7 +64,7 @@ async function TodayMatches() {
       ) : (
         <div className="px-4 py-16 text-center">
           <p className="text-sm font-semibold">오늘의 매칭을 준비 중이에요</p>
-          <p className="mt-1 text-xs text-zinc-500">본 작품을 더 등록하고 감상을 남기면 매칭 확률이 올라가요.</p>
+          <p className="mt-1 text-xs text-zinc-500">감상한 작품을 더 등록하고 감상을 남기면 매칭 확률이 올라가요.</p>
         </div>
       )}
     </>
@@ -92,7 +89,7 @@ function MatchCard({ match }: { match: MatchItem }) {
     <article className="overflow-hidden rounded-2xl border border-zinc-200 dark:border-zinc-800">
       {/* 상대 */}
       <div className="flex items-center gap-3 p-4">
-        <Avatar href={`/profile/${partner.id}`} size={48} label={partner.nickname ?? undefined} />
+        <Avatar src={partner.avatar_url} href={`/profile/${partner.id}`} size={48} label={partner.nickname ?? undefined} />
         <div className="min-w-0 flex-1">
           <Link href={`/profile/${partner.id}`} className="block truncate font-bold">
             {partner.nickname ?? "이름 없음"}

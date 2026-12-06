@@ -10,8 +10,8 @@ import WorkPicker, { type PickedWork } from "./WorkPicker";
 import { nicknameProblem } from "./nickname";
 
 const TITLES = [
-  "여기서 쓸 이름을 정해 주세요",
-  "최근에 본 작품이 있나요?",
+  "여기서 사용할 이름을 정해 주세요",
+  "최근에 감상한 작품이 있나요?",
   "어떤 작품을 좋아하는지 한 줄로 알려 주세요",
 ];
 const LAST_STEP = TITLES.length;
@@ -135,6 +135,7 @@ export default function OnboardingFlow({ userId, initialNickname }: Props) {
       <div className="flex-1">
         {step === 1 && (
           <StepNickname
+            userId={userId}
             value={nickname}
             onChange={(v) => {
               setNickname(v);

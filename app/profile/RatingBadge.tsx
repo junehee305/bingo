@@ -1,5 +1,5 @@
 // 평가 표시: 표정 아이콘 + 글자, 같은 색 (담당: 하연)
-// 좋았다 = 웃는 얼굴(초록) / 그저 그랬다 = 무표정(회색) / 별로였다 = 찡그린 얼굴(빨강)
+// 좋아요 = 웃는 얼굴(초록) / 그저 그래요 = 무표정(회색) / 별로예요 = 찡그린 얼굴(빨강)
 import { RATING_LABEL, type Rating } from "@/lib/types";
 
 const COLOR: Record<Rating, string> = {

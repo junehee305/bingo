@@ -45,6 +45,7 @@ export async function getFeed(): Promise<PostWithRelations[]> {
 export type WorkWithPostStats = Work & {
   post_count: number;
   latest_post_at: string | null; // 이 작품에 마지막으로 글이 올라온 시각 (글 없으면 null)
+  rater_count: number; // 이 작품을 평가한(감상한) 사람 수
 };
 
 /** 작품 목록 + 글 수 + 마지막 글 시각 (글 많은 순) — 게시판 작품 그리드용 */
@@ -52,13 +53,17 @@ export async function getWorksWithPostCount(): Promise<WorkWithPostStats[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("works")
-    .select(`${WORK_COLUMNS}, posts(created_at)`)
-    .overrideTypes<(Work & { posts: { created_at: string }[] })[], { merge: false }>();
+    .select(`${WORK_COLUMNS}, posts(created_at), user_works(rating)`)
+    .overrideTypes<
+      (Work & { posts: { created_at: string }[]; user_works: { rating: number | null }[] })[],
+      { merge: false }
+    >();
   if (error) throw error;
   return data
-    .map(({ posts, ...work }) => {
+    .map(({ posts, user_works, ...work }) => {
       const times = (posts ?? []).map((p) => p.created_at).sort();
-      return { ...work, post_count: times.length, latest_post_at: times.at(-1) ?? null };
+      const raterCount = (user_works ?? []).filter((u) => u.rating !== null).length;
+      return { ...work, post_count: times.length, latest_post_at: times.at(-1) ?? null, rater_count: raterCount };
     })
     .sort((a, b) => b.post_count - a.post_count);
 }
@@ -113,19 +118,20 @@ export async function getPostsByWork(workId: string): Promise<PostWithRelations[
   return data.map(toPost);
 }
 
-/** 이 작품의 평가 분포 (좋았다 / 그저 그랬다 / 별로였다 사람 수) */
-export async function getRatingSummary(workId: string): Promise<Record<Rating, number>> {
+export type Rater = { id: string; nickname: string | null; avatar_url: string | null; rating: Rating };
+
+/** 이 작품을 평가한 사람들 (최근에 평가한 사람부터) — 작품별 게시판의 "감상한 사람" 줄 · 평가 분포용 */
+export async function getRaters(workId: string): Promise<Rater[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("user_works")
-    .select("rating")
+    .select("rating, user:profiles(id, nickname, avatar_url)")
     .eq("work_id", workId)
     .not("rating", "is", null)
-    .overrideTypes<{ rating: Rating }[], { merge: false }>();
+    .order("created_at", { ascending: false })
+    .overrideTypes<{ rating: Rating; user: Omit<Rater, "rating"> | null }[], { merge: false }>();
   if (error) throw error;
-  const summary: Record<Rating, number> = { 5: 0, 3: 0, 1: 0 };
-  for (const { rating } of data) summary[rating] += 1;
-  return summary;
+  return data.filter((r) => r.user).map((r) => ({ ...r.user!, rating: r.rating }));
 }
 
 /** 글 하나 (작성자 · 작품 · 댓글 수 포함). 없거나 주소가 잘못된 id면 null */

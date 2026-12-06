@@ -20,7 +20,7 @@ export default function PostCard({ post }: { post: PostWithRelations }) {
     <article className="border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
       {/* 작성자 */}
       <header className="flex items-center gap-2">
-        <Avatar href={`/profile/${author.id}`} size={32} label={author.nickname ?? undefined} />
+        <Avatar src={author.avatar_url} href={`/profile/${author.id}`} size={32} label={author.nickname ?? undefined} />
         <div className="min-w-0">
           <Link href={`/profile/${author.id}`} className="block truncate text-sm font-semibold">
             {author.nickname ?? "이름 없음"}
@@ -39,7 +39,7 @@ export default function PostCard({ post }: { post: PostWithRelations }) {
               {WORK_TYPE_LABEL[work.type]} · <span className="font-medium text-zinc-700 dark:text-zinc-300">{work.title}</span>
             </p>
           )}
-          <p className="line-clamp-3 text-[15px] leading-relaxed">{post.content}</p>
+          <p className="line-clamp-3 text-[15px] leading-relaxed break-words whitespace-pre-line">{post.content}</p>
           <p className="mt-2 text-xs text-zinc-500">댓글 {post.comment_count}</p>
         </Link>
 

@@ -117,7 +117,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
 
       {/* 상대(아이콘 · 닉네임 → 프로필) · 매칭 방이면 관점과 작품 */}
       <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-        <Avatar href={`/profile/${partner.id}`} size={36} label={partner.nickname ?? undefined} />
+        <Avatar src={partner.avatar_url} href={`/profile/${partner.id}`} size={36} label={partner.nickname ?? undefined} />
         <div className="min-w-0 flex-1">
           <Link href={`/profile/${partner.id}`} className="block truncate text-sm font-semibold">
             {partner.nickname ?? "이름 없음"}

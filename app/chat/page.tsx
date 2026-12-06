@@ -55,7 +55,7 @@ async function ChatList() {
             href={`/chat/${chat.match_id}`}
             className="flex items-center gap-3 border-b border-zinc-100 px-4 py-3 active:bg-zinc-50 dark:border-zinc-900 dark:active:bg-zinc-900"
           >
-            <Avatar size={48} label={chat.partner.nickname ?? undefined} />
+            <Avatar src={chat.partner.avatar_url} size={48} label={chat.partner.nickname ?? undefined} />
             <div className="min-w-0 flex-1">
               <div className="flex items-baseline gap-2">
                 <p className="truncate font-semibold">{chat.partner.nickname ?? "이름 없음"}</p>
