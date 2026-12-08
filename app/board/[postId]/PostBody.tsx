@@ -1,12 +1,12 @@
 "use client";
 // 글 본문 + 내 글이면 오른쪽 위 ⋮ 메뉴 (하연 추가)
-// - 글 수정: 본문 자리가 입력칸으로 바뀌고 저장 / 취소
+// - 글 수정: 글 수정 화면(/board/[postId]/edit, 새 글 쓰기와 같은 폼)으로 이동 (남길: 본문 자리 인라인 수정에서 변경)
 // - 글 삭제(빨강): "삭제할까요?" 한 번 더 확인 → 삭제 후 작품별 게시판(작품이 없으면 게시판)으로
 // ⋮ 버튼은 부모 <article>(relative) 오른쪽 위에 붙는다.
 import { useEffect, useRef, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { deletePost, updatePost } from "../actions";
-import { POST_MAX } from "../limits";
+import { deletePost } from "../actions";
 
 type Props = {
   postId: string;
@@ -18,11 +18,8 @@ type Props = {
 export default function PostBody({ postId, content, workId, isMine }: Props) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(content);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saving, startSave] = useTransition();
   const [deleting, startDelete] = useTransition();
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -45,26 +42,6 @@ export default function PostBody({ postId, content, workId, isMine }: Props) {
     };
   }, [menuOpen]);
 
-  const length = draft.trim().length;
-  const canSave = !saving && length >= 1 && length <= POST_MAX && draft.trim() !== content.trim();
-
-  function startEdit() {
-    setMenuOpen(false);
-    setDraft(content);
-    setError(null);
-    setEditing(true);
-  }
-
-  function save() {
-    if (!canSave) return;
-    setError(null);
-    startSave(async () => {
-      const result = await updatePost(postId, draft);
-      if (!result.ok) setError(result.error);
-      else setEditing(false);
-    });
-  }
-
   function remove() {
     setError(null);
     startDelete(async () => {
@@ -83,7 +60,7 @@ export default function PostBody({ postId, content, workId, isMine }: Props) {
   return (
     <>
       {/* 오른쪽 위 ⋮ 메뉴 (내 글만) */}
-      {isMine && !editing && (
+      {isMine && (
         <div ref={menuRef} className="absolute top-4 right-2">
           <button
             type="button"
@@ -105,9 +82,14 @@ export default function PostBody({ postId, content, workId, isMine }: Props) {
               className="absolute top-full right-0 z-20 mt-1 w-32 overflow-hidden rounded-xl border border-zinc-200 bg-background py-1 shadow-lg dark:border-zinc-800"
             >
               <li>
-                <button type="button" role="menuitem" onClick={startEdit} className="w-full px-4 py-2.5 text-left text-sm">
+                <Link
+                  href={`/board/${postId}/edit`}
+                  role="menuitem"
+                  onClick={() => setMenuOpen(false)}
+                  className="block w-full px-4 py-2.5 text-left text-sm"
+                >
                   글 수정
-                </button>
+                </Link>
               </li>
               <li>
                 <button
@@ -127,47 +109,8 @@ export default function PostBody({ postId, content, workId, isMine }: Props) {
         </div>
       )}
 
-      {/* 본문 또는 수정 입력칸 */}
-      {editing ? (
-        <div className="mt-2">
-          <textarea
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            rows={8}
-            autoFocus
-            aria-label="감상 수정"
-            className="w-full resize-y rounded-lg border border-zinc-300 bg-transparent p-3 text-[15px] leading-relaxed outline-none focus:border-foreground dark:border-zinc-700"
-          />
-          <div className="mt-1 flex items-center justify-between gap-2">
-            <span className={`text-xs ${length > POST_MAX ? "text-red-600" : "text-zinc-500"}`}>
-              {length}/{POST_MAX}
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setEditing(false);
-                  setError(null);
-                }}
-                disabled={saving}
-                className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm dark:border-zinc-700"
-              >
-                취소
-              </button>
-              <button
-                type="button"
-                onClick={save}
-                disabled={!canSave}
-                className="rounded-full bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-30"
-              >
-                {saving ? "저장 중…" : "저장"}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <p className="mt-2 text-[15px] leading-relaxed break-words whitespace-pre-wrap">{content}</p>
-      )}
+      {/* 본문 */}
+      <p className="mt-2 text-[15px] leading-relaxed break-words whitespace-pre-wrap">{content}</p>
 
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
 

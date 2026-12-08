@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import NewPostForm from "./NewPostForm";
+import PostForm from "../PostForm";
 import { getMyRatings, getWorks } from "../queries";
 
 export const metadata: Metadata = { title: "새 글 쓰기 · BINGO" };
@@ -21,5 +21,5 @@ export default function NewPostPage() {
 
 async function NewPost() {
   const [works, myRatings] = await Promise.all([getWorks(), getMyRatings()]);
-  return <NewPostForm works={works} myRatings={myRatings} />;
+  return <PostForm works={works} myRatings={myRatings} />;
 }

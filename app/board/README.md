@@ -9,9 +9,12 @@
 | `/board` | `app/board/page.tsx` | 작품 이름 검색 + 3열 표지 그리드 (`WorkGrid.tsx`) → 작품별 게시판 |
 | `/board/new` | `app/board/new/page.tsx` | 새 글 쓰기 (`?workId=…`로 들어오면 작품 미리 선택) |
 | `/board/[postId]` | `app/board/[postId]/page.tsx` | 글 전체 + 댓글 |
+| `/board/[postId]/edit` | `app/board/[postId]/edit/page.tsx` | 글 수정 (내 글만, 새 글 쓰기와 같은 폼 `PostForm.tsx`) |
 | `/board/work/[workId]` | `app/board/work/[workId]/page.tsx` | 작품 정보 + 그 작품 글 모음 |
 
 - 이 Next.js 버전에서는 `params`, `searchParams`를 `await`로 받는다: `const { postId } = await params`
+- 새 글 쓰기 · 글 수정은 같은 폼 `app/board/PostForm.tsx`를 쓴다 (`editPost`를 넘기면 수정 모드).
+- 주의: 이 Next.js(Cache Components)는 화면을 떠나도 지우지 않고 숨겨 둔다(Activity). 입력값 · 잠금 같은 상태가 다시 들어와도 남으니, 폼은 링크로 들어올 때 `key={useRouter().bfcacheId}`로 초기화하고 숨길 때 풀 잠금은 useEffect 정리 함수에서 푼다 (`PostForm.tsx` 참고). 만들면 "저장 후 다시 들어가기 · 뒤로 · 앞으로"를 확인
 - 글 카드는 `components/PostCard`를 쓴다. 게시판에만 필요한 작은 컴포넌트는 이 폴더 안에 만든다. (예: `app/board/CommentList.tsx`)
 
 ## 구현할 기능 (우선순위 순 체크리스트)
@@ -38,7 +41,8 @@
   - [x] (추가) 댓글 작성자 아이콘 · 닉네임 누르면 `/profile/[author_id]`
   - [x] 댓글 입력: 1~1000자 → `comments` 저장 (`post_id`, `author_id` = 나, `content`) → 목록에 바로 반영
   - [x] 내 댓글에만 삭제 버튼 → 삭제
-  - [x] (하연 추가) 내 글이면 오른쪽 위 ⋮ 메뉴: 글 수정(그 자리에서 고치고 저장) · 글 삭제(빨강, "글을 삭제할까요?" 한 번 더 확인 → 작품별 게시판으로) (`PostBody.tsx`, `updatePost` · `deletePost`)
+  - [x] (하연 추가) 내 글이면 오른쪽 위 ⋮ 메뉴: 글 수정 · 글 삭제(빨강, "글을 삭제할까요?" 한 번 더 확인 → 작품별 게시판으로) (`PostBody.tsx`, `updatePost` · `deletePost`)
+  - [x] (남길 변경) 글 수정은 인라인 대신 별도 화면 `/board/[postId]/edit`: 새 글 쓰기와 같은 폼(`PostForm.tsx`), 위쪽 막대 "취소 / 글 수정 / 저장", 작품 고정(바꾸기 없음), 평가 · 감상 · 스포일러 포함을 지금 값으로 채움, 하나라도 바뀌어야 저장, 저장하면 원래 글로. 댓글은 안 보임. 내 글이 아니면 404
 - [x] **`/board/work/[workId]` 작품별 게시판**
   - [x] 작품 정보: 표지 · 제목 · 저자/감독(`creator`)
   - [x] 그 작품 글 최신순 (`posts where work_id`)
