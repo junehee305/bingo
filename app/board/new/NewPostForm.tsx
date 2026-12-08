@@ -3,6 +3,7 @@
 // 등록: createPost(Server Action)로 평가는 user_works, 글은 posts에 저장 → /board/[새 postId]로 이동
 // 작품 고르기: 내가 본 작품(평가한 작품) 바로 고르기 + 하연의 WorkSearch로 새 작품 검색
 // 평가는 필수. 이미 평가한 작품이면 그 평가를 미리 선택해 둔다.
+// 스포일러 포함 체크박스(선택): 켜면 posts.has_spoiler = true로 저장 (게시판에서 내용을 가려 보여 줄 때 쓴다)
 import { useState, useTransition, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import WorkCover from "@/components/WorkCover";
@@ -11,6 +12,7 @@ import RatingBadge from "@/app/profile/RatingBadge";
 import { RATING_LABEL, WORK_TYPE_LABEL, type Rating, type Work } from "@/lib/types";
 import { createPost } from "../actions";
 import { POST_MAX as MAX } from "../limits";
+import SpoilerCheckbox, { SPOILER_HINT } from "../SpoilerCheckbox";
 
 const RATINGS: Rating[] = [5, 3, 1]; // 좋아요 / 그저 그래요 / 별로예요 (온보딩과 같은 순서)
 
@@ -23,6 +25,7 @@ export default function NewPostForm({ works, myRatings }: { works: Work[]; myRat
   const [picking, setPicking] = useState(!initialWork);
   const [rating, setRating] = useState<Rating | null>(initialWork ? (myRatings[initialWork.id] ?? null) : null);
   const [content, setContent] = useState("");
+  const [hasSpoiler, setHasSpoiler] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, startSubmit] = useTransition();
   // 성공 후 이동하는 동안에도 다시 못 누르게 잠가 둔다
@@ -46,7 +49,7 @@ export default function NewPostForm({ works, myRatings }: { works: Work[]; myRat
     if (picking || !canSubmit || !work || !rating) return;
     setError(null);
     startSubmit(async () => {
-      const result = await createPost(work.id, rating, content);
+      const result = await createPost(work.id, rating, content, hasSpoiler);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -161,9 +164,14 @@ export default function NewPostForm({ works, myRatings }: { works: Work[]; myRat
 
       {/* 3. 감상 입력 */}
       <section className="px-4 py-4">
-        <label htmlFor="content" className="text-sm font-semibold">
-          감상
-        </label>
+        <div className="flex items-center justify-between gap-3">
+          <label htmlFor="content" className="text-sm font-semibold">
+            감상
+          </label>
+          {/* 스포일러 포함 여부 (선택): 작품을 고르기 전에는 흐리게, 고르면 쓸 수 있다. 등록할 때 posts.has_spoiler로 저장 */}
+          <SpoilerCheckbox checked={hasSpoiler} onChange={setHasSpoiler} disabled={locked || !work || picking} />
+        </div>
+        {work && !picking && hasSpoiler && <p className="mt-1 text-xs text-zinc-500">{SPOILER_HINT}</p>}
         <textarea
           id="content"
           value={content}

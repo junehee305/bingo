@@ -34,6 +34,7 @@ export type Post = {
   work_id: string | null;
   content: string;
   created_at: string;
+  has_spoiler?: boolean; // (남길 추가) 글쓴이가 체크한 "스포일러 포함". 조회에 안 넣었으면 없음
 };
 
 export type Comment = {
