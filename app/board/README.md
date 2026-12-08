@@ -30,6 +30,7 @@
   - [x] 등록: `posts` 저장 (`author_id` = 나, `work_id`, `content`) → `/board/[새 postId]`로 이동
   - [x] 등록 중 버튼 중복 클릭 막기, 실패 시 안내 문구
   - [x] (준희) `works` 목록을 `<WorkSearch onSelect={...} />`로 교체 + 위에 "내가 본 작품"(평가한 작품) 바로 고르기
+  - [x] (추가) "감상" 줄 오른쪽에 "스포일러 포함" 체크박스 (`SpoilerCheckbox.tsx`): 작품 고르기 전에는 흐리게, 체크하면 "글 내용이 흐리게 가려져요." → `posts.has_spoiler` 저장
 - [x] **`/board/[postId]` 글 상세**
   - [x] 글 전체: 작성자(아이콘 · 닉네임 → 프로필) · 작품(제목 · 표지 → 작품별 게시판) · 본문 · 작성 시간
   - [x] 없는 글이면 `notFound()`
@@ -62,7 +63,7 @@
   - `works.id`, `works.title`, `works.creator`, `works.type`, `works.cover_url`
   - `comments.id`, `comments.post_id`, `comments.author_id`, `comments.content`, `comments.created_at`
 - 쓰기:
-  - `posts.author_id`, `posts.work_id`, `posts.content`
+  - `posts.author_id`, `posts.work_id`, `posts.content`, `posts.has_spoiler`
   - `comments.post_id`, `comments.author_id`, `comments.content`
   - `comments` 삭제 (본인 것만, DB 보안 규칙이 막아 줌)
 - Supabase 조회 예시 (글 + 작성자 + 작품을 한 번에): `.from('posts').select('*, author:profiles(id, nickname, avatar_url), work:works(id, title, creator, type, cover_url)')`
@@ -78,7 +79,7 @@
 - 하연(WorkSearch): 고른 작품은 `onSelect(work: Work)`로 받는다. 작품 저장(중복 방지)은 WorkSearch가 하고, 게시판은 받은 `work.id`로 글만 저장한다
 - 하연(프로필): 작성자를 누르면 `/profile/[author_id]`로 보낸다. 프로필에서 글 · 작품을 누르면 `/board/[postId]`, `/board/work/[workId]`로 들어오니 주소를 바꾸지 않는다
 - 준희(lib/dummy.ts): 더미 데이터는 DB 칸 이름과 같다. DB를 연결할 때는 더미를 Supabase 조회로 바꾸기만 하면 된다
-- `posts.has_spoiler` 칸은 있지만 이번에는 쓰지 않는다 (저장 시 기본값 false)
+- `posts.has_spoiler`: 글쓴이가 새 글 쓰기에서 직접 체크해 저장한다 (안 하면 기본값 false). 원래 schema.sql 주석은 "(부가) AI 스포 딱지" 용도
 
 ## 이번 MVP에서 안 하는 것
 - 좋아요, 대댓글, 댓글 수정, 알림, 스포 딱지
