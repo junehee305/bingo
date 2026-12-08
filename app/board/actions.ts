@@ -1,7 +1,7 @@
 "use server";
 // 게시판 저장 · 삭제 (담당: 남길). Server Action: 브라우저 화면에서 부르지만 서버에서 실행된다.
 // 본인 확인은 DB 보안 규칙(RLS)이 한 번 더 막아 준다: 글 · 댓글은 author_id = 나 일 때만 저장, 내 댓글만 삭제.
-import { refresh } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { Rating } from "@/lib/types";
 import { COMMENT_MAX, POST_MAX } from "./limits";
@@ -93,10 +93,17 @@ export async function setWorkBookmark(
 }
 
 /** 내 글 내용 고치기 (하연 추가). 남의 글은 DB 보안 규칙이 막아서 고쳐지지 않는다
- *  hasSpoiler(남길 추가): 넘기면 "스포일러 포함"도 함께 바꾼다. 안 넘기면 그대로 둔다 */
-export async function updatePost(postId: string, content: string, hasSpoiler?: boolean): Promise<Result> {
+ *  hasSpoiler(남길 추가): 넘기면 "스포일러 포함"도 함께 바꾼다. 안 넘기면 그대로 둔다
+ *  rating(남길 추가): 글 수정 화면에서 평가를 바꿨으면 user_works에도 저장한다 (새 글 쓰기와 같은 곳). 안 넘기면 그대로 */
+export async function updatePost(
+  postId: string,
+  content: string,
+  hasSpoiler?: boolean,
+  rating?: { workId: string; rating: Rating },
+): Promise<Result> {
   const text = content.trim();
   if (text.length < 1 || text.length > POST_MAX) return { ok: false, error: `감상은 1-${POST_MAX}자로 적어 주세요.` };
+  if (rating && ![1, 3, 5].includes(rating.rating)) return { ok: false, error: "작품 평가를 골라 주세요." };
 
   const { supabase, myId } = await getSupabaseAndMe();
   if (!myId) return { ok: false, error: "로그인이 필요해요." };
@@ -110,6 +117,16 @@ export async function updatePost(postId: string, content: string, hasSpoiler?: b
     .eq("id", postId)
     .eq("author_id", myId);
   if (error || count === 0) return { ok: false, error: "글을 고치지 못했어요. 잠시 후 다시 시도해 주세요." };
+
+  if (rating) {
+    const { error: ratingError } = await supabase
+      .from("user_works")
+      .upsert({ user_id: myId, work_id: rating.workId, rating: rating.rating }, { onConflict: "user_id,work_id" });
+    if (ratingError) return { ok: false, error: "글은 고쳤지만 평가를 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+
+  // 글 수정 화면에서 원래 글로 돌아갔을 때 고친 내용이 보이게, 브라우저에 보관된 화면을 비운다
+  revalidatePath(`/board/${postId}`);
   refresh();
   return { ok: true, data: null };
 }
