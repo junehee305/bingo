@@ -15,7 +15,7 @@ async function createClient() {
 
 const WORK_COLUMNS = "id, title, creator, type, cover_url";
 const AUTHOR_COLUMNS = "id, nickname, avatar_url, preference, openchat_url, onboarded";
-const POST_SELECT = `id, author_id, work_id, content, created_at,
+const POST_SELECT = `id, author_id, work_id, content, created_at, has_spoiler,
   author:profiles(${AUTHOR_COLUMNS}),
   work:works(${WORK_COLUMNS}),
   comments(count)`;

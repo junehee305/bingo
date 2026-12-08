@@ -15,8 +15,14 @@ async function getSupabaseAndMe() {
 }
 
 /** 새 글 저장 → 새 글 id를 돌려준다.
- *  평가는 필수이고 posts가 아니라 user_works에 저장한다 (온보딩 · 프로필 · AI 매칭과 같은 곳). 이미 있으면 새 평가로 바꾼다. */
-export async function createPost(workId: string, rating: Rating, content: string): Promise<Result<{ id: string }>> {
+ *  평가는 필수이고 posts가 아니라 user_works에 저장한다 (온보딩 · 프로필 · AI 매칭과 같은 곳). 이미 있으면 새 평가로 바꾼다.
+ *  hasSpoiler: 글쓴이가 켠 "스포일러 포함" 표시 → posts.has_spoiler (안 넘기면 false) */
+export async function createPost(
+  workId: string,
+  rating: Rating,
+  content: string,
+  hasSpoiler = false,
+): Promise<Result<{ id: string }>> {
   const text = content.trim();
   if (!workId) return { ok: false, error: "작품을 골라 주세요." };
   if (![1, 3, 5].includes(rating)) return { ok: false, error: "작품 평가를 골라 주세요." };
@@ -32,7 +38,7 @@ export async function createPost(workId: string, rating: Rating, content: string
 
   const { data, error } = await supabase
     .from("posts")
-    .insert({ author_id: myId, work_id: workId, content: text })
+    .insert({ author_id: myId, work_id: workId, content: text, has_spoiler: hasSpoiler === true })
     .select("id")
     .single();
   if (error || !data) return { ok: false, error: "등록하지 못했어요. 잠시 후 다시 시도해 주세요." };
@@ -86,8 +92,9 @@ export async function setWorkBookmark(
   return { ok: true, data: null };
 }
 
-/** 내 글 내용 고치기 (하연 추가). 남의 글은 DB 보안 규칙이 막아서 고쳐지지 않는다 */
-export async function updatePost(postId: string, content: string): Promise<Result> {
+/** 내 글 내용 고치기 (하연 추가). 남의 글은 DB 보안 규칙이 막아서 고쳐지지 않는다
+ *  hasSpoiler(남길 추가): 넘기면 "스포일러 포함"도 함께 바꾼다. 안 넘기면 그대로 둔다 */
+export async function updatePost(postId: string, content: string, hasSpoiler?: boolean): Promise<Result> {
   const text = content.trim();
   if (text.length < 1 || text.length > POST_MAX) return { ok: false, error: `감상은 1-${POST_MAX}자로 적어 주세요.` };
 
@@ -96,7 +103,10 @@ export async function updatePost(postId: string, content: string): Promise<Resul
 
   const { error, count } = await supabase
     .from("posts")
-    .update({ content: text }, { count: "exact" })
+    .update(
+      typeof hasSpoiler === "boolean" ? { content: text, has_spoiler: hasSpoiler } : { content: text },
+      { count: "exact" },
+    )
     .eq("id", postId)
     .eq("author_id", myId);
   if (error || count === 0) return { ok: false, error: "글을 고치지 못했어요. 잠시 후 다시 시도해 주세요." };
