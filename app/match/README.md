@@ -1,12 +1,13 @@
 # app/match — 담당: 준희 (확장)
 
 ## 한 줄 요약
-하루 한 번 AI가 골라 준 "오늘의 매칭" 상대를 카드로 보여 주고, 앱 내 채팅으로 대화를 시작하게 한다.
+매일 오후 6시(KST)에 AI가 골라 준 "오늘의 매칭" 상대를 카드로 보여 주고, AI가 던져 준 대화거리로 앱 내 채팅을 시작하게 한다.
 
 ## 화면/파일 구성 (주소 → 파일)
 | 주소 | 파일 | 설명 |
 |---|---|---|
-| `/match` | `app/match/page.tsx` | 오늘의 매칭 카드 목록 |
+| `/match` | `app/match/page.tsx` | 오늘의 매칭 카드 (보통 1개, 사람 수가 홀수인 날은 한 사람이 2개) |
+| (로컬 전용) | `app/match/DevMatchTools.tsx`, `actions.ts` | 테스트 도구: "다음 날 오후 6시로 넘기기", "전체 매칭 기록 삭제" |
 
 매칭을 만드는 쪽은 [app/api/match/README.md](../api/match/README.md) 참고.
 
@@ -15,13 +16,17 @@
 - [x] 매칭 카드
   - [x] 상대 아이콘 + 닉네임 (누르면 `/profile/[상대 id]`)
   - [x] 연결된 작품: 표지 + 제목 (누르면 `/board/work/[workId]`)
-  - [x] 매칭 종류 표시: `common` 같은 평가 / `different` 다른 평가 / `taste` 비슷한 취향
-  - [x] AI 요약 (`matches.ai_summary`)
+  - [x] 매칭 종류는 보여 주지 않는다 (12/9 변경: "비슷하다더니 아니네"를 막으려고). 종류는 DB에 반응 분석용으로만 남긴다
+  - [x] AI 대화거리 "이런 얘기 해 보세요" (`matches.ai_summary`)
+  - [x] 취향 매칭이면 겹치는 취향 태그
   - [x] "대화하기" 버튼 (`components/ChatButton`, 그 매칭 id) → `/chat/[matchId]`
 - [x] 오늘 매칭이 없으면 "오늘의 매칭을 준비 중이에요" 빈 상태
 - [x] DB 연결 (`app/match/queries.ts`): `matches`에서 내가 `user_a` 또는 `user_b`이고 오늘 만든 것 조회
   - 상대 = 내가 아닌 쪽 (`user_a`가 나면 `user_b`)
-  - "오늘" 기준은 한국 시간(KST) 0시~24시
+  - "오늘" 기준은 가장 최근 오후 6시(KST)부터 (`lib/match/time.ts` `startOfMatchDayKST`)
+- [x] 테스트 도구 (로컬 `npm run dev`에서만 보임, 배포 사이트와 같은 DB라 모든 사람에게 반영됨)
+  - 다음 날 오후 6시로 넘기기: 모든 AI 매칭의 만든 시각을 하루 앞당기고 전체 매칭을 바로 돌린다
+  - 전체 매칭 기록 삭제: 모든 사람의 AI 매칭과 그 채팅을 지운다 (프로필에서 연 대화는 남김)
 - [x] 하단 탭(`components/BottomTab`)의 "매칭"과 연결
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
@@ -29,7 +34,7 @@
   - `matches.id`, `matches.user_a`, `matches.user_b`, `matches.work_id`, `matches.match_type`, `matches.ai_summary`, `matches.created_at`
   - `profiles.id`, `profiles.nickname`, `profiles.avatar_url`, `profiles.preference` (상대)
   - `works.id`, `works.title`, `works.cover_url`
-- 쓰기: 없음 (매칭은 `app/api/match`가 만든다)
+- 쓰기: 없음 (매칭은 `app/api/match`가 만든다). 테스트 도구만 서비스 키로 `matches`를 고치고 지운다
 - DB 보안 규칙: `matches`는 당사자만 조회할 수 있다 (이미 schema.sql에 있음)
 
 ## 가져다 쓰는 것 (components/, lib/)
@@ -42,7 +47,7 @@
 - 남길(게시판): 작품을 누르면 `/board/work/[workId]`로 보낸다
 
 ## 이번 MVP에서 안 하는 것
-- 매칭 수락 · 거절, 지난 매칭 기록
+- 매칭 수락 · 거절, 지난 매칭 기록, 사용자가 직접 다른 사람 찾기 (12/9에 "다른 사람 찾기" 버튼 제거)
 - `direct` 매칭 (프로필에서 대화 신청)
 
 ## 완료 기준 (이렇게 되면 PR)

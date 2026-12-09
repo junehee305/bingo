@@ -5,6 +5,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+/** 마지막 접속 시각을 1시간 안에 이미 저장했는지 표시하는 쿠키 */
+const SEEN_COOKIE = "bingo_seen";
+
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -38,6 +41,14 @@ export async function updateSession(request: NextRequest) {
   const userId = data?.claims?.sub;
   const { pathname } = request.nextUrl;
 
+  // 마지막 접속 시각 (매칭: 최근 5일 안에 접속한 사람끼리 먼저 묶는다, lib/match/daily.ts)
+  // 요청마다 쓰면 느려지니까 1시간에 한 번만: 쓰고 나면 1시간짜리 쿠키를 남긴다
+  if (userId && !request.cookies.has(SEEN_COOKIE)) {
+    const { error } = await supabase.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", userId);
+    if (error) console.warn("[proxy] last_seen_at 저장 실패:", error.message);
+    response.cookies.set(SEEN_COOKIE, "1", { maxAge: 60 * 60, httpOnly: true, sameSite: "lax", path: "/" });
+  }
+
   if (!userId && !isPublicPath(pathname)) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "로그인이 필요해요" }, { status: 401 });
@@ -59,13 +70,15 @@ export async function updateSession(request: NextRequest) {
 
 // 로그인 없이 열리는 주소
 // - /login: 로그인 화면
-// - /auth/...: 구글 로그인 콜백 (하연)
+// - /auth/...: 구글 로그인 콜백
+// - /privacy: 개인정보처리방침 (구글 OAuth 앱 게시에 공개 페이지가 필요)
 // - /api/match: Vercel Cron이 부름 (CRON_SECRET으로 따로 보호)
 // - /api/dev-activity: 개발 중 배지 (개발 모드에서만 동작, 배포 사이트에서는 404)
 function isPublicPath(pathname: string) {
   return (
     pathname === "/login" ||
     pathname.startsWith("/auth/") ||
+    pathname === "/privacy" ||
     pathname === "/api/match" ||
     pathname.startsWith("/api/match/") ||
     pathname === "/api/dev-activity"

@@ -2,7 +2,7 @@
 // 보안 규칙(RLS)상 내가 당사자인 매칭만 조회된다.
 import { connection } from "next/server";
 import { createClient as createSupabase } from "@/lib/supabase/server";
-import { startOfTodayKST } from "@/lib/match/time";
+import { startOfMatchDayKST } from "@/lib/match/time";
 import type { Match, Profile, Rating, Work } from "@/lib/types";
 
 const PROFILE_COLUMNS = "id, nickname, avatar_url, preference, openchat_url, onboarded";
@@ -14,12 +14,12 @@ export type TodayMatch = Match & {
   work: Work | null;
   my_rating: Rating | null;
   partner_rating: Rating | null;
-  shared_tags: string[]; // 비슷한 취향: 두 사람의 겹치는 취향 태그
+  shared_tags: string[]; // 취향 매칭: 두 사람의 겹치는 취향 태그
 };
 
 type Row = Match & { a: Profile; b: Profile; work: Work | null };
 
-/** 내 오늘(KST) AI 매칭 (같은 평가 · 다른 평가 · 비슷한 취향). 로그인 안 했으면 빈 목록 */
+/** 내 오늘의 AI 매칭 (가장 최근 오후 6시 KST 이후, 최신순). 로그인 안 했으면 빈 목록 */
 export async function getTodayMatches(): Promise<TodayMatch[]> {
   await connection(); // 실제 요청 때만 실행 (현재 시각 · 로그인 쿠키 사용)
   const supabase = await createSupabase();
@@ -36,8 +36,8 @@ export async function getTodayMatches(): Promise<TodayMatch[]> {
       work:works(${WORK_COLUMNS})`,
     )
     .or(`user_a.eq.${myId},user_b.eq.${myId}`)
-    .in("match_type", ["common", "different", "taste"])
-    .gte("created_at", startOfTodayKST())
+    .in("match_type", ["common", "different", "taste", "random"])
+    .gte("created_at", startOfMatchDayKST())
     .order("created_at", { ascending: false })
     .overrideTypes<Row[], { merge: false }>();
   if (error) throw error;
@@ -56,7 +56,7 @@ export async function getTodayMatches(): Promise<TodayMatch[]> {
   const ratingOf = (userId: string, workId: string | null) =>
     ratings.find((r) => r.user_id === userId && r.work_id === workId)?.rating ?? null;
 
-  // 비슷한 취향 매칭: 두 사람의 취향 태그 (테이블이 아직 없으면 태그 없이 보여 준다)
+  // 취향 매칭: 두 사람의 취향 태그 (테이블이 아직 없으면 태그 없이 보여 준다)
   const tasteUserIds = [...new Set(data.filter((m) => m.match_type === "taste").flatMap((m) => [m.user_a, m.user_b]))];
   const { data: tastes } = tasteUserIds.length
     ? await supabase.from("taste_profiles").select("user_id, tags").in("user_id", tasteUserIds)

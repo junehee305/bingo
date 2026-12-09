@@ -50,7 +50,7 @@ export type Match = {
   user_a: string;
   user_b: string;
   work_id: string | null;
-  match_type: "common" | "different" | "taste" | "direct"; // 같은 평가 / 다른 평가 / 비슷한 취향 / 프로필에서 대화
+  match_type: "common" | "different" | "taste" | "random" | "direct"; // 같은 평가 / 다른 평가 / 비슷한 취향 / 랜덤 / 프로필에서 대화 (화면에는 매칭 · 프로필에서 대화만 구분)
   ai_summary: string | null;
   created_at: string;
 };

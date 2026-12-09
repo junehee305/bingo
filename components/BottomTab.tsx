@@ -13,7 +13,7 @@ const TABS = [
 ];
 
 // 채팅 목록(/chat)에서는 보이고, 채팅방(/chat/…)에서는 숨긴다
-const HIDDEN_ON = ["/login", "/onboarding", "/auth", "/chat/"];
+const HIDDEN_ON = ["/login", "/onboarding", "/auth", "/chat/", "/privacy"];
 
 export default function BottomTab() {
   const pathname = usePathname();

@@ -1,13 +1,13 @@
 # app/api/match — 담당: 준희 (확장)
 
 ## 한 줄 요약
-하루 한 번 자동으로 실행되어, 사람들의 본 작품 · 평가 · 글 · 댓글을 Claude API로 분석해 매칭을 만들고 이메일로 알려 주는 서버 API.
+매일 오후 6시(KST)에 자동으로 실행되어, 전체 사용자를 한 번에 서로 짝짓고(서로 추천) Claude API로 대화거리를 붙여 저장하는 서버 API. 실제 계산은 `lib/match/daily.ts`.
 
 ## 화면/파일 구성 (주소 → 파일)
 | 주소 | 파일 | 설명 |
 |---|---|---|
 | `GET /api/match` | `app/api/match/route.ts` | 매칭 실행 (Vercel Cron이 하루 1회 호출, 화면 없음) |
-| (설정) | `vercel.json` | Cron 일정 (예: 매일 오전 9시 KST = `0 0 * * *` UTC) |
+| (설정) | `vercel.json` | Cron 일정: 매일 오후 6시 KST = `0 9 * * *` UTC (무료 플랜은 그 시간대 안에서 조금 늦게 돌 수 있음) |
 
 매칭 결과를 보여 주는 화면은 [app/match/README.md](../../match/README.md) 참고.
 
@@ -21,15 +21,14 @@
 - [x] **데이터 읽기** (서비스 키로 전체 읽기, 채팅 `messages`는 읽지 않음) — `lib/supabase/admin.ts`
   - `user_works` (누가 무엇을 어떻게 평가했는지)
   - `posts` (감상 글: 그 작품에 둘 다 글을 썼으면 가산점), `comments` (댓글: 아직 안 씀)
-- [x] **후보 고르기**: 같은 작품을 본 두 사람 중
-  - `different`: 평가가 다른 쌍 (예: 5와 1) → 다른 평가
-  - `common`: 평가가 같은 쌍 → 같은 평가
-  - 오늘 이미 매칭된 사람은 제외, 같은 쌍 반복 피하기 (최근 7일 안에 매칭된 쌍은 종류 무관 제외)
-  - 한 사람당 하루 1개, 점수 높은 쌍부터 확정 (different 우선)
-- [x] **비슷한 취향** (`taste`): 같이 본 작품이 없어 남은 사람끼리, 취향 카드의 겹치는 태그로 매칭 (`work_id` 없음)
-  - 취향 카드: `taste_profiles` (`lib/match/taste.ts`). 소개글 · 평가 · 최근 글을 Claude가 태그 + 한 줄 요약으로 정리, 재료가 바뀐 사람만 다시 만든다
-  - 점수는 항상 같은 평가(1점)보다 낮게 (최대 0.9) → 같이 본 작품이 있으면 그쪽이 우선
-- [x] **Claude API**: 두 사람의 평가 · 글(또는 취향 요약)을 넘겨 "두 분은 ~" 한두 문장 요약 → `matches.ai_summary`
+- [x] **대상 나누기** (12/9): 온보딩을 끝낸 사람만. 최근 5일 안에 접속한 사람(`profiles.last_seen_at`)끼리 먼저, 그 외는 그 사람들끼리
+- [x] **짝짓기** (12/9, `lib/match/engine.ts` `planDaily`): 서로 추천, 한 사람당 하루 1개, 점수 높은 쌍부터 확정
+  - 같은 작품을 본 사람 (같은 평가 > 조금 다름 > 정반대) → 취향 태그가 겹치는 사람 (`taste`) → 그래도 없으면 랜덤 (`random`)
+  - 최근 7일 안에 매칭된 쌍은 다른 상대가 아무도 없을 때만 다시 묶는다
+  - 사람 수가 홀수면 남은 한 명은 이미 짝이 있는 사람과 한 번 더 묶는다 (그 상대는 그날 2개)
+  - 이번 6시 회차에 이미 매칭된 사람은 제외 (두 번 실행돼도 겹치지 않게)
+- [x] **취향 카드**: `taste_profiles` (`lib/match/taste.ts`). 소개글 · 평가 · 최근 글을 Claude가 태그 + 한 줄 요약으로 정리, 재료가 바뀐 사람만 다시 만든다
+- [x] **Claude API**: 두 사람의 실제 데이터로 "두 분은 ~" 대화거리 한두 문장 → `matches.ai_summary` (공통점을 지어내지 않음, 종류 이름을 쓰지 않음)
   - `lib/claude.ts` 사용 (기본 키 실패 시 백업 키로 자동 전환, 둘 다 실패하면 템플릿 문장)
   - 취향 카드는 5명씩 나눠 만들고, 실패하면 예전 카드를 쓰거나 건너뛴다
 - [x] **저장**: `matches` (`user_a`, `user_b`, `work_id`, `match_type`, `ai_summary`)
@@ -39,10 +38,11 @@
 ### 정할 것 (준희)
 - 이메일 발송 서비스 (예: Resend) → 패키지 설치 · 키 필요
 - 이메일 주소 얻는 방법: `profiles`에 이메일 칸이 없으므로 서비스 키로 `auth.users`의 이메일을 조회
-- 하루에 한 사람당 매칭 몇 개까지
+- ~~하루에 한 사람당 매칭 몇 개까지~~ → 1개 (홀수면 한 명만 2개)
+- Vercel 환경 변수에 `CRON_SECRET` 넣기 (없으면 Cron이 401로 막힘)
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
-- 읽기: `user_works.user_id`, `user_works.work_id`, `user_works.rating`, `posts.author_id`, `posts.work_id`, `posts.content`, `comments.author_id`, `comments.post_id`, `comments.content`, `profiles.id`, `profiles.nickname`, `works.title`
+- 읽기: `profiles.onboarded`, `profiles.last_seen_at`, `user_works.user_id`, `user_works.work_id`, `user_works.rating`, `posts.author_id`, `posts.work_id`, `posts.content`, `comments.author_id`, `comments.post_id`, `comments.content`, `profiles.id`, `profiles.nickname`, `works.title`
 - 쓰기: `matches.user_a`, `matches.user_b`, `matches.work_id`, `matches.match_type`, `matches.ai_summary`
 - `matches` 보안 규칙은 "당사자만 생성"이라, 이 API는 서비스 키(`SUPABASE_SERVICE_ROLE_KEY`, 서버 전용)로 저장한다
 
@@ -54,7 +54,7 @@
 ## 다른 사람과의 약속 (연결 지점)
 - 하연(온보딩): `user_works.rating`은 5 / 3 / 1 세 가지 값만 온다
 - 남길(게시판): 글 · 댓글 내용을 매칭 분석에 쓴다 (서비스 안내 문구에 알릴 것)
-- `app/match` 화면: `matches.created_at` 기준 "오늘(KST)" 매칭만 보여 준다
+- `app/match` 화면: `matches.created_at` 기준 가장 최근 오후 6시(KST) 이후 매칭만 보여 준다
 
 ## 이번 MVP에서 안 하는 것
 - 채팅 내용 분석
