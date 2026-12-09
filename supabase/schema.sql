@@ -24,10 +24,11 @@ language plpgsql
 security definer set search_path = public
 as $$
 begin
-  insert into public.profiles (id, nickname, avatar_url)
+  -- nickname은 비워 두고 온보딩에서 정한다 (구글 이름이 겹치면 unique 충돌로 가입이 실패해서)
+  -- (migrations/20261209_junehee_google_signup_nickname.sql)
+  insert into public.profiles (id, avatar_url)
   values (
     new.id,
-    new.raw_user_meta_data ->> 'name',
     new.raw_user_meta_data ->> 'avatar_url'
   );
   return new;
