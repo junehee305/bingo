@@ -2,23 +2,27 @@
 // 구글 로그인 버튼 (처음 만든 사람: 하연, 구현: 준희) — 로그인 화면(app/login/page.tsx)에 끼워져 있다.
 // 누르면 구글 로그인 화면으로 갔다가 /auth/callback(app/auth/callback/route.ts)으로 돌아온다.
 // 구글 로그인이 실패하면 콜백이 /login?error=google 로 보내고, 이 버튼 위에 안내를 띄운다.
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function GoogleLoginButton() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [retried, setRetried] = useState(false);
 
   // 콜백에서 실패하고 돌아온 경우 (useSearchParams 대신 써서 로그인 화면을 Suspense로 감쌀 필요가 없다)
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("error") === "google") {
-      setError("구글 로그인에 실패했어요. 다시 시도해 주세요.");
-    }
-  }, []);
+  // 주소는 브라우저에서만 읽을 수 있어서, 서버에서 그릴 때는 false로 둔다
+  const failedBefore = useSyncExternalStore(
+    noop,
+    () => new URLSearchParams(window.location.search).get("error") === "google",
+    () => false,
+  );
+  const message = error ?? (failedBefore && !retried ? "구글 로그인에 실패했어요. 다시 시도해 주세요." : null);
 
   async function handleClick() {
     setLoading(true);
     setError(null);
+    setRetried(true);
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -37,7 +41,7 @@ export default function GoogleLoginButton() {
         또는
         <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
       </div>
-      {error && <p className="mb-2 text-center text-sm text-red-600">{error}</p>}
+      {message && <p className="mb-2 text-center text-sm text-red-600">{message}</p>}
       <button
         type="button"
         onClick={handleClick}
@@ -60,4 +64,9 @@ function GoogleLogo() {
       <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
     </svg>
   );
+}
+
+/** 주소는 화면 안에서 바뀌지 않으므로 구독할 것이 없다 */
+function noop() {
+  return () => {};
 }
