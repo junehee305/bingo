@@ -5,6 +5,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+/** 마지막 접속 시각을 1시간 안에 이미 저장했는지 표시하는 쿠키 */
+const SEEN_COOKIE = "bingo_seen";
+
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -37,6 +40,14 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const userId = data?.claims?.sub;
   const { pathname } = request.nextUrl;
+
+  // 마지막 접속 시각 (매칭: 최근 5일 안에 접속한 사람끼리 먼저 묶는다, lib/match/daily.ts)
+  // 요청마다 쓰면 느려지니까 1시간에 한 번만: 쓰고 나면 1시간짜리 쿠키를 남긴다
+  if (userId && !request.cookies.has(SEEN_COOKIE)) {
+    const { error } = await supabase.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", userId);
+    if (error) console.warn("[proxy] last_seen_at 저장 실패:", error.message);
+    response.cookies.set(SEEN_COOKIE, "1", { maxAge: 60 * 60, httpOnly: true, sameSite: "lax", path: "/" });
+  }
 
   if (!userId && !isPublicPath(pathname)) {
     if (pathname.startsWith("/api/")) {

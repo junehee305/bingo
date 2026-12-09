@@ -12,7 +12,8 @@ export const metadata: Metadata = { title: "채팅 · BINGO" };
 // 새 메시지가 오면 ChatListLive가 목록을 다시 불러온다 (실시간)
 // 내가 user_a 또는 user_b인 대화방 + 방마다 마지막 메시지, 최근 대화 순. 메시지 없는 방은 숨긴다.
 // DB 조회(로그인 쿠키)는 요청 때 정해지므로 <Suspense> 안에서 한다 (cacheComponents 규칙)
-const TYPE_LABEL = { different: "다른 평가", common: "같은 평가", taste: "비슷한 취향", direct: "프로필에서 대화" } as const;
+/** 대화 종류: AI 매칭은 종류(같은 평가 · 취향 · 랜덤)를 구분하지 않고 "매칭"으로만 보여 준다 */
+const TYPE_LABEL = { different: "매칭", common: "매칭", taste: "매칭", random: "매칭", direct: "프로필에서 대화" } as const;
 
 const timeFormat = new Intl.DateTimeFormat("ko-KR", { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Seoul" });
 

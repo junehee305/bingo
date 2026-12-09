@@ -1,0 +1,147 @@
+// 하루 1번 전체 매칭 실행 (담당: 준희) — 서버 전용. 서비스 키로 전체 사용자를 읽고 matches에 저장한다.
+// 부르는 곳: app/api/match/route.ts (매일 오후 6시 Vercel Cron), app/match/actions.ts (로컬 테스트 버튼)
+// 1. 대상: 온보딩을 끝낸 사람. 최근 5일 안에 접속한 사람끼리 먼저, 그 외(5일 넘게 안 들어온 사람)는 그 사람들끼리
+// 2. 계산: lib/match/engine.ts planDaily (같은 작품 → 취향 → 랜덤, 서로 추천, 홀수면 한 명은 2개)
+// 3. 대화거리: lib/match/summary.ts
+import { createAdminClient } from "@/lib/supabase/admin";
+import { planDaily, scoreWorkPairs, type DailyInput, type MatchPlan } from "./engine";
+import { summarizeMatch } from "./summary";
+import { ensureTasteCards } from "./taste";
+import { daysAgo, startOfMatchDayKST } from "./time";
+
+/** 같은 쌍을 다시 매칭하지 않는 기간 (일). 다른 상대가 아무도 없으면 예외로 다시 묶는다 */
+const REMATCH_AFTER_DAYS = 7;
+/** 이 기간 안에 접속한 사람끼리 먼저 매칭한다 (일) */
+const ACTIVE_DAYS = 5;
+/** AI 매칭 종류 (direct = 프로필에서 대화 신청은 제외) */
+export const AI_MATCH_TYPES = ["common", "different", "taste", "random"];
+
+export type DailyResult = {
+  count: number;
+  stats: Record<string, number>;
+  matches: ReturnType<typeof describe>[];
+};
+
+export async function runDailyMatching({ dry = false, now = Date.now() } = {}): Promise<DailyResult> {
+  const supabase = createAdminClient();
+  const dayStart = startOfMatchDayKST(now);
+
+  // 1. 데이터 읽기 (채팅 messages는 읽지 않는다)
+  const [ratings, posts, recent, todays, people] = await Promise.all([
+    supabase.from("user_works").select("user_id, work_id, rating").not("rating", "is", null),
+    supabase.from("posts").select("author_id, work_id, content").not("work_id", "is", null).order("created_at", { ascending: false }),
+    supabase.from("matches").select("user_a, user_b").gte("created_at", daysAgo(REMATCH_AFTER_DAYS, now)),
+    supabase.from("matches").select("user_a, user_b").in("match_type", AI_MATCH_TYPES).gte("created_at", dayStart),
+    loadPeople(),
+  ]);
+  for (const r of [ratings, posts, recent, todays]) if (r.error) throw r.error;
+
+  // 이번 매칭 시간(오후 6시 이후)에 이미 매칭을 받은 사람은 빼고 (두 번 실행돼도 겹치지 않게), 접속 기준으로 나눈다
+  const matchedToday = new Set(todays.data!.flatMap((m) => [m.user_a, m.user_b]));
+  const activeSince = daysAgo(ACTIVE_DAYS, now);
+  const targets = people.filter((p) => p.onboarded && !matchedToday.has(p.id));
+  const active = targets.filter((p) => p.last_seen_at && p.last_seen_at >= activeSince).map((p) => p.id);
+  const inactive = targets.filter((p) => !active.includes(p.id)).map((p) => p.id);
+
+  // 2. 계산 (취향 카드는 대상자 것만. 재료가 바뀐 사람만 Claude로 새로 만든다)
+  const tasteCards = targets.length >= 2 ? await ensureTasteCards(targets.map((p) => p.id)) : [];
+  const input: DailyInput = {
+    pools: [active, inactive],
+    ratings: ratings.data!,
+    posts: posts.data!,
+    tasteCards,
+    recentMatches: recent.data!,
+  };
+  const plans = planDaily(input);
+
+  // 3. 대화거리 재료: 작품 제목 · 감상글 · 취향 요약 · 최근 평가한 작품
+  const userIds = [...new Set(plans.flatMap((p) => [p.user_a, p.user_b]))];
+  const myRatings = ratings.data!.filter((r) => userIds.includes(r.user_id));
+  const workIds = [...new Set([...plans.map((p) => p.work_id), ...myRatings.map((r) => r.work_id)].filter((id): id is string => !!id))];
+  const [profiles, works] = await Promise.all([
+    supabase.from("profiles").select("id, nickname").in("id", userIds),
+    supabase.from("works").select("id, title").in("id", workIds),
+  ]);
+  if (profiles.error) throw profiles.error;
+  if (works.error) throw works.error;
+  const nickname = new Map(profiles.data.map((p) => [p.id as string, (p.nickname as string | null) ?? "이름 없음"]));
+  const title = new Map(works.data.map((w) => [w.id as string, w.title as string]));
+  const postOf = new Map<string, string>();
+  for (const p of posts.data!) {
+    const key = `${p.author_id}|${p.work_id}`;
+    if (!postOf.has(key)) postOf.set(key, p.content as string); // 최신 글 1개
+  }
+  const tasteOf = new Map(tasteCards.map((c) => [c.user_id, c.summary]));
+  const worksOf = (userId: string) =>
+    myRatings.filter((r) => r.user_id === userId).slice(0, 3).map((r) => title.get(r.work_id)).filter((t): t is string => !!t);
+
+  const rows = await Promise.all(
+    plans.map(async (p) => ({
+      plan: p,
+      ai_summary: await summarizeMatch(p, {
+        title: p.work_id ? (title.get(p.work_id) ?? "작품") : null,
+        postA: postOf.get(`${p.user_a}|${p.work_id}`),
+        postB: postOf.get(`${p.user_b}|${p.work_id}`),
+        tasteA: tasteOf.get(p.user_a),
+        tasteB: tasteOf.get(p.user_b),
+        worksA: worksOf(p.user_a),
+        worksB: worksOf(p.user_b),
+      }),
+    })),
+  );
+
+  // 4. 저장 (dry run이면 저장하지 않고 결과만)
+  if (!dry && rows.length > 0) {
+    const { error } = await supabase.from("matches").insert(
+      rows.map(({ plan, ai_summary }) => ({
+        user_a: plan.user_a,
+        user_b: plan.user_b,
+        work_id: plan.work_id,
+        match_type: plan.match_type,
+        ai_summary,
+      })),
+    );
+    if (error) throw error;
+  }
+
+  return {
+    count: rows.length,
+    stats: {
+      people: people.length,
+      onboarded: people.filter((p) => p.onboarded).length,
+      alreadyMatchedThisRound: matchedToday.size,
+      activeUsers: active.length,
+      inactiveUsers: inactive.length,
+      tasteCards: tasteCards.length,
+      workPairs: scoreWorkPairs(input).length,
+      recentMatchedPairs: input.recentMatches.length,
+    },
+    matches: rows.map(({ plan, ai_summary }) => describe(plan, ai_summary, nickname, title)),
+  };
+}
+
+type Person = { id: string; onboarded: boolean; last_seen_at: string | null };
+
+/** 매칭 대상 후보. profiles.last_seen_at 칸이 아직 없으면(migration 전) 모두 5일 넘게 안 들어온 사람으로 친다 */
+async function loadPeople(): Promise<Person[]> {
+  const supabase = createAdminClient();
+  const withSeen = await supabase.from("profiles").select("id, onboarded, last_seen_at");
+  if (!withSeen.error) return withSeen.data as Person[];
+  console.warn("[match] profiles.last_seen_at을 읽지 못해서 접속 기준 없이 매칭해요:", withSeen.error.message);
+  const basic = await supabase.from("profiles").select("id, onboarded");
+  if (basic.error) throw basic.error;
+  return (basic.data as Omit<Person, "last_seen_at">[]).map((p) => ({ ...p, last_seen_at: null }));
+}
+
+function describe(plan: MatchPlan, summary: string, nickname: Map<string, string>, title: Map<string, string>) {
+  return {
+    a: nickname.get(plan.user_a),
+    b: nickname.get(plan.user_b),
+    work: plan.work_id ? title.get(plan.work_id) : null,
+    type: plan.match_type,
+    score: plan.score,
+    extra: plan.extra ?? false,
+    reasons: plan.reasons,
+    summary,
+  };
+}

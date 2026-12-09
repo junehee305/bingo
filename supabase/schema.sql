@@ -14,6 +14,7 @@ create table public.profiles (
   preference  text,                              -- 나의 취향 소개글 (온보딩 선택 입력)
   openchat_url text,                             -- 카카오 오픈채팅 링크 (대화하기 버튼)
   onboarded   boolean not null default false,   -- 온보딩(본 작품 입력) 완료 여부
+  last_seen_at timestamptz,                      -- 마지막 접속 시각 (1시간에 한 번 갱신, 매칭에서 최근 5일 접속자 우선)
   created_at  timestamptz not null default now()
 );
 
@@ -103,9 +104,10 @@ create table public.matches (
   user_b      uuid not null references public.profiles(id) on delete cascade,
   work_id     uuid references public.works(id) on delete set null,  -- 어떤 작품 때문에 연결됐는지
   match_type  text not null default 'direct'
-              check (match_type in ('common', 'different', 'taste', 'direct')),
-              -- common: 같은 평가 / different: 다른 평가 / taste: 비슷한 취향 (work_id 없음) / direct: 프로필 눌러 대화 신청
-  ai_summary  text,                                 -- AI가 만든 공통점·차이점 요약
+              check (match_type in ('common', 'different', 'taste', 'random', 'direct')),
+              -- common: 같은 평가 / different: 다른 평가 / taste: 비슷한 취향 (work_id 없음) / random: 겹치는 게 없어서 이어 준 매칭 (work_id 없음) / direct: 프로필 눌러 대화 신청
+              -- 화면에는 종류를 보여 주지 않는다 (반응 분석용으로만 저장)
+  ai_summary  text,                                 -- AI가 만든 대화거리 (두 분은 ~)
   created_at  timestamptz not null default now(),
   check (user_a <> user_b)
 );
