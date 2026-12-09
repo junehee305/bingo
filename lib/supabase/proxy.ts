@@ -59,13 +59,15 @@ export async function updateSession(request: NextRequest) {
 
 // 로그인 없이 열리는 주소
 // - /login: 로그인 화면
-// - /auth/...: 구글 로그인 콜백 (하연)
+// - /auth/...: 구글 로그인 콜백
+// - /privacy: 개인정보처리방침 (구글 OAuth 앱 게시에 공개 페이지가 필요)
 // - /api/match: Vercel Cron이 부름 (CRON_SECRET으로 따로 보호)
 // - /api/dev-activity: 개발 중 배지 (개발 모드에서만 동작, 배포 사이트에서는 404)
 function isPublicPath(pathname: string) {
   return (
     pathname === "/login" ||
     pathname.startsWith("/auth/") ||
+    pathname === "/privacy" ||
     pathname === "/api/match" ||
     pathname.startsWith("/api/match/") ||
     pathname === "/api/dev-activity"
