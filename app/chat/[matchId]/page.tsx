@@ -50,6 +50,7 @@ async function Chat({ params }: { params: PageProps<"/chat/[matchId]">["params"]
       matchType={chat.match.match_type}
       initialMessages={chat.messages}
       matchId={chat.match.id}
+      blocked={chat.blocked}
     />
   );
 }

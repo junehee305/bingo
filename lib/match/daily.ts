@@ -27,12 +27,13 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
   const dayStart = startOfMatchDayKST(now);
 
   // 1. 데이터 읽기 (채팅 messages는 읽지 않는다)
-  const [ratings, posts, recent, todays, people] = await Promise.all([
+  const [ratings, posts, recent, todays, people, blockedPairs] = await Promise.all([
     supabase.from("user_works").select("user_id, work_id, rating").not("rating", "is", null),
     supabase.from("posts").select("author_id, work_id, content").not("work_id", "is", null).order("created_at", { ascending: false }),
     supabase.from("matches").select("user_a, user_b").gte("created_at", daysAgo(REMATCH_AFTER_DAYS, now)),
     supabase.from("matches").select("user_a, user_b").in("match_type", AI_MATCH_TYPES).gte("created_at", dayStart),
     loadPeople(),
+    loadBlockedPairs(),
   ]);
   for (const r of [ratings, posts, recent, todays]) if (r.error) throw r.error;
 
@@ -51,6 +52,7 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
     posts: posts.data!,
     tasteCards,
     recentMatches: recent.data!,
+    blockedPairs,
   };
   const plans = planDaily(input);
 
@@ -118,6 +120,18 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
     },
     matches: rows.map(({ plan, ai_summary }) => describe(plan, ai_summary, nickname, title)),
   };
+}
+
+/** (남길 추가) 지금 차단 중인 쌍 (어느 쪽이 차단했든). 이 쌍은 매칭하지 않는다.
+ *  user_blocks 테이블이 아직 없으면(migration 전) 차단 없이 매칭한다 */
+async function loadBlockedPairs(): Promise<{ user_a: string; user_b: string }[]> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase.from("user_blocks").select("blocker_id, blocked_id").is("unblocked_at", null);
+  if (error) {
+    console.warn("[match] user_blocks를 읽지 못해서 차단 없이 매칭해요:", error.message);
+    return [];
+  }
+  return (data as { blocker_id: string; blocked_id: string }[]).map((b) => ({ user_a: b.blocker_id, user_b: b.blocked_id }));
 }
 
 type Person = { id: string; onboarded: boolean; last_seen_at: string | null };
