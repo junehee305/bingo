@@ -59,12 +59,24 @@
   - [x] 작품마다 ⋮ 메뉴: 즐겨찾기(별, 노랑) · 상단 고정(핀, 빨강, 고정 작품은 항상 맨 위) → `work_bookmarks` 테이블 (`supabase/migrations/20261206_hayeon_create_work_bookmarks.sql`)
   - [x] ⋮ 왼쪽에 내 평가 표정 아이콘 (`user_works.rating`)
 - [x] (추가) **오류 화면** `app/board/error.tsx` — 불러오기 실패 시 안내 + 다시 시도 + 게시판(전체 글이면 홈)으로
+- [x] (남길 추가) **게시판 다듬기 (12/9)**
+  - [x] 작성 시간: 글 카드는 1분 미만 "방금 전", 60분 미만 "N분 전", 24시간 미만 "N시간 전", 7일 미만 "N일 전"(모두 내림), 7일부터 "12월 2일". 글 상세 · 댓글은 "12월 5일 오후 3:00". 올해가 아니면 연도 붙임 (`format.ts`)
+  - [x] 글쓴이 평가 표시: 글 카드 · 글 상세의 작품 줄 끝에 글쓴이가 그 작품에 준 평가(표정 + 글자). `user_works.rating`을 글과 따로 조회해 붙임 (`queries.ts` `attachAuthorRatings`, 프로필 글 목록도 같이)
+  - [x] 스포일러 가리기 (`SpoilerBlur.tsx`): `posts.has_spoiler` 글은 본문을 흐리게 가림
+    - 글 카드: 가운데 "⚠ 스포일러 포함" 표시만, 누르면 원래대로 글 상세로
+    - 글 상세: 남의 글이면 "⚠ 스포일러 확인하기" 버튼(누르면 색이 진해짐)을 눌러야 보임. 내 글은 가리지 않고 안내 문구만
+  - [x] 글 카드 · 글 상세의 작성자 줄(사진 40px · 닉네임 · 시간)과 작품 줄(제목 + 평가)은 같은 조각 `PostMeta.tsx`를 씀 (두 화면 모양 통일)
+  - [x] 댓글 작성자 표시: 글쓴이가 단 댓글은 닉네임 옆에 회색 테두리 "작성자" (`[postId]/CommentItem.tsx`). 내 댓글 휴지통은 닉네임 · 시간 줄 오른쪽 끝
+  - [x] 글 삭제 확인 창: 이 작품에 내 평가가 있으면 버튼 위에 "평가도 같이 삭제하기" 체크박스 (기본 체크 안 함). 체크하면 `user_works` 한 줄도 지움 → 프로필 본 작품에서도 빠짐
+  - [x] 자동 반영: 글 · 댓글을 쓰거나 고치거나 지우면 `revalidatePath("/", "layout")`로 홈 · 게시판 · 작품별 게시판 · 프로필이 다시 들어갈 때 새 내용으로. 글 삭제 후에는 그 글을 열기 전 화면(홈 · 프로필 · 작품별 게시판)으로 돌아가고, 주소로 바로 연 글이면 작품별 게시판으로
+  - [x] 아래로 당겨서 새로고침 + 다른 화면 · 탭에 갔다 오면(30초 넘게 지났으면) 조용히 새로고침 (`PullToRefresh.tsx`, 게시판 · 작품별 게시판 · 글 상세 · 홈)
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:
   - `posts.id`, `posts.author_id`, `posts.work_id`, `posts.content`, `posts.created_at`
   - `profiles.id`, `profiles.nickname`, `profiles.avatar_url` (작성자)
   - `works.id`, `works.title`, `works.creator`, `works.type`, `works.cover_url`
+  - `posts.has_spoiler`, `user_works.rating` (글쓴이 평가 표시)
   - `comments.id`, `comments.post_id`, `comments.author_id`, `comments.content`, `comments.created_at`
 - 쓰기:
   - `posts.author_id`, `posts.work_id`, `posts.content`, `posts.has_spoiler`

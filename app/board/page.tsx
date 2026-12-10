@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
+import PullToRefresh from "./PullToRefresh";
 import { getMyBookmarks, getMyRatings, getWorksWithPostCount } from "./queries";
 import WorkGrid from "./WorkGrid";
 
@@ -21,9 +22,12 @@ export default function BoardPage() {
         </Link>
       </header>
 
-      <Suspense fallback={<BoardSkeleton />}>
-        <Board />
-      </Suspense>
+      {/* 아래로 당겨서 새로고침 + 다른 화면 · 탭에 갔다 오면 새 글 수 · 작품 불러오기 */}
+      <PullToRefresh>
+        <Suspense fallback={<BoardSkeleton />}>
+          <Board />
+        </Suspense>
+      </PullToRefresh>
     </main>
   );
 }

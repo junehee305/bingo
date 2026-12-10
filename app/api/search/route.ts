@@ -32,7 +32,16 @@ export async function GET(request: NextRequest) {
 
   try {
     const results = type === "book" ? await searchBooks(q) : await searchMovies(q);
-    return Response.json({ results: results.slice(0, MAX_RESULTS) });
+    // (남길 추가) 카카오가 같은 책(같은 ISBN)을 두 번 돌려줄 때가 있어 같은 작품은 하나만 남긴다
+    // (안 그러면 WorkSearch 목록에 같은 key가 두 개 생겨 React 오류가 난다)
+    const seen = new Set<string>();
+    const unique = results.filter((r) => {
+      const key = `${r.source}:${r.external_id}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return Response.json({ results: unique.slice(0, MAX_RESULTS) });
   } catch (e) {
     if (e instanceof MissingKeyError) {
       return errorResponse(503, NO_KEY_MESSAGE, "NO_KEY");

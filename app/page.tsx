@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import PostCard from "@/components/PostCard";
 import { getFeed } from "@/app/board/queries";
+import PullToRefresh from "@/app/board/PullToRefresh";
 
 // 홈 피드 (담당: 준희). 실제 DB 글을 최신순으로 보여 준다.
 // 조회는 남길의 게시판 조회 함수(app/board/queries.ts의 getFeed: 최신순 20개)를 가져다 쓴다.
@@ -27,9 +28,12 @@ export default function Home() {
         지금은 최신순으로 보여 주고 있어요. (임시 정렬)
       </p>
 
-      <Suspense fallback={<FeedSkeleton />}>
-        <Feed />
-      </Suspense>
+      {/* (남길 추가) 아래로 당겨서 새로고침 + 다른 화면 · 탭에 갔다 오면 새 글 불러오기 (app/board/PullToRefresh.tsx) */}
+      <PullToRefresh>
+        <Suspense fallback={<FeedSkeleton />}>
+          <Feed />
+        </Suspense>
+      </PullToRefresh>
     </main>
   );
 }

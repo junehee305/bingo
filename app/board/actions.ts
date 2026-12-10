@@ -8,6 +8,13 @@ import { COMMENT_MAX, POST_MAX } from "./limits";
 
 type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
 
+/** 글 · 댓글이 바뀌면 그 글이 보이는 모든 화면(홈 피드, 게시판 작품 그리드, 작품별 게시판, 글 상세, 프로필)을 새로 받게 한다.
+ *  Server Action 안에서 부르면 지금 보고 있는 화면은 바로 다시 그려지고, 전에 봤던 화면(숨겨 둔 화면 포함)은
+ *  다시 들어갈 때 새로 받아온다 (Next 문서: revalidatePath). → 글을 올리고 뒤로 가면 새로고침 없이 새 글이 보인다 */
+function revalidateBoard() {
+  revalidatePath("/", "layout");
+}
+
 async function getSupabaseAndMe() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
@@ -42,6 +49,7 @@ export async function createPost(
     .select("id")
     .single();
   if (error || !data) return { ok: false, error: "등록하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  revalidateBoard();
   return { ok: true, data: { id: data.id as string } };
 }
 
@@ -55,6 +63,7 @@ export async function createComment(postId: string, content: string): Promise<Re
 
   const { error } = await supabase.from("comments").insert({ post_id: postId, author_id: myId, content: text });
   if (error) return { ok: false, error: "댓글을 등록하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  revalidateBoard(); // 다른 화면 글 카드의 댓글 수도 맞추기
   refresh();
   return { ok: true, data: null };
 }
@@ -70,6 +79,7 @@ export async function deleteComment(commentId: string): Promise<Result> {
     .eq("id", commentId)
     .eq("author_id", myId);
   if (error || count === 0) return { ok: false, error: "댓글을 삭제하지 못했어요." };
+  revalidateBoard();
   refresh();
   return { ok: true, data: null };
 }
@@ -118,6 +128,10 @@ export async function updatePost(
     .eq("author_id", myId);
   if (error || count === 0) return { ok: false, error: "글을 고치지 못했어요. 잠시 후 다시 시도해 주세요." };
 
+  // 글 수정 화면에서 원래 글로 돌아갔을 때 고친 내용이 보이게, 브라우저에 보관된 화면을 비운다 (글 목록 카드 포함)
+  // 평가 저장이 실패해도 글은 이미 고쳐졌으므로 여기서 먼저 부른다
+  revalidateBoard();
+
   if (rating) {
     const { error: ratingError } = await supabase
       .from("user_works")
@@ -125,22 +139,39 @@ export async function updatePost(
     if (ratingError) return { ok: false, error: "글은 고쳤지만 평가를 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 
-  // 글 수정 화면에서 원래 글로 돌아갔을 때 고친 내용이 보이게, 브라우저에 보관된 화면을 비운다
-  revalidatePath(`/board/${postId}`);
   refresh();
   return { ok: true, data: null };
 }
 
-/** 내 글 삭제 (하연 추가). 댓글도 함께 지워진다 (DB: comments.post_id on delete cascade) */
-export async function deletePost(postId: string): Promise<Result> {
+/** 내 글 삭제 (하연 추가). 댓글도 함께 지워진다 (DB: comments.post_id on delete cascade)
+ *  (남길 변경) 화면 이동은 글 상세(PostBody)가 이 글을 열기 전 화면으로 돌아가는 방식으로 하고,
+ *  목록 새로 받기(refreshBoardLists)는 그 화면을 떠난 뒤에 부른다.
+ *  여기서 바로 revalidateBoard를 부르면 지금 보고 있는 지운 글 화면이 먼저 다시 그려져 "없는 글"이 잠깐 보이기 때문 */
+export async function deletePost(postId: string, alsoDeleteRating = false): Promise<Result<{ ratingFailed: boolean }>> {
   const { supabase, myId } = await getSupabaseAndMe();
   if (!myId) return { ok: false, error: "로그인이 필요해요." };
 
-  const { error, count } = await supabase
+  const { data, error } = await supabase
     .from("posts")
-    .delete({ count: "exact" })
+    .delete()
     .eq("id", postId)
-    .eq("author_id", myId);
-  if (error || count === 0) return { ok: false, error: "글을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요." };
-  return { ok: true, data: null };
+    .eq("author_id", myId)
+    .select("work_id")
+    .overrideTypes<{ work_id: string | null }[], { merge: false }>();
+  if (error || !data || data.length === 0) return { ok: false, error: "글을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요." };
+
+  // (남길 추가) 삭제 확인 창에서 "평가도 같이 삭제하기"를 체크했으면 이 작품의 내 평가(user_works 한 줄)도 지운다.
+  // 프로필 "본 작품"에서도 빠진다. 글은 이미 지웠으므로 평가만 실패하면 ratingFailed로 알려 준다
+  const workId = data[0].work_id;
+  if (alsoDeleteRating && workId) {
+    const { error: ratingError } = await supabase.from("user_works").delete().eq("user_id", myId).eq("work_id", workId);
+    if (ratingError) return { ok: true, data: { ratingFailed: true } };
+  }
+  return { ok: true, data: { ratingFailed: false } };
+}
+
+/** 글을 지운 뒤 돌아간 화면과 다른 목록들을 새로 받게 한다 (글 상세 PostBody가 화면을 떠난 뒤에 부른다).
+ *  지금 보고 있는 화면은 바로 다시 그려지고, 다른 화면은 다시 들어갈 때 새로 받는다. 데이터를 바꾸지 않아 누가 불러도 안전 */
+export async function refreshBoardLists(): Promise<void> {
+  revalidateBoard();
 }
