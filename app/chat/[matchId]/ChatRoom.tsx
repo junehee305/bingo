@@ -3,6 +3,8 @@
 // - 보내기: 말풍선을 바로 띄우고("보내는 중") sendMessage로 저장. 실패하면 "다시 보내기"
 // - 실시간: Supabase Realtime으로 이 방의 새 메시지를 받는다. 방을 나가면 구독 해제
 // - 내가 보낸 메시지는 실시간으로도 다시 들어오므로 같은 id면 한 번만 붙인다
+// - 오른쪽 위 ⋮: 차단하기 / 차단 해제 (BlockMenu). 내가 차단한 방이면 입력칸 대신 안내.
+//   상대가 차단 중에 보낸 메시지는 보안 규칙(RLS)이 처음 불러오기 · 실시간 모두에서 빼 준다
 import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
@@ -11,6 +13,7 @@ import WorkCover from "@/components/WorkCover";
 import { createClient } from "@/lib/supabase/client";
 import type { Match, Message, Profile, Work } from "@/lib/types";
 import { sendMessage } from "../actions";
+import BlockMenu from "../BlockMenu";
 import { MESSAGE_LIMIT, MESSAGE_MAX as MAX } from "../limits";
 
 type Props = {
@@ -20,6 +23,8 @@ type Props = {
   work: Work | null;
   matchType: Match["match_type"];
   initialMessages: Message[];
+  /** 내가 상대를 차단 중인지 */
+  blocked: boolean;
 };
 
 /** 화면용 메시지: 내가 보낸 것은 저장 상태를 같이 들고 있다 */
@@ -40,7 +45,7 @@ function upsert(list: ChatMessage[], msg: ChatMessage) {
   return next.sort((a, b) => a.created_at.localeCompare(b.created_at));
 }
 
-export default function ChatRoom({ matchId, meId, partner, work, matchType, initialMessages }: Props) {
+export default function ChatRoom({ matchId, meId, partner, work, matchType, initialMessages, blocked }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
 
   // 다시 들어오면 Next.js가 숨겨 둔 이 화면을 그대로 보여 주면서 서버에서 새로 받은 메시지(initialMessages)만 바꿔 준다.
@@ -113,7 +118,10 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
 
   return (
     <div className="flex min-h-screen flex-col">
-      <BackHeader title={TITLE[matchType]} />
+      <BackHeader
+        title={TITLE[matchType]}
+        right={<BlockMenu partnerId={partner.id} partnerName={partner.nickname ?? "상대"} blocked={blocked} />}
+      />
 
       {/* 상대(아이콘 · 닉네임 → 프로필) · 매칭 방이면 관점과 작품 */}
       <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
@@ -139,7 +147,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
 
       {/* 메시지 목록 */}
       <ol className="flex-1 space-y-2 px-4 py-4 pb-24">
-        {messages.length === 0 && (
+        {messages.length === 0 && !blocked && (
           <li className="py-16 text-center text-sm text-zinc-500">
             {partner.nickname ?? "상대"}님에게 첫 인사를 건네 보세요.
             {work && <br />}
@@ -187,29 +195,37 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
         <div ref={bottomRef} />
       </ol>
 
-      {/* 입력칸 */}
-      <form
-        onSubmit={send}
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-background dark:border-zinc-800"
-      >
-        <div className="mx-auto flex max-w-md items-center gap-2 px-3 py-2">
-          <input
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="메시지 보내기"
-            maxLength={MAX}
-            className="flex-1 rounded-full border border-zinc-300 bg-transparent px-4 py-2.5 text-[15px] outline-none focus:border-foreground dark:border-zinc-700"
-            aria-label="메시지"
-          />
-          <button
-            type="submit"
-            disabled={!text.trim()}
-            className="rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background disabled:opacity-30"
-          >
-            보내기
-          </button>
+      {/* 입력칸. 내가 차단한 방이면 대신 안내 (같은 자리, 같은 높이) */}
+      {blocked ? (
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-background dark:border-zinc-800">
+          <p className="mx-auto flex h-[3.75rem] max-w-md items-center justify-center px-4 text-center text-sm text-zinc-500 break-keep">
+            차단한 사용자예요. 차단을 해제하면 대화할 수 있어요.
+          </p>
         </div>
-      </form>
+      ) : (
+        <form
+          onSubmit={send}
+          className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-background dark:border-zinc-800"
+        >
+          <div className="mx-auto flex max-w-md items-center gap-2 px-3 py-2">
+            <input
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder="메시지 보내기"
+              maxLength={MAX}
+              className="flex-1 rounded-full border border-zinc-300 bg-transparent px-4 py-2.5 text-[15px] outline-none focus:border-foreground dark:border-zinc-700"
+              aria-label="메시지"
+            />
+            <button
+              type="submit"
+              disabled={!text.trim()}
+              className="rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background disabled:opacity-30"
+            >
+              보내기
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

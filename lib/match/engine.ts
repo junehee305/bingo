@@ -21,6 +21,7 @@ export type DailyInput = {
   posts: PostRow[]; // 글을 쓴 작품 (가산점)
   tasteCards: TasteCard[]; // 취향 카드
   recentMatches: MatchRow[]; // 최근 7일 안에 매칭된 쌍 → 다른 상대가 아무도 없을 때만 다시 짝짓는다
+  blockedPairs?: MatchRow[]; // (남길 추가) 한쪽이 다른 쪽을 차단 중인 쌍 → 절대 짝짓지 않는다 (user_blocks)
 };
 
 export type MatchPlan = {
@@ -71,12 +72,21 @@ export function planDaily(input: DailyInput): MatchPlan[] {
 
     const paired = new Set(chosen.flatMap((c) => [c.user_a, c.user_b]));
     const left = members.filter((id) => !paired.has(id));
-    if (left.length === 1 && members.length >= 2) out.push(extraFor(left[0], candidates));
-    else carry = left;
+    // 남은 사람은 보통 0 · 1명. 차단한 쌍끼리 남으면 여러 명일 수 있다 (남길 추가) → 각자 한 번 더 묶는다
+    for (const id of left) {
+      const extra = members.length >= 2 ? extraFor(id, candidates) : null;
+      if (extra) out.push(extra);
+      else carry.push(id);
+    }
   }
 
-  // 마지막까지 혼자 남았으면 전체에서 가장 잘 맞는 사람과 한 번 더
-  if (carry.length === 1 && input.pools.flat().length >= 2) out.push(extraFor(carry[0], all));
+  // 마지막까지 혼자 남았으면 전체에서 가장 잘 맞는 사람과 한 번 더 (차단 때문에 후보가 없으면 오늘은 매칭 없음)
+  if (input.pools.flat().length >= 2) {
+    for (const id of carry) {
+      const extra = extraFor(id, all);
+      if (extra) out.push(extra);
+    }
+  }
   return out;
 }
 
@@ -84,6 +94,7 @@ export function planDaily(input: DailyInput): MatchPlan[] {
 export function scoreAllPairs(input: DailyInput): MatchPlan[] {
   const people = [...new Set(input.pools.flat())];
   const blocked = new Set(input.recentMatches.map((m) => pairKey(m.user_a, m.user_b)));
+  const never = new Set((input.blockedPairs ?? []).map((m) => pairKey(m.user_a, m.user_b)));
   const work = new Map(scoreWorkPairs(input).map((c) => [pairKey(c.user_a, c.user_b), c]));
   const cards = new Map(input.tasteCards.map((c) => [c.user_id, c]));
 
@@ -92,6 +103,7 @@ export function scoreAllPairs(input: DailyInput): MatchPlan[] {
     for (let j = i + 1; j < people.length; j++) {
       const [a, b] = [people[i], people[j]];
       const key = pairKey(a, b);
+      if (never.has(key)) continue; // 차단한 쌍은 후보에서 아예 뺀다
       if (blocked.has(key)) {
         out.push(randomPlan(a, b, SCORE.recent, "최근 7일 안에 매칭된 쌍 (다른 상대가 없을 때만)"));
         continue;
@@ -205,9 +217,11 @@ export function selectPairs(candidates: MatchPlan[]): MatchPlan[] {
   return chosen;
 }
 
-/** 혼자 남은 사람의 두 번째 매칭: 그 사람이 들어간 후보 중 점수가 가장 높은 것 */
-function extraFor(userId: string, candidates: MatchPlan[]): MatchPlan {
+/** 혼자 남은 사람의 두 번째 매칭: 그 사람이 들어간 후보 중 점수가 가장 높은 것.
+ *  후보가 없으면 null (차단 때문에 짝지을 사람이 아무도 없을 때) */
+function extraFor(userId: string, candidates: MatchPlan[]): MatchPlan | null {
   const mine = candidates.filter((c) => c.user_a === userId || c.user_b === userId);
+  if (mine.length === 0) return null;
   const best = Math.max(...mine.map((c) => c.score));
   const top = mine.filter((c) => c.score === best);
   const pick = top[Math.floor(Math.random() * top.length)];

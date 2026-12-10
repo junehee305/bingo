@@ -8,6 +8,7 @@
 |---|---|---|
 | `/chat/[matchId]` | `app/chat/[matchId]/page.tsx` + `ChatRoom.tsx` | 대화창 (매칭 하나 = 대화방 하나) |
 | `/chat` | `app/chat/page.tsx` | 내 채팅 목록 (하단 탭 "채팅") |
+| `/chat/blocked` | `app/chat/blocked/page.tsx` | 차단한 채팅방 (채팅 목록 ⋮ > 차단한 채팅방) |
 
 - 이 Next.js 버전에서는 `params`를 `await`로 받고, 그 부분을 `<Suspense>`로 감싼다 (cacheComponents 규칙)
 - 채팅 목록(`/chat`)에서는 하단 탭이 보이고, 채팅방(`/chat/…`)에서는 숨긴다 (`components/BottomTab`의 `HIDDEN_ON`)
@@ -30,6 +31,12 @@
   - (정함) "프로필에서 대화" 방은 두 사람당 하나 (작품 없음). AI 매칭 방(common · different)과는 따로. 주소 `/chat/direct-상대id`로 들어오면 그 방으로 보내고, 없으면 만든다
 - [x] **권한** — 내가 `user_a`도 `user_b`도 아닌 대화방이면 `notFound()` (DB 보안 규칙이 막아 주지만 화면도 처리)
 - [x] (추가) **오류 화면** `app/chat/error.tsx` — 불러오기 실패 시 안내 + 다시 시도 + 채팅 목록(목록이면 홈)으로
+- [x] (추가) **사용자 차단** — 상대 몰래 차단 (`user_blocks`, `supabase/migrations/20261210_namgil_user_blocks.sql`)
+  - 채팅방 · 다른 사람 프로필 오른쪽 위 ⋮: 차단하기(빨강) / 차단 해제. 둘 다 확인 창 (`BlockMenu.tsx`, `MoreMenu.tsx`)
+  - 차단하면: 상대가 차단 중에 보낸 메시지가 나에게 안 보임 (DB 보안 규칙이 처음 불러오기 · 실시간 모두에서 뺌, 해제 후에도 안 보임). 상대는 평소처럼 보내지고 차단 여부를 알 수 없음
+  - 차단한 사람과의 방은 채팅 목록에서 숨김 → 채팅 목록 ⋮ > 차단한 채팅방에서 봄. 차단한 방은 입력칸 대신 "차단한 사용자예요" 안내
+  - 매일 매칭에서 차단 관계인 두 사람은 짝짓지 않음 (`lib/match/daily.ts`, `engine.ts`)
+  - (안 함) 게시판 글 · 댓글 숨기기, 채팅방 나가기, 오늘 이미 나온 매칭 카드 숨기기
 - [ ] **새 메시지 이메일 알림** (보류: 메일 서비스 키 · 패키지가 필요해 준희와 논의) — 상대에게 "새 메시지가 왔어요" + 채팅방 링크 (너무 자주 가지 않게: 예) 대화방별로 몇 분에 한 번만)
 - [ ] (나중에) 안 읽은 메시지 수, 이전 메시지 더 불러오기
 
@@ -39,8 +46,10 @@
   - `profiles.id`, `profiles.nickname`, `profiles.avatar_url` (상대)
   - `works.id`, `works.title`, `works.cover_url` (연결된 작품)
   - `messages.id`, `messages.match_id`, `messages.sender_id`, `messages.content`, `messages.created_at`
+  - `user_blocks.blocked_id`, `user_blocks.unblocked_at` (내가 차단 중인 사람. 본인 기록만 보임)
 - 쓰기:
   - `messages.match_id`, `messages.sender_id`, `messages.content`
+  - `user_blocks.blocker_id`, `user_blocks.blocked_id` (차단), `user_blocks.unblocked_at` (차단 해제)
   - `matches.user_a`, `matches.user_b`, `matches.match_type = 'direct'` (프로필에서 대화 시작할 때)
 - DB는 이미 준비됨 (`supabase/schema.sql`): `messages` 테이블, 실시간 켜기(`supabase_realtime`), 보안 규칙(대화 당사자만 조회 · 전송, 본인이 포함된 매칭만 생성)
 
@@ -62,7 +71,7 @@
 ## 이번 MVP에서 안 하는 것
 - 사진 · 파일 보내기, 이모지 반응, 메시지 수정 · 삭제
 - 단체 대화방
-- 차단 · 신고 (필요해지면 추가)
+- 신고, 채팅방 나가기
 
 ## 완료 기준 (이렇게 되면 PR)
 - 두 테스트 계정으로 각각 로그인해서 같은 대화방에 들어가면, 한쪽이 보낸 메시지가 다른 쪽에 새로고침 없이 나타난다

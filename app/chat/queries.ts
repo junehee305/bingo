@@ -46,8 +46,37 @@ export async function findDirectMatchId(myId: string, partnerId: string): Promis
   return data?.id ?? null;
 }
 
-/** 대화방 하나: 방 정보 + 상대 + 연결된 작품 + 최근 메시지 50개(오래된 순).
- *  없는 방이거나 내가 당사자가 아니면 null */
+/** 내가 지금 차단 중인 사람들의 id (차단 해제한 기록은 빼고).
+ *  user_blocks는 보안 규칙상 차단한 본인 기록만 보인다 → 상대는 자기가 차단됐는지 알 수 없다 */
+export async function getBlockedIds(myId: string): Promise<Set<string>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("user_blocks")
+    .select("blocked_id")
+    .eq("blocker_id", myId)
+    .is("unblocked_at", null)
+    .overrideTypes<{ blocked_id: string }[], { merge: false }>();
+  if (error) throw error;
+  return new Set(data.map((row) => row.blocked_id));
+}
+
+/** 내가 이 사람을 지금 차단 중인지 */
+export async function isBlocked(myId: string, partnerId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("user_blocks")
+    .select("id")
+    .eq("blocker_id", myId)
+    .eq("blocked_id", partnerId)
+    .is("unblocked_at", null)
+    .maybeSingle<{ id: string }>();
+  if (error) throw error;
+  return !!data;
+}
+
+/** 대화방 하나: 방 정보 + 상대 + 연결된 작품 + 최근 메시지 50개(오래된 순) + 내가 상대를 차단 중인지.
+ *  없는 방이거나 내가 당사자가 아니면 null.
+ *  상대가 차단 중에 보낸 메시지는 보안 규칙(RLS)이 빼고 준다 */
 export async function getChat(matchId: string, myId: string) {
   const supabase = await createClient();
   const { data: match } = await supabase
@@ -59,8 +88,9 @@ export async function getChat(matchId: string, myId: string) {
   if (!match || (match.user_a !== myId && match.user_b !== myId)) return null;
 
   const partnerId = match.user_a === myId ? match.user_b : match.user_a;
-  const [partner, { data: recent, error }] = await Promise.all([
+  const [partner, blocked, { data: recent, error }] = await Promise.all([
     getProfile(partnerId),
+    isBlocked(myId, partnerId),
     supabase
       .from("messages")
       .select("id, match_id, sender_id, content, created_at")
@@ -73,7 +103,7 @@ export async function getChat(matchId: string, myId: string) {
   if (!partner) return null;
 
   const { work, ...rest } = match;
-  return { match: rest as Match, partner, work, messages: [...recent].reverse() };
+  return { match: rest as Match, partner, work, blocked, messages: [...recent].reverse() };
 }
 
 export type ChatListItem = {
@@ -92,26 +122,31 @@ type ChatListRow = Match & {
 };
 
 /** 내 채팅 목록: 내가 포함된 대화방 + 상대 · 작품 · 마지막 메시지, 최근 대화 순.
- *  메시지가 하나도 없는 방은 보이지 않는다 (대화하기만 누르고 나간 방 등) */
-export async function getChatList(myId: string): Promise<ChatListItem[]> {
+ *  메시지가 하나도 없는 방은 보이지 않는다 (대화하기만 누르고 나간 방 등).
+ *  내가 차단 중인 사람과의 방은 빼고, blocked: true면 그 방들만 (채팅 목록 ⋮ > 차단한 채팅방) */
+export async function getChatList(myId: string, { blocked = false } = {}): Promise<ChatListItem[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("matches")
-    .select(
-      `${MATCH_COLUMNS},
-      a:profiles!matches_user_a_fkey(${PROFILE_COLUMNS}),
-      b:profiles!matches_user_b_fkey(${PROFILE_COLUMNS}),
-      work:works(${WORK_COLUMNS}),
-      messages(content, sender_id, created_at)`,
-    )
-    .or(`user_a.eq.${myId},user_b.eq.${myId}`)
-    .order("created_at", { referencedTable: "messages", ascending: false })
-    .limit(1, { referencedTable: "messages" })
-    .overrideTypes<ChatListRow[], { merge: false }>();
+  const [blockedIds, { data, error }] = await Promise.all([
+    getBlockedIds(myId),
+    supabase
+      .from("matches")
+      .select(
+        `${MATCH_COLUMNS},
+        a:profiles!matches_user_a_fkey(${PROFILE_COLUMNS}),
+        b:profiles!matches_user_b_fkey(${PROFILE_COLUMNS}),
+        work:works(${WORK_COLUMNS}),
+        messages(content, sender_id, created_at)`,
+      )
+      .or(`user_a.eq.${myId},user_b.eq.${myId}`)
+      .order("created_at", { referencedTable: "messages", ascending: false })
+      .limit(1, { referencedTable: "messages" })
+      .overrideTypes<ChatListRow[], { merge: false }>(),
+  ]);
   if (error) throw error;
 
   return data
     .filter((row) => row.messages.length > 0)
+    .filter((row) => blockedIds.has(row.user_a === myId ? row.user_b : row.user_a) === blocked)
     .map((row) => ({
       match_id: row.id,
       match_type: row.match_type,
