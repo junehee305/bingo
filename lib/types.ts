@@ -80,6 +80,7 @@ export type PostWithRelations = Post & {
   author: Profile;
   work: Work | null;
   comment_count: number;
+  author_rating?: Rating | null; // (남길 추가) 글쓴이가 이 작품에 준 평가 (user_works.rating). 조회에 안 넣었으면 없음
 };
 
 /** app/api/search 응답 한 줄 */

@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Avatar from "@/components/Avatar";
 import BackHeader from "@/components/BackHeader";
 import WorkCover from "@/components/WorkCover";
 import { WORK_TYPE_LABEL } from "@/lib/types";
 import { getComments, getMyId, getPost } from "../queries";
-import { formatDate } from "../format";
+import { PostAuthorHeader, PostWorkLine } from "../PostMeta";
+import PullToRefresh from "../PullToRefresh";
 import CommentForm from "./CommentForm";
-import DeleteCommentButton from "./DeleteCommentButton";
+import CommentItem from "./CommentItem";
 import PostBody from "./PostBody";
 
 // 글 상세 + 댓글 (담당: 남길). 기능 명세: app/board/README.md
@@ -17,9 +17,12 @@ export default function PostDetailPage({ params }: PageProps<"/board/[postId]">)
   return (
     <main>
       <BackHeader title="게시판" />
-      <Suspense fallback={<PostSkeleton />}>
-        <PostDetail params={params} />
-      </Suspense>
+      {/* 아래로 당겨서 새로고침 + 다른 탭에 갔다 오면 새 댓글 불러오기 */}
+      <PullToRefresh>
+        <Suspense fallback={<PostSkeleton />}>
+          <PostDetail params={params} />
+        </Suspense>
+      </PullToRefresh>
     </main>
   );
 }
@@ -36,31 +39,21 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
     // 아래 여백: 하단 고정 댓글 입력창에 마지막 댓글이 가려지지 않게
     <div className="pb-24">
       <article className="relative px-4 pt-4 pb-5">
-        {/* 작성자 + 작성 시간 */}
-        <header className="flex items-center gap-2 pr-10">
-          <Avatar src={author.avatar_url} href={`/profile/${author.id}`} size={40} label={author.nickname ?? undefined} />
-          <div className="min-w-0">
-            <Link href={`/profile/${author.id}`} className="block truncate text-sm font-semibold">
-              {author.nickname ?? "이름 없음"}
-            </Link>
-            <time dateTime={post.created_at} className="text-xs text-zinc-500">
-              {formatDate(post.created_at)}
-            </time>
-          </div>
-        </header>
+        {/* 작성자 + 작성 시간 (글 카드와 같은 조각, 오른쪽 ⋮ 메뉴 자리만 비움) */}
+        <PostAuthorHeader author={author} createdAt={post.created_at} time="date" className="pr-10" />
 
-        {/* 작품 종류 · 제목 */}
-        {work && (
-          <p className="mt-4 text-xs text-zinc-500">
-            {WORK_TYPE_LABEL[work.type]} ·{" "}
-            <Link href={`/board/work/${work.id}`} className="font-medium text-zinc-700 dark:text-zinc-300">
-              {work.title}
-            </Link>
-          </p>
-        )}
+        {/* 작품 종류 · 제목 + 글쓴이가 이 작품에 준 평가 (글 카드와 같은 조각) */}
+        {work && <PostWorkLine work={work} rating={post.author_rating} linkTitle className="mt-4" />}
 
-        {/* 본문 (자르지 않고 전체) + 내 글이면 오른쪽 위 ⋮ 메뉴: 글 수정 / 글 삭제 */}
-        <PostBody postId={post.id} content={post.content} workId={work?.id ?? null} isMine={post.author_id === myId} />
+        {/* 본문 (자르지 않고 전체, 스포일러 포함 글은 남의 글이면 가림) + 내 글이면 오른쪽 위 ⋮ 메뉴: 글 수정 / 글 삭제 */}
+        <PostBody
+          postId={post.id}
+          content={post.content}
+          workId={work?.id ?? null}
+          isMine={post.author_id === myId}
+          hasRating={!!post.author_rating}
+          hasSpoiler={post.has_spoiler === true}
+        />
 
         {/* 작품 정보 박스 → 작품 게시판 */}
         {work && (
@@ -92,21 +85,12 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
         {comments.length > 0 ? (
           <ul>
             {comments.map((comment) => (
-              <li key={comment.id} className="flex gap-2 border-b border-zinc-100 px-4 py-3 dark:border-zinc-900">
-                <Avatar src={comment.author.avatar_url} href={`/profile/${comment.author.id}`} size={32} label={comment.author.nickname ?? undefined} />
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-baseline gap-2">
-                    <Link href={`/profile/${comment.author.id}`} className="truncate text-sm font-semibold">
-                      {comment.author.nickname ?? "이름 없음"}
-                    </Link>
-                    <time dateTime={comment.created_at} className="shrink-0 text-xs text-zinc-500">
-                      {formatDate(comment.created_at)}
-                    </time>
-                  </p>
-                  <p className="mt-0.5 text-sm leading-relaxed break-words whitespace-pre-wrap">{comment.content}</p>
-                </div>
-                {comment.author_id === myId && <DeleteCommentButton commentId={comment.id} />}
-              </li>
+              <CommentItem
+                key={comment.id}
+                comment={comment}
+                isPostAuthor={comment.author_id === post.author_id}
+                isMine={comment.author_id === myId}
+              />
             ))}
           </ul>
         ) : (

@@ -5,6 +5,7 @@ import BackHeader from "@/components/BackHeader";
 import PostCard from "@/components/PostCard";
 import WorkCover from "@/components/WorkCover";
 import { RATING_LABEL, WORK_TYPE_LABEL, type Rating } from "@/lib/types";
+import PullToRefresh from "../../PullToRefresh";
 import { getPostsByWork, getRaters, getWork } from "../../queries";
 import RaterStrip from "./RaterStrip";
 
@@ -14,9 +15,12 @@ export default function WorkBoardPage({ params }: PageProps<"/board/work/[workId
   return (
     <main>
       <BackHeader title="작품 게시판" />
-      <Suspense fallback={<WorkSkeleton />}>
-        <WorkBoard params={params} />
-      </Suspense>
+      {/* 아래로 당겨서 새로고침 + 다른 화면 · 탭에 갔다 오면 새 글 불러오기 */}
+      <PullToRefresh>
+        <Suspense fallback={<WorkSkeleton />}>
+          <WorkBoard params={params} />
+        </Suspense>
+      </PullToRefresh>
     </main>
   );
 }
