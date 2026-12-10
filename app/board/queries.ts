@@ -29,6 +29,37 @@ function toPost({ comments, ...post }: PostRow): PostWithRelations {
   return { ...post, comment_count: comments?.[0]?.count ?? 0 };
 }
 
+type SupabaseClient = Awaited<ReturnType<typeof createSupabase>>;
+
+/** 글마다 글쓴이가 그 작품에 준 평가(user_works.rating)를 author_rating으로 붙인다 — 글 카드 · 글 상세의 평가 표시용.
+ *  posts와 user_works는 (글쓴이, 작품) 두 칸으로 이어져서 한 번에 조회가 안 되므로, 글을 먼저 받고 평가를 한 번 더 조회한다.
+ *  평가는 부가 정보라 조회에 실패해도 글은 그대로 보여 준다 (평가 표시만 빠짐).
+ *  프로필(app/profile/data.ts)도 같은 표시를 하려고 가져다 쓴다. */
+export async function attachAuthorRatings(
+  supabase: SupabaseClient,
+  posts: PostWithRelations[],
+): Promise<PostWithRelations[]> {
+  const withWork = posts.filter((p) => p.work_id);
+  if (withWork.length === 0) return posts.map((p) => ({ ...p, author_rating: null }));
+
+  const authorIds = [...new Set(withWork.map((p) => p.author_id))];
+  const workIds = [...new Set(withWork.map((p) => p.work_id!))];
+  const { data, error } = await supabase
+    .from("user_works")
+    .select("user_id, work_id, rating")
+    .in("user_id", authorIds)
+    .in("work_id", workIds)
+    .not("rating", "is", null)
+    .overrideTypes<{ user_id: string; work_id: string; rating: Rating }[], { merge: false }>();
+  if (error) return posts;
+
+  const ratingOf = new Map(data.map((r) => [`${r.user_id}:${r.work_id}`, r.rating]));
+  return posts.map((p) => ({
+    ...p,
+    author_rating: p.work_id ? (ratingOf.get(`${p.author_id}:${p.work_id}`) ?? null) : null,
+  }));
+}
+
 /** 피드: 전체 글 최신순 20개 */
 export async function getFeed(): Promise<PostWithRelations[]> {
   const supabase = await createClient();
@@ -39,7 +70,7 @@ export async function getFeed(): Promise<PostWithRelations[]> {
     .limit(FEED_LIMIT)
     .overrideTypes<PostRow[], { merge: false }>();
   if (error) throw error;
-  return data.map(toPost);
+  return attachAuthorRatings(supabase, data.map(toPost));
 }
 
 export type WorkWithPostStats = Work & {
@@ -115,7 +146,7 @@ export async function getPostsByWork(workId: string): Promise<PostWithRelations[
     .order("created_at", { ascending: false })
     .overrideTypes<PostRow[], { merge: false }>();
   if (error) throw error;
-  return data.map(toPost);
+  return attachAuthorRatings(supabase, data.map(toPost));
 }
 
 export type Rater = { id: string; nickname: string | null; avatar_url: string | null; rating: Rating };
@@ -143,7 +174,9 @@ export async function getPost(id: string): Promise<PostWithRelations | null> {
     .eq("id", id)
     .maybeSingle()
     .overrideTypes<PostRow, { merge: false }>();
-  return data ? toPost(data) : null;
+  if (!data) return null;
+  const [post] = await attachAuthorRatings(supabase, [toPost(data)]);
+  return post;
 }
 
 export type CommentWithAuthor = Comment & { author: Profile };
