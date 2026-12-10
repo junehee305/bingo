@@ -225,3 +225,19 @@ create policy "taste_profiles_insert_own" on public.taste_profiles for insert to
 create policy "taste_profiles_update_own" on public.taste_profiles for update to authenticated
   using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "taste_profiles_delete_own" on public.taste_profiles for delete to authenticated using (auth.uid() = user_id);
+
+-- ---------------------------------------------------------
+-- 10. admins : 관리자 목록 (/admin 화면을 볼 수 있는 사람)
+--     추가: migrations/20261210_junehee_admins.sql
+--     쓰기 정책을 일부러 두지 않는다: 넣으면 누구나 자신을 관리자로 추가할 수 있다. 서버(서비스 키)만 쓴다
+-- ---------------------------------------------------------
+create table public.admins (
+  user_id     uuid primary key references public.profiles(id) on delete cascade,
+  added_by    uuid references public.profiles(id) on delete set null,  -- 추가한 관리자
+  created_at  timestamptz not null default now()
+);
+alter table public.admins enable row level security;
+create policy "admins_select_own" on public.admins for select to authenticated using (user_id = auth.uid());
+revoke all on public.admins from anon, authenticated;
+grant select on public.admins to authenticated;
+grant all on public.admins to service_role;
