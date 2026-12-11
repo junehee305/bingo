@@ -22,6 +22,9 @@
   - 로그인 없이 열려야 하는 주소: `/login`, `/auth/callback`, `/api/match`(CRON_SECRET으로 따로 보호), 정적 파일
   - 구현: `lib/supabase/proxy.ts`. 그 외 `/api/...`는 로그인 안 했으면 `/login`으로 보내지 않고 401을 돌려준다
 - [x] 로그인한 사람이 `/login`에 들어오면 위 이동 규칙대로 보내기
+- [x] 로그인 후 원래 가려던 화면으로 보내기 (`lib/nextPath.ts`): 로그아웃 상태로 `/chat/[matchId]`, `/match` 등을 열면 `/login?next=원래 주소`로 보내고, 로그인하면 그 화면으로 간다
+  - 이메일 · 구글 로그인 모두 된다. 온보딩을 안 끝낸 사람은 `/onboarding`이 먼저다
+  - 알림 메일에는 `https://pulse-bingo.vercel.app/match`처럼 화면 주소를 그대로 넣으면 된다
 - [x] 로그아웃: `components/LogoutButton` → `supabase.auth.signOut()` 후 `/login`으로
 - [ ] 비밀번호 찾기 (재설정 메일)
 - 구글 로그인은 하연이 맡는다 → `app/auth/README.md`. 로그인 화면에는 `components/GoogleLoginButton` 자리가 이미 있다
