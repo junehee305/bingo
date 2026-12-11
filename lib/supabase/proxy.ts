@@ -67,6 +67,17 @@ export async function updateSession(request: NextRequest) {
     return redirectWithCookies(request, response, afterLoginPath(profile?.onboarded, next));
   }
 
+  // 관리자 화면: admins 테이블에 없는 사람에게는 없는 페이지(404)로 보인다 (화면 안에서도 lib/admin.ts로 한 번 더 확인)
+  if (userId && (pathname === "/admin" || pathname.startsWith("/admin/"))) {
+    const { data: admin } = await supabase.from("admins").select("user_id").eq("user_id", userId).maybeSingle();
+    if (!admin) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/_hidden"; // 없는 주소 → Next.js 기본 404 화면
+      url.search = "";
+      return copySession(response, NextResponse.rewrite(url));
+    }
+  }
+
   return response;
 }
 
@@ -89,12 +100,15 @@ function isPublicPath(pathname: string) {
 
 // 다른 주소로 보낼 때도 방금 갱신한 로그인 쿠키를 잃지 않게 옮겨 담는다
 function redirectWithCookies(request: NextRequest, from: NextResponse, path: string) {
-  const redirect = NextResponse.redirect(new URL(path, request.nextUrl.origin));
-  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  return copySession(from, NextResponse.redirect(new URL(path, request.nextUrl.origin)));
+}
+
+function copySession(from: NextResponse, to: NextResponse) {
+  from.cookies.getAll().forEach((cookie) => to.cookies.set(cookie));
   from.headers.forEach((value, key) => {
     if (key.toLowerCase().startsWith("cache-control") || key.toLowerCase() === "expires" || key.toLowerCase() === "pragma") {
-      redirect.headers.set(key, value);
+      to.headers.set(key, value);
     }
   });
-  return redirect;
+  return to;
 }
