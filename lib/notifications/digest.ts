@@ -1,4 +1,5 @@
-// 하루 1번 알림 메일 (담당: 하연) — 서버 전용. app/api/notify-digest/route.ts가 매일 오후 6시 5분(KST)에 부른다.
+// 하루 1번 알림 메일 (담당: 하연) — 서버 전용.
+// 매일 오후 6시 매칭(app/api/match/route.ts)이 끝난 뒤 이어서 부른다. 예비로 app/api/notify-digest(오후 7시대)도 부른다.
 // 1. 아직 안 읽었고 메일로도 안 알린 알림(read_at · emailed_at이 빈 것)을 사람별로 모은다
 // 2. 사람마다 "읽지 않은 알림 N개" 메일 1통 + [BINGO에서 보기] 링크 (→ /notifications)
 // 3. 보낸 알림에 emailed_at을 채운다 (같은 알림은 메일이 두 번 가지 않는다)

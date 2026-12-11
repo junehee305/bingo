@@ -18,7 +18,8 @@
 - `page.tsx` · `queries.ts` · `NotificationList.tsx` · `actions.ts`: 알림 목록 `/notifications`
 - `components/NotificationBell.tsx`: 홈 위쪽 🔔 + 안 읽은 수
 - `components/ChatUnreadBadge.tsx`: 하단 탭 "채팅" 안 읽은 메시지 수
-- `lib/notifications/digest.ts` + `app/api/notify-digest/route.ts`: 하루 1번 메일 (vercel.json cron, 매일 18:05 KST)
+- `lib/notifications/digest.ts`: 하루 1번 메일. 매일 18시 매칭(`app/api/match/route.ts`)이 끝나면 이어서 보낸다 → 매칭 알림이 항상 같은 메일에 들어간다
+  - 예비: `app/api/notify-digest/route.ts` (vercel.json cron, 19시대 KST). 매칭 쪽에서 못 보냈을 때만 보낼 게 남는다 (같은 알림은 한 번만)
 
 ## 체크리스트
 - [x] DB: `notifications` · `chat_reads` 테이블, 알림 트리거 4개, `my_unread_chat_counts()` 함수
