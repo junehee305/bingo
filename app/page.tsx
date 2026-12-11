@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import NotificationBell from "@/components/NotificationBell";
 import PostCard from "@/components/PostCard";
 import { getFeed } from "@/app/board/queries";
 import PullToRefresh from "@/app/board/PullToRefresh";
@@ -16,12 +17,16 @@ export default function Home() {
           <h1 className="text-xl font-extrabold tracking-tight">BINGO</h1>
           <p className="text-xs text-zinc-500">같은 작품, 다른 관점</p>
         </div>
-        <Link
-          href="/board/new"
-          className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background"
-        >
-          글쓰기
-        </Link>
+        <div className="flex items-center gap-2">
+          {/* (하연 추가) 알림 종: 안 읽은 알림 수, 누르면 /notifications */}
+          <NotificationBell />
+          <Link
+            href="/board/new"
+            className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background"
+          >
+            글쓰기
+          </Link>
+        </div>
       </header>
 
       <p className="px-4 py-2 text-xs text-zinc-500">

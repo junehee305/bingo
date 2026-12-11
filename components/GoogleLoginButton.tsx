@@ -27,7 +27,11 @@ export default function GoogleLoginButton() {
     rememberNext();
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        // (하연 추가) 구글 계정이 여러 개일 때 마지막 계정으로 바로 들어가지 않고 항상 계정 고르기 화면을 띄운다
+        queryParams: { prompt: "select_account" },
+      },
     });
     // 성공하면 구글 화면으로 이동하므로 여기까지 오지 않는다
     if (error) {

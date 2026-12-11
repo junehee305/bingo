@@ -112,6 +112,7 @@ export type ChatListItem = {
   partner: Profile;
   work: Work | null;
   last_message: Pick<Message, "content" | "sender_id" | "created_at">;
+  unread: number; // (하연 추가) 안 읽은 메시지 수 (상대가 보낸 것만)
 };
 
 type ChatListRow = Match & {
@@ -126,8 +127,9 @@ type ChatListRow = Match & {
  *  내가 차단 중인 사람과의 방은 빼고, blocked: true면 그 방들만 (채팅 목록 ⋮ > 차단한 채팅방) */
 export async function getChatList(myId: string, { blocked = false } = {}): Promise<ChatListItem[]> {
   const supabase = await createClient();
-  const [blockedIds, { data, error }] = await Promise.all([
+  const [blockedIds, unreadByMatch, { data, error }] = await Promise.all([
     getBlockedIds(myId),
+    getUnreadCounts(),
     supabase
       .from("matches")
       .select(
@@ -153,6 +155,19 @@ export async function getChatList(myId: string, { blocked = false } = {}): Promi
       partner: row.user_a === myId ? row.b : row.a,
       work: row.work,
       last_message: row.messages[0],
+      unread: unreadByMatch.get(row.id) ?? 0,
     }))
     .sort((x, y) => y.last_message.created_at.localeCompare(x.last_message.created_at));
+}
+
+/** (하연 추가) 내 대화방별 안 읽은 메시지 수 (DB 함수 my_unread_chat_counts, 20261211_hayeon_notifications.sql).
+ *  함수가 아직 없거나 실패하면 빈 값 → 숫자만 안 보이고 목록은 그대로 */
+export async function getUnreadCounts(): Promise<Map<string, number>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("my_unread_chat_counts");
+  if (error || !data) {
+    console.warn("[chat] 안 읽은 수를 불러오지 못했어요:", error?.message);
+    return new Map();
+  }
+  return new Map((data as { match_id: string; unread: number }[]).map((row) => [row.match_id, row.unread]));
 }

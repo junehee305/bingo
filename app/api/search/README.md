@@ -18,6 +18,7 @@
   - `external_id` = ISBN (카카오는 "ISBN10 ISBN13" 두 개를 공백으로 주므로 하나로 정해서 쓰기, 예: 13자리 우선)
   - `creator` = 저자 목록을 ", "로 합치기
   - `type` = `'book'`
+  - [x] 참고서 · 문제집 · 수험서 · 어학 학습서 거르기: 카카오에 분야 정보가 없어서 제목 단어 · 출판사로 판단 (`route.ts`의 `isStudyBook`, 놓친 책이 보이면 목록에 추가). 50개 받아서 거른 뒤 20개
 - [x] **movie**: TMDB 영화 + TV 검색 (multi 검색 또는 movie · tv 각각)
   - 키: `process.env.TMDB_API_KEY`
   - `external_id` = `"movie:123"` / `"tv:456"` (영화와 TV의 id가 겹칠 수 있어서 접두어를 붙인다)
