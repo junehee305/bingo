@@ -99,3 +99,16 @@ export async function unblockUser(partnerId: string): Promise<Result> {
   revalidatePath("/", "layout");
   return { ok: true, data: null };
 }
+
+/** (하연 추가) 이 대화방을 지금까지 읽음으로 표시 → 채팅 안 읽은 수(하단 탭 배지 · 목록의 빨간 숫자)가 0이 된다.
+ *  chat_reads는 보안 규칙상 내 기록만 쓸 수 있다 (supabase/migrations/20261211_hayeon_notifications.sql) */
+export async function markChatRead(matchId: string): Promise<Result> {
+  const myId = await getMyId();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("chat_reads")
+    .upsert({ user_id: myId, match_id: matchId, last_read_at: new Date().toISOString() }, { onConflict: "user_id,match_id" });
+  if (error) return { ok: false, error: "읽음 표시를 하지 못했어요." };
+  return { ok: true, data: null };
+}

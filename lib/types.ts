@@ -83,6 +83,22 @@ export type UserBlock = {
   unblocked_at: string | null;
 };
 
+/** (하연 추가) 앱 안 알림. DB 트리거가 만들고, 조회 · 읽음 표시는 받는 본인만 (supabase/migrations/20261211_hayeon_notifications.sql)
+ *  comment: 내 글에 댓글 / favorite_post: 즐겨찾기한 작품에 새 글 / match: 오늘의 매칭 / chat: 대화방 첫 메시지 */
+export type NotificationType = "comment" | "favorite_post" | "match" | "chat";
+
+export type Notification = {
+  id: string;
+  user_id: string;
+  type: NotificationType;
+  actor_id: string | null;
+  post_id: string | null;
+  match_id: string | null;
+  read_at: string | null;
+  emailed_at: string | null;
+  created_at: string;
+};
+
 /** 피드·글 상세에서 쓰는 모양. Supabase 조회:
  *  .from('posts').select('*, author:profiles(*), work:works(*), comments(count)')
  */

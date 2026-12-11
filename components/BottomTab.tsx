@@ -3,6 +3,7 @@
 // 지금 주소를 읽으므로 layout에서 <Suspense>로 감싼다 (cacheComponents 규칙).
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import ChatUnreadBadge from "./ChatUnreadBadge";
 
 const TABS = [
   { href: "/", label: "홈" },
@@ -37,7 +38,11 @@ export function TabBar({ pathname }: { pathname?: string }) {
                 className={`block py-3 text-center text-sm ${active ? "font-bold text-foreground" : "text-zinc-500"}`}
                 aria-current={active ? "page" : undefined}
               >
-                {tab.label}
+                <span className="relative">
+                  {tab.label}
+                  {/* (하연 추가) 채팅 안 읽은 수. 대기 중 모양(pathname 없음)에서는 세지 않는다 */}
+                  {tab.href === "/chat" && pathname !== undefined && <ChatUnreadBadge pathname={pathname} />}
+                </span>
               </Link>
             </li>
           );

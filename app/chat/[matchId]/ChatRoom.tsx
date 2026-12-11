@@ -12,7 +12,7 @@ import BackHeader from "@/components/BackHeader";
 import WorkCover from "@/components/WorkCover";
 import { createClient } from "@/lib/supabase/client";
 import type { Match, Message, Profile, Work } from "@/lib/types";
-import { sendMessage } from "../actions";
+import { markChatRead, sendMessage } from "../actions";
 import BlockMenu from "../BlockMenu";
 import { MESSAGE_LIMIT, MESSAGE_MAX as MAX } from "../limits";
 
@@ -62,6 +62,12 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length]);
+
+  // (하연 추가) 방을 보고 있는 동안 메시지가 늘면 읽음으로 표시 → 채팅 안 읽은 수가 사라진다
+  // 다른 화면에 갔다 돌아와 다시 보일 때도 다시 실행된다
+  useEffect(() => {
+    void markChatRead(matchId);
+  }, [matchId, messages.length]);
 
   // 실시간 받기: 이 방(match_id)에 새 메시지가 저장되면 화면에 붙인다
   useEffect(() => {

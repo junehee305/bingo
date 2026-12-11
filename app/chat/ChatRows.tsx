@@ -31,9 +31,20 @@ export default function ChatRows({ chats, myId }: { chats: ChatListItem[]; myId:
                 {chat.last_message.content}
               </p>
             </div>
-            <time dateTime={chat.last_message.created_at} className="shrink-0 self-start pt-1 text-[11px] text-zinc-400">
-              {timeFormat.format(new Date(chat.last_message.created_at))}
-            </time>
+            <div className="flex shrink-0 flex-col items-end gap-1 self-start pt-1">
+              <time dateTime={chat.last_message.created_at} className="text-[11px] text-zinc-400">
+                {timeFormat.format(new Date(chat.last_message.created_at))}
+              </time>
+              {/* (하연 추가) 안 읽은 메시지 수 */}
+              {chat.unread > 0 && (
+                <span
+                  className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] leading-none font-bold text-white"
+                  aria-label={`안 읽은 메시지 ${chat.unread}개`}
+                >
+                  {chat.unread > 99 ? "99+" : chat.unread}
+                </span>
+              )}
+            </div>
           </Link>
         </li>
       ))}
