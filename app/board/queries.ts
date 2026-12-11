@@ -186,7 +186,7 @@ export async function getComments(postId: string): Promise<CommentWithAuthor[]> 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("comments")
-    .select(`id, post_id, author_id, content, created_at, author:profiles(${AUTHOR_COLUMNS})`)
+    .select(`id, post_id, author_id, content, created_at, has_spoiler, author:profiles(${AUTHOR_COLUMNS})`)
     .eq("post_id", postId)
     .order("created_at", { ascending: true })
     .overrideTypes<CommentWithAuthor[], { merge: false }>();

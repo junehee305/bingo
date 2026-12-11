@@ -145,7 +145,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
           <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">{content}</p>
         )}
       </div>
-      {hasSpoiler && isMine && <p className="mt-2 text-xs text-zinc-500">스포일러 포함으로 표시한 글이에요. 글 목록과 다른 사람이 연 글에서는 흐리게 가려져요.</p>}
+      {hasSpoiler && isMine && <p className="mt-2 text-xs text-zinc-500">스포일러 포함으로 표시한 글이에요. 다른 사람에게는 흐리게 가려져요.</p>}
 
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
 

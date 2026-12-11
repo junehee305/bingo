@@ -2,15 +2,18 @@
 // 댓글 입력창 (담당: 남길). 하단 탭 바로 위에 고정된다.
 // 하단 탭(components/BottomTab, 준희)은 건드리지 않고, 탭 높이(약 45px)만큼 띄워서 붙인다.
 // → 하단 탭 높이가 바뀌면 아래 TAB_HEIGHT도 같이 바꿔야 한다.
+// (하연 추가) 입력을 시작하면 입력칸 위에 "스포일러 포함" 체크가 나온다 → comments.has_spoiler
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { createComment } from "../actions";
 import { COMMENT_MAX } from "../limits";
+import SpoilerCheckbox, { SPOILER_HINT } from "../SpoilerCheckbox";
 
 const TAB_HEIGHT = 45; // px
 const MAX_HEIGHT = 96; // 입력칸이 늘어나는 최대 높이 (약 4줄)
 
 export default function CommentForm({ postId }: { postId: string }) {
   const [content, setContent] = useState("");
+  const [hasSpoiler, setHasSpoiler] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, startSubmit] = useTransition();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -31,12 +34,13 @@ export default function CommentForm({ postId }: { postId: string }) {
     if (!canSubmit) return;
     setError(null);
     startSubmit(async () => {
-      const result = await createComment(postId, content);
+      const result = await createComment(postId, content, hasSpoiler);
       if (!result.ok) {
         setError(result.error);
         return;
       }
       setContent("");
+      setHasSpoiler(false);
       requestAnimationFrame(resize);
     });
   }
@@ -57,6 +61,13 @@ export default function CommentForm({ postId }: { postId: string }) {
           <p className="pb-1.5 text-xs text-red-600">
             {content.length.toLocaleString()} / {COMMENT_MAX.toLocaleString()}자
           </p>
+        )}
+        {/* 입력을 시작했을 때만 보여서 평소에는 입력창이 크게 차지하지 않게 */}
+        {(content.length > 0 || hasSpoiler) && (
+          <div className="flex items-center justify-between pb-1.5">
+            <SpoilerCheckbox checked={hasSpoiler} onChange={setHasSpoiler} disabled={submitting} />
+            {hasSpoiler && <span className="text-xs text-zinc-500">{SPOILER_HINT}</span>}
+          </div>
         )}
         <div className="flex items-end gap-2">
           <textarea

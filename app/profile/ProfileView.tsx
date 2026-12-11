@@ -43,7 +43,7 @@ export default async function ProfileView({ userId, meId }: Props) {
           <div className="min-w-0">
             <h2 className="truncate text-xl font-bold">{name}</h2>
             <p className="mt-0.5 text-xs text-zinc-500">
-              감상한 작품 {watched.length} · 작성한 게시글 {posts.length}
+              작품 {watched.length} · 게시글 {posts.length}
             </p>
           </div>
         </div>
