@@ -1,9 +1,10 @@
 "use client";
 // 스포일러 가리기 (담당: 남길). posts.has_spoiler 글의 본문을 흐리게 가린다.
-// 새 글 쓰기 체크박스 안내 문구(SpoilerCheckbox의 SPOILER_HINT "글 내용이 흐리게 가려져요.")와 맞춘 동작이다.
+// 새 글 쓰기 체크박스 안내 문구(SpoilerCheckbox의 SPOILER_HINT "다른 사람에게는 흐리게 가려져요.")와 맞춘 동작이다.
 // - SpoilerPreview: 글 카드(components/PostCard)용. "⚠ 스포일러 포함" 표시만 하고 누를 수 없다
 //   → 카드를 누르면 원래대로 글 상세로 간다
 // - SpoilerReveal: 글 상세(app/board/[postId]/PostBody)용. "⚠ 스포일러 확인하기" 버튼을 누르면 본문이 보인다
+//   (하연 추가) size="sm": 댓글(CommentItem)용 작은 모양
 //   한 번 보면 그 화면에서는 계속 보인다
 // 가려진 동안 본문은 흐리게만 보이고, 눌리거나(inert) 읽히지(aria-hidden) 않는다
 import { useState, type ReactNode } from "react";
@@ -53,18 +54,19 @@ export function SpoilerPreview({ children }: { children: ReactNode }) {
 }
 
 /** 글 상세용: 흐린 본문 + 가운데 "⚠ 스포일러 확인하기" 버튼 → 누르면 본문 보이기 */
-export function SpoilerReveal({ children }: { children: ReactNode }) {
+export function SpoilerReveal({ children, size = "md" }: { children: ReactNode; size?: "md" | "sm" }) {
   const [shown, setShown] = useState(false);
   if (shown) return <>{children}</>;
 
+  const small = size === "sm";
   return (
-    <div className="relative min-h-16">
+    <div className={`relative ${small ? "min-h-10" : "min-h-16"}`}>
       <Blurred>{children}</Blurred>
       <div className="absolute inset-0 flex items-center justify-center">
         <button
           type="button"
           onClick={() => setShown(true)}
-          className="flex items-center gap-1.5 rounded-full border whitespace-nowrap border-zinc-300 bg-zinc-100 px-4 py-2 text-sm font-semibold text-zinc-700 shadow-sm transition-colors hover:bg-zinc-200 active:bg-zinc-300 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 dark:active:bg-zinc-600"
+          className={`flex items-center gap-1.5 rounded-full border whitespace-nowrap border-zinc-300 bg-zinc-100 ${small ? "px-3 py-1 text-xs" : "px-4 py-2 text-sm"} font-semibold text-zinc-700 shadow-sm transition-colors hover:bg-zinc-200 active:bg-zinc-300 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 dark:active:bg-zinc-600`}
         >
           <WarningIcon />
           스포일러 확인하기

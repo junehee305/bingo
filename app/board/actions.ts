@@ -54,14 +54,17 @@ export async function createPost(
 }
 
 /** 댓글 저장 → 화면(댓글 목록 · 댓글 수)을 새로 그린다 */
-export async function createComment(postId: string, content: string): Promise<Result> {
+export async function createComment(postId: string, content: string, hasSpoiler = false): Promise<Result> {
   const text = content.trim();
   if (text.length < 1 || text.length > COMMENT_MAX) return { ok: false, error: `댓글은 1-${COMMENT_MAX}자로 적어 주세요.` };
 
   const { supabase, myId } = await getSupabaseAndMe();
   if (!myId) return { ok: false, error: "로그인이 필요해요." };
 
-  const { error } = await supabase.from("comments").insert({ post_id: postId, author_id: myId, content: text });
+  // (하연 추가) has_spoiler: 스포일러 포함 댓글이면 다른 사람에게 흐리게 가려진다 (CommentItem)
+  const { error } = await supabase
+    .from("comments")
+    .insert({ post_id: postId, author_id: myId, content: text, has_spoiler: hasSpoiler === true });
   if (error) return { ok: false, error: "댓글을 등록하지 못했어요. 잠시 후 다시 시도해 주세요." };
   revalidateBoard(); // 다른 화면 글 카드의 댓글 수도 맞추기
   refresh();

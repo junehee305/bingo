@@ -2,7 +2,7 @@
 // "스포일러 포함" 체크박스 (담당: 남길). 새 글 쓰기 · 글 수정에서 "감상" 제목 줄 오른쪽에 같은 모양으로 쓴다.
 // 체크한 값은 등록 · 저장할 때 posts.has_spoiler로 저장된다.
 
-export const SPOILER_HINT = "글 내용이 흐리게 가려져요.";
+export const SPOILER_HINT = "다른 사람에게는 흐리게 가려져요.";
 
 type Props = {
   checked: boolean;

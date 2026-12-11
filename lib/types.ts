@@ -43,6 +43,7 @@ export type Comment = {
   author_id: string;
   content: string;
   created_at: string;
+  has_spoiler?: boolean; // (하연 추가) 댓글 쓴 사람이 체크한 "스포일러 포함". 조회에 안 넣었으면 없음
 };
 
 export type Match = {
