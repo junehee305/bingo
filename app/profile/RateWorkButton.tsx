@@ -2,6 +2,7 @@
 // 내 프로필의 평가 자리 (담당: 하연)
 // - 평가 없음: 회색 "+" (표정 아이콘과 같은 14px) / 평가 있음: 표정 + 글자
 // - 누르면 창에서 좋아요 / 그저 그래요 / 별로예요를 고르고 → user_works.rating 저장 (변경도 같은 방법)
+// - 창 아래 "감상한 작품에서 삭제" → 한 번 더 확인 → user_works에서 지움 (작성한 게시글은 남는다)
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import WorkCover from "@/components/WorkCover";
@@ -17,6 +18,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // 다른 화면에 갔다 돌아오면 창이 열린 채로 남지 않게 (Next.js가 화면 상태를 보관하기 때문)
@@ -24,6 +26,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
     () => () => {
       setOpen(false);
       setSaving(false);
+      setConfirmDelete(false);
     },
     [],
   );
@@ -58,12 +61,34 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
     router.refresh();
   }
 
+  async function remove() {
+    setSaving(true);
+    setError(null);
+    const { error } = await createClient().from("user_works").delete().eq("user_id", userId).eq("work_id", work.id);
+    setSaving(false);
+    if (error) {
+      console.error(error);
+      setError("삭제하지 못했어요. 다시 시도해 주세요");
+      return;
+    }
+    setOpen(false);
+    setConfirmDelete(false);
+    router.refresh();
+  }
+
+  function close() {
+    if (saving) return;
+    setOpen(false);
+    setConfirmDelete(false);
+  }
+
   return (
     <>
       <button
         type="button"
         onClick={() => {
           setError(null);
+          setConfirmDelete(false);
           setOpen(true);
         }}
         aria-label={current ? `${work.title} 평가 바꾸기` : `${work.title} 평가하기`}
@@ -74,11 +99,11 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[15vh]" role="dialog" aria-modal aria-label="평가하기">
-          <button type="button" aria-label="닫기" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/40" />
+          <button type="button" aria-label="닫기" onClick={close} className="absolute inset-0 bg-black/40" />
           <div className="relative w-full max-w-md rounded-2xl bg-background px-4 pt-4 pb-5 shadow-xl">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold">어땠나요?</h2>
-              <button type="button" onClick={() => setOpen(false)} aria-label="닫기" className="rounded-full px-2 py-1 text-lg text-zinc-500">
+              <h2 className="text-base font-semibold">{confirmDelete ? "감상한 작품에서 삭제할까요?" : "어땠나요?"}</h2>
+              <button type="button" onClick={close} aria-label="닫기" className="rounded-full px-2 py-1 text-lg text-zinc-500">
                 ✕
               </button>
             </div>
@@ -89,6 +114,29 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
                 {work.creator && <p className="truncate text-xs text-zinc-500">{work.creator}</p>}
               </div>
             </div>
+            {confirmDelete ? (
+              <>
+                <p className="mt-4 text-sm text-zinc-500 break-keep">평가도 함께 지워져요. 이 작품에 작성한 게시글은 그대로 남아요.</p>
+                <div className="mt-4 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setConfirmDelete(false)}
+                    disabled={saving}
+                    className="flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
+                  >
+                    취소
+                  </button>
+                  <button
+                    type="button"
+                    onClick={remove}
+                    disabled={saving}
+                    className="flex-1 rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                  >
+                    {saving ? "삭제하는 중…" : "삭제"}
+                  </button>
+                </div>
+              </>
+            ) : (
             <div className="mt-4 grid grid-cols-3 gap-2">
               {RATINGS.map((r) => (
                 <button
@@ -107,8 +155,24 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
                 </button>
               ))}
             </div>
-            {saving && <p className="mt-3 text-center text-sm text-zinc-500">저장하는 중…</p>}
+            )}
+            {saving && !confirmDelete && <p className="mt-3 text-center text-sm text-zinc-500">저장하는 중…</p>}
             {error && <p className="mt-3 text-center text-sm text-red-600">{error}</p>}
+            {!confirmDelete && (
+              <div className="mt-4 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setConfirmDelete(true);
+                  }}
+                  disabled={saving}
+                  className="text-xs text-zinc-500 underline underline-offset-2 disabled:opacity-50"
+                >
+                  감상한 작품에서 삭제
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
