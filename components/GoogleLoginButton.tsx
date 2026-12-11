@@ -38,11 +38,6 @@ export default function GoogleLoginButton() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center gap-3 text-xs text-zinc-400">
-        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-        또는
-        <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-      </div>
       {message && <p className="mb-2 text-center text-sm text-red-600">{message}</p>}
       <button
         type="button"

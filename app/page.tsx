@@ -7,7 +7,7 @@ import PullToRefresh from "@/app/board/PullToRefresh";
 // 홈 피드 (담당: 준희). 실제 DB 글을 최신순으로 보여 준다.
 // 조회는 남길의 게시판 조회 함수(app/board/queries.ts의 getFeed: 최신순 20개)를 가져다 쓴다.
 // 로그인 쿠키를 읽으므로 <Suspense> 안에서 조회한다 (cacheComponents 규칙).
-// TODO: 정렬 기준은 임시로 최신순. 홈 피드 방향(추천순 등)이 정해지면 바꾸고 아래 노란 안내도 고친다.
+// TODO: 정렬 기준은 임시로 최신순. 홈 피드 방향(추천순 등)이 정해지면 바꾸고 아래 "최신순" 문구도 고친다.
 export default function Home() {
   return (
     <main>
@@ -24,8 +24,8 @@ export default function Home() {
         </Link>
       </header>
 
-      <p className="bg-amber-50 px-4 py-2 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-200">
-        지금은 최신순으로 보여 주고 있어요. (임시 정렬)
+      <p className="px-4 py-2 text-xs text-zinc-500">
+        최신순
       </p>
 
       {/* (남길 추가) 아래로 당겨서 새로고침 + 다른 화면 · 탭에 갔다 오면 새 글 불러오기 (app/board/PullToRefresh.tsx) */}

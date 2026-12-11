@@ -6,6 +6,9 @@ import AuthForm from "./AuthForm";
 
 export const metadata: Metadata = { title: "로그인 · BINGO" };
 
+// 베타테스트 동안 구글 로그인만 쓴다. true로 바꾸면 이메일 로그인 · 회원가입 폼이 다시 보인다
+const SHOW_EMAIL_AUTH: boolean = false;
+
 // 로그인 · 회원가입 화면 (담당: 준희). 기능 명세: app/login/README.md
 export default function LoginPage() {
   return (
@@ -16,11 +19,18 @@ export default function LoginPage() {
         <h1 className="text-3xl font-extrabold tracking-tight">BINGO</h1>
         <p className="mt-2 text-sm text-zinc-500">같은 작품, 다른 관점을 나누는 감상 공유</p>
       </div>
-      <AuthForm />
+      {SHOW_EMAIL_AUTH && (
+        <>
+          <AuthForm />
+          <div className="my-4 flex items-center gap-3 text-xs text-zinc-400">
+            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+            또는
+            <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
+          </div>
+        </>
+      )}
       {/* 구글 로그인 버튼 (components/GoogleLoginButton.tsx) */}
-      <div className="mt-4">
-        <GoogleLoginButton />
-      </div>
+      <GoogleLoginButton />
       <p className="mt-8 text-center text-xs text-zinc-400">
         가입하면 <Link href="/privacy" className="underline">개인정보처리방침</Link>에 동의하는 것으로 봐요.
       </p>
