@@ -1,9 +1,10 @@
 // proxy.ts(프로젝트 루트)에서 부르는 함수: 요청마다 로그인 세션을 확인하고, 만료가 가까우면 갱신해서 쿠키에 다시 써 준다.
 // 그리고 로그인 여부에 따라 화면을 보낸다. (app/login/README.md)
-// - 로그인 안 함 + 보호된 화면 → /login (API는 401)
-// - 로그인 함 + /login → onboarded면 /, 아니면 /onboarding
+// - 로그인 안 함 + 보호된 화면 → /login?next=원래 주소 (API는 401)
+// - 로그인 함 + /login → onboarded면 next(없으면 /), 아니면 /onboarding
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { afterLoginPath, loginPath, NEXT_PARAM, safeNextPath } from "@/lib/nextPath";
 
 /** 마지막 접속 시각을 1시간 안에 이미 저장했는지 표시하는 쿠키 */
 const SEEN_COOKIE = "bingo_seen";
@@ -53,7 +54,7 @@ export async function updateSession(request: NextRequest) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "로그인이 필요해요" }, { status: 401 });
     }
-    return redirectWithCookies(request, response, "/login");
+    return redirectWithCookies(request, response, loginPath(safeNextPath(pathname + request.nextUrl.search)));
   }
 
   if (userId && pathname === "/login") {
@@ -62,7 +63,8 @@ export async function updateSession(request: NextRequest) {
       .select("onboarded")
       .eq("id", userId)
       .maybeSingle();
-    return redirectWithCookies(request, response, profile?.onboarded ? "/" : "/onboarding");
+    const next = safeNextPath(request.nextUrl.searchParams.get(NEXT_PARAM));
+    return redirectWithCookies(request, response, afterLoginPath(profile?.onboarded, next));
   }
 
   // 관리자 화면: admins 테이블에 없는 사람에게는 없는 페이지(404)로 보인다 (화면 안에서도 lib/admin.ts로 한 번 더 확인)
@@ -98,10 +100,7 @@ function isPublicPath(pathname: string) {
 
 // 다른 주소로 보낼 때도 방금 갱신한 로그인 쿠키를 잃지 않게 옮겨 담는다
 function redirectWithCookies(request: NextRequest, from: NextResponse, path: string) {
-  const url = request.nextUrl.clone();
-  url.pathname = path;
-  url.search = "";
-  return copySession(from, NextResponse.redirect(url));
+  return copySession(from, NextResponse.redirect(new URL(path, request.nextUrl.origin)));
 }
 
 function copySession(from: NextResponse, to: NextResponse) {

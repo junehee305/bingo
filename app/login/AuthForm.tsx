@@ -2,9 +2,10 @@
 // 로그인 · 회원가입 폼 (담당: 준희)
 // - 로그인: 이메일(ID) + 비밀번호 → Supabase Auth
 // - 회원가입: 이메일 + 비밀번호 2번 → 이메일 중복이면 안내
-// - 로그인 후: profiles.onboarded가 false면 /onboarding, true면 / (홈 피드)
+// - 로그인 후: profiles.onboarded가 false면 /onboarding, true면 원래 가려던 화면(/login?next=...), 없으면 / (홈 피드)
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { afterLoginPath, NEXT_PARAM, safeNextPath } from "@/lib/nextPath";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "login" | "signup";
@@ -60,7 +61,7 @@ export default function AuthForm() {
     setPasswordConfirm("");
   }
 
-  // 로그인 성공 후 이동: 온보딩 안 했으면 /onboarding, 했으면 홈
+  // 로그인 성공 후 이동: 온보딩 안 했으면 /onboarding, 했으면 원래 가려던 화면 (없으면 홈)
   async function goNext(userId: string) {
     const supabase = createClient();
     const { data: profile } = await supabase
@@ -68,7 +69,8 @@ export default function AuthForm() {
       .select("onboarded")
       .eq("id", userId)
       .single();
-    router.replace(profile?.onboarded ? "/" : "/onboarding");
+    const next = safeNextPath(new URLSearchParams(window.location.search).get(NEXT_PARAM));
+    router.replace(afterLoginPath(profile?.onboarded, next));
     router.refresh();
   }
 
