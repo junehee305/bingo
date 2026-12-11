@@ -13,6 +13,19 @@ export function startOfMatchDayKST(now = Date.now()): string {
   return new Date(start - KST_OFFSET_MS).toISOString();
 }
 
+/** 회차 이름: 오후 6시(KST)에 시작한 날짜 "2026-12-09" */
+export function matchDayKey(start: number): string {
+  return new Date(start + KST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+/** 회차 이름 → 시작 시각(ms). 날짜 모양이 아니거나 없는 날짜면 null */
+export function matchDayStart(key: string): number | null {
+  if (!/^20\d{2}-\d{2}-\d{2}$/.test(key)) return null;
+  const midnight = Date.parse(`${key}T00:00:00Z`);
+  if (Number.isNaN(midnight) || new Date(midnight).toISOString().slice(0, 10) !== key) return null;
+  return midnight + MATCH_HOUR_KST * 60 * 60 * 1000 - KST_OFFSET_MS;
+}
+
 /** n일 전 시각을 ISO 문자열로 */
 export function daysAgo(n: number, now = Date.now()): string {
   return new Date(now - n * DAY_MS).toISOString();

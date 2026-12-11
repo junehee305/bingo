@@ -66,6 +66,7 @@ bingo/
 │  ├─ board/            ← 남길 (최신순 게시판 · new 새 글 · [postId] 글 상세+댓글 · work/[workId] 작품별 게시판)
 │  ├─ match/            ← 준희 (오늘의 매칭 카드)
 │  ├─ chat/             ← 남길 (앱 내 채팅 · 채팅 목록 · [matchId] 채팅방)
+│  ├─ admin/            ← 준희 (관리자 화면, admins 테이블에 있는 사람만)
 │  ├─ api/search/       ← 하연 (작품 검색 API)
 │  ├─ api/match/        ← 준희 (하루 1회 AI 매칭, Vercel Cron)
 │  ├─ api/              ← 준희 (그 외 API)
