@@ -57,6 +57,7 @@ export async function GET(request: NextRequest) {
 type KakaoBook = {
   title: string;
   authors: string[];
+  publisher: string;
   isbn: string; // "ISBN10 ISBN13" (둘 중 하나만 있거나 비어 있을 수 있음)
   thumbnail: string;
 };
@@ -67,7 +68,8 @@ async function searchBooks(q: string): Promise<SearchResult[]> {
 
   const url = new URL("https://dapi.kakao.com/v3/search/book");
   url.searchParams.set("query", q);
-  url.searchParams.set("size", String(MAX_RESULTS));
+  // 참고서를 걸러 내면 개수가 줄어서 넉넉히 받는다 (카카오 최대 50)
+  url.searchParams.set("size", "50");
 
   const res = await fetch(url, { headers: { Authorization: `KakaoAK ${key}` } });
   if (!res.ok) throw new Error(`Kakao ${res.status}`);
@@ -75,6 +77,7 @@ async function searchBooks(q: string): Promise<SearchResult[]> {
 
   const results: SearchResult[] = [];
   for (const book of data.documents) {
+    if (isStudyBook(book)) continue; // 참고서 · 문제집 · 수험서는 감상할 책이 아니라서 뺀다
     const isbn = pickIsbn(book.isbn);
     if (!isbn) continue; // 작품 번호가 없으면 중복 확인을 못 해서 뺀다
     results.push({
@@ -86,7 +89,41 @@ async function searchBooks(q: string): Promise<SearchResult[]> {
       cover_url: book.thumbnail || null,
     });
   }
-  return results;
+  return results.slice(0, MAX_RESULTS);
+}
+
+// 참고서 · 문제집 · 수험서 · 어학 학습서 거르기 (하연 추가)
+// 카카오 책 검색에는 분야 정보가 없어서 제목 · 출판사로 판단한다. 놓치는 책이 보이면 아래 목록에 단어를 추가한다.
+// 소설 · 에세이가 잘못 걸러지지 않게 참고서에만 쓰이는 단어만 넣는다 ("교과서", "개념"처럼 일반 책에도 나오는 말은 넣지 않음)
+const STUDY_TITLE_WORDS = [
+  "문제집", "기출", "수능", "모의고사", "모의평가", "EBS", "내신", "수험서", "기본서", "자격증",
+  "토익", "TOEIC", "토플", "TOEFL", "텝스", "TEPS", "공무원", "한국사능력검정", "기능사", "산업기사",
+  "개념원리", "수학의 정석", "자이스토리", "마더텅", "쎈수학", "라이트쎈", "일등급", "1등급", "독해", "기탄",
+  "단어장", "보카", "VOCA", "GRAMMAR", "JLPT", "HSK", "오픽", "OPIC",
+];
+const STUDY_TITLE_PATTERNS = [
+  /(초등|중등|고등|중학|고교)\s?(수학|국어|영어|과학|사회|한국사)/, // 고등 수학, 중학 영어 …
+  /(초등|중등|중학|고등)\s?\d/, // 초등 5~6학년, 중등 1
+  /\d\s?학년\s?\d\s?학기/, // 3학년 1학기
+  /(중|고)\s?[1-3]\s?-\s?[12]/, // 중2-1
+  /\d{4}\s?학년도/, // 2027학년도
+  // 어학 학습서: 영어회화, 일본어 문법, 중국어 첫걸음 … ("회화"만 쓰면 그림(繪畫) 책도 걸려서 언어 이름과 같이 본다)
+  /(영어|일본어|중국어|한국어|스페인어|프랑스어|독일어|베트남어|러시아어)\s?(회화|문법|단어|어휘|표현|패턴|필사|첫걸음|독학|공부|말하기|듣기|쓰기)/,
+];
+const STUDY_PUBLISHERS = [
+  "메가스터디", "천재교육", "비상교육", "좋은책신사고", "이투스", "해커스", "에듀윌", "시대고시기획", "시대에듀",
+  "미래엔", "지학사", "NE능률", "능률교육", "마더텅", "쏠티북스", "수경출판사", "키출판사", "디딤돌",
+  "개념원리", "이룸이앤비", "한국교육방송공사", "박문각", "커넥츠", "기탄교육", "동아출판", "수비니겨",
+  "길벗이지톡", "시원스쿨", "다락원", "동양북스", "랭기지플러스", "사람in", "YBM",
+];
+
+function isStudyBook(book: Pick<KakaoBook, "title" | "publisher">): boolean {
+  const title = book.title.toUpperCase();
+  if (STUDY_TITLE_WORDS.some((w) => title.includes(w.toUpperCase()))) return true;
+  if (STUDY_TITLE_PATTERNS.some((re) => re.test(book.title))) return true;
+  // 미래엔아이세움은 미래엔의 어린이 · 문학 브랜드라 거르지 않는다
+  const publisher = (book.publisher ?? "").replace("미래엔아이세움", "");
+  return STUDY_PUBLISHERS.some((p) => publisher.includes(p));
 }
 
 /** "ISBN10 ISBN13"에서 13자리를 우선, 없으면 10자리 */
