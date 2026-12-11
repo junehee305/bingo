@@ -3,6 +3,7 @@
 // 누르면 구글 로그인 화면으로 갔다가 /auth/callback(app/auth/callback/route.ts)으로 돌아온다.
 // 구글 로그인이 실패하면 콜백이 /login?error=google 로 보내고, 이 버튼 위에 안내를 띄운다.
 import { useState, useSyncExternalStore } from "react";
+import { NEXT_COOKIE, NEXT_PARAM, safeNextPath } from "@/lib/nextPath";
 import { createClient } from "@/lib/supabase/client";
 
 export default function GoogleLoginButton() {
@@ -23,6 +24,7 @@ export default function GoogleLoginButton() {
     setLoading(true);
     setError(null);
     setRetried(true);
+    rememberNext();
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${window.location.origin}/auth/callback` },
@@ -59,6 +61,13 @@ function GoogleLogo() {
       <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
     </svg>
   );
+}
+
+/** 로그인 후 갈 화면(/login?next=...)을 10분짜리 쿠키에 담는다. 없으면 전에 담아 둔 것을 지운다.
+ *  구글에 다녀온 뒤 app/auth/callback/route.ts가 읽는다 */
+function rememberNext() {
+  const next = safeNextPath(new URLSearchParams(window.location.search).get(NEXT_PARAM));
+  document.cookie = `${NEXT_COOKIE}=${encodeURIComponent(next ?? "")}; path=/; max-age=${next ? 600 : 0}; samesite=lax`;
 }
 
 /** 주소는 화면 안에서 바뀌지 않으므로 구독할 것이 없다 */
