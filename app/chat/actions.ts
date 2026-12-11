@@ -1,9 +1,10 @@
 "use server";
 // 채팅 저장 (담당: 남길). Server Action: 화면에서 부르지만 서버에서 실행된다.
-// 본인 확인은 DB 보안 규칙(RLS)이 한 번 더 막아 준다: 내가 포함된 대화방만 만들기, 당사자만 메시지 전송.
+// 본인 확인은 DB 보안 규칙(RLS)이 한 번 더 막아 준다: 내가 포함된 대화방만 만들기, 당사자만 메시지 전송, 내 차단 기록만 쓰기.
+import { revalidatePath } from "next/cache";
 import type { Message } from "@/lib/types";
 import { MESSAGE_MAX } from "./limits";
-import { createClient, findDirectMatchId, getMyId, getProfile } from "./queries";
+import { createClient, findDirectMatchId, getMyId, getProfile, isBlocked } from "./queries";
 
 type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -41,6 +42,13 @@ export async function sendMessage(id: string, matchId: string, content: string):
   if (!myId) return { ok: false, error: "로그인이 필요해요." };
 
   const supabase = await createClient();
+  // 내가 차단한 사람에게는 보낼 수 없다 (화면에서도 입력칸을 숨기지만 한 번 더 막는다)
+  const { data: match } = await supabase.from("matches").select("user_a, user_b").eq("id", matchId).maybeSingle<{ user_a: string; user_b: string }>();
+  if (!match) return { ok: false, error: "없는 대화방이에요." };
+  if (await isBlocked(myId, match.user_a === myId ? match.user_b : match.user_a)) {
+    return { ok: false, error: "차단한 사용자에게는 보낼 수 없어요." };
+  }
+
   const columns = "id, match_id, sender_id, content, created_at";
   const { data, error } = await supabase
     .from("messages")
@@ -55,4 +63,39 @@ export async function sendMessage(id: string, matchId: string, content: string):
     if (saved) return { ok: true, data: saved };
   }
   return { ok: false, error: "보내지 못했어요." };
+}
+
+/** 차단하기: user_blocks에 한 줄 추가. 이미 차단 중이면 그대로 성공으로 본다.
+ *  상대가 차단 중에 보낸 메시지는 보안 규칙(RLS)이 나에게서 숨기고, 매일 매칭에서도 빠진다 (lib/match/daily.ts) */
+export async function blockUser(partnerId: string): Promise<Result> {
+  const myId = await getMyId();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+  if (partnerId === myId) return { ok: false, error: "나는 차단할 수 없어요." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("user_blocks").insert({ blocker_id: myId, blocked_id: partnerId });
+  // 23505: 이미 차단 중 (user_blocks_active_idx). 다른 기기에서 먼저 차단한 경우 등
+  if (error && error.code !== "23505") return { ok: false, error: "차단하지 못했어요. 잠시 후 다시 시도해 주세요." };
+
+  // 지금 화면과, 이미 열어 둔 채팅 목록 · 프로필 화면을 새로 그리게 한다
+  revalidatePath("/", "layout");
+  return { ok: true, data: null };
+}
+
+/** 차단 해제: 차단 기록은 지우지 않고 해제 시각만 남긴다 → 차단 중에 온 메시지는 해제 후에도 안 보인다 */
+export async function unblockUser(partnerId: string): Promise<Result> {
+  const myId = await getMyId();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("user_blocks")
+    .update({ unblocked_at: new Date().toISOString() })
+    .eq("blocker_id", myId)
+    .eq("blocked_id", partnerId)
+    .is("unblocked_at", null);
+  if (error) return { ok: false, error: "차단을 해제하지 못했어요. 잠시 후 다시 시도해 주세요." };
+
+  revalidatePath("/", "layout");
+  return { ok: true, data: null };
 }

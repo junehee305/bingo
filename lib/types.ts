@@ -73,6 +73,16 @@ export type Message = {
   created_at: string;
 };
 
+/** 채팅 사용자 차단 기록. 해제해도 지우지 않고 unblocked_at만 채운다 (차단 중 = unblocked_at이 null).
+ *  조회는 차단한 본인만 가능 (supabase/migrations/20261210_namgil_user_blocks.sql) */
+export type UserBlock = {
+  id: string;
+  blocker_id: string;
+  blocked_id: string;
+  created_at: string;
+  unblocked_at: string | null;
+};
+
 /** 피드·글 상세에서 쓰는 모양. Supabase 조회:
  *  .from('posts').select('*, author:profiles(*), work:works(*), comments(count)')
  */
@@ -80,6 +90,7 @@ export type PostWithRelations = Post & {
   author: Profile;
   work: Work | null;
   comment_count: number;
+  author_rating?: Rating | null; // (남길 추가) 글쓴이가 이 작품에 준 평가 (user_works.rating). 조회에 안 넣었으면 없음
 };
 
 /** app/api/search 응답 한 줄 */

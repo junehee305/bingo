@@ -1,47 +1,34 @@
 // 감상 글 카드 (담당: 준희). 홈 피드 · 게시판 · 작품별 게시판 · 프로필에서 같이 쓴다.
 // 사용: <PostCard post={post} />  (post 모양: lib/types.ts의 PostWithRelations)
+// (남길 추가)
+// - 작성자 줄 · 작품 줄은 글 상세와 같은 조각을 쓴다 (app/board/PostMeta.tsx): 사진 크기 · 배치가 두 화면에서 같게
+// - 작성 시간: "N분 전 / N시간 전 / N일 전", 7일부터는 날짜 (app/board/format.ts의 formatRelative)
+// - 작품 줄 끝에 글쓴이가 그 작품에 준 평가 (post.author_rating)
+// - 스포일러 포함 글(has_spoiler)은 본문을 흐리게 가리고 "스포일러 포함" 표시. 눌러도 펼치지 않고 글 상세로 간다
+//   (글 상세에서 "스포일러 확인하기"를 눌러야 보인다)
+// - 본문 영역 전체를 덮는 링크(→ 글 상세)가 본문 위에 깔린다
 import Link from "next/link";
-import Avatar from "./Avatar";
+import { PostAuthorHeader, PostWorkLine } from "@/app/board/PostMeta";
+import { SpoilerPreview } from "@/app/board/SpoilerBlur";
 import WorkCover from "./WorkCover";
-import { WORK_TYPE_LABEL, type PostWithRelations } from "@/lib/types";
-
-const dateFormat = new Intl.DateTimeFormat("ko-KR", {
-  month: "long",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "Asia/Seoul",
-});
+import type { PostWithRelations } from "@/lib/types";
 
 export default function PostCard({ post }: { post: PostWithRelations }) {
   const { author, work } = post;
+  const body = <p className="line-clamp-3 text-[15px] leading-relaxed break-words whitespace-pre-line">{post.content}</p>;
 
   return (
     <article className="border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
-      {/* 작성자 */}
-      <header className="flex items-center gap-2">
-        <Avatar src={author.avatar_url} href={`/profile/${author.id}`} size={32} label={author.nickname ?? undefined} />
-        <div className="min-w-0">
-          <Link href={`/profile/${author.id}`} className="block truncate text-sm font-semibold">
-            {author.nickname ?? "이름 없음"}
-          </Link>
-          <time dateTime={post.created_at} className="text-xs text-zinc-500">
-            {dateFormat.format(new Date(post.created_at))}
-          </time>
-        </div>
-      </header>
+      <PostAuthorHeader author={author} createdAt={post.created_at} time="relative" />
 
       <div className="mt-3 flex gap-3">
-        {/* 본문 */}
-        <Link href={`/board/${post.id}`} className="min-w-0 flex-1">
-          {work && (
-            <p className="mb-1 text-xs text-zinc-500">
-              {WORK_TYPE_LABEL[work.type]} · <span className="font-medium text-zinc-700 dark:text-zinc-300">{work.title}</span>
-            </p>
-          )}
-          <p className="line-clamp-3 text-[15px] leading-relaxed break-words whitespace-pre-line">{post.content}</p>
+        {/* 본문 (영역 전체가 글 상세 링크) */}
+        <div className="relative min-w-0 flex-1">
+          {work && <PostWorkLine work={work} rating={post.author_rating} className="mb-1" />}
+          {post.has_spoiler ? <SpoilerPreview>{body}</SpoilerPreview> : body}
           <p className="mt-2 text-xs text-zinc-500">댓글 {post.comment_count}</p>
-        </Link>
+          <Link href={`/board/${post.id}`} className="absolute inset-0" aria-label={`${author.nickname ?? "이름 없음"}님의 글 보기`} />
+        </div>
 
         {/* 작품 표지 */}
         {work && <WorkCover work={work} size="sm" href={`/board/work/${work.id}`} />}
