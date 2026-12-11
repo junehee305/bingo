@@ -1,5 +1,7 @@
 // 하루 1번 알림 메일 API (담당: 하연). 기능 명세: app/notifications/README.md
-// GET /api/notify-digest        → 읽지 않은 알림을 사람별로 모아 메일 발송 (Vercel Cron이 매일 오후 6시 5분 KST에 부름, vercel.json)
+// 평소에는 매일 오후 6시 매칭(/api/match)이 끝난 뒤 이어서 메일을 보낸다. 이 주소는 그게 실패했을 때를 위한 예비다.
+// GET /api/notify-digest        → 읽지 않은 알림을 사람별로 모아 메일 발송 (예비: Vercel Cron이 매일 오후 7시대 KST에 부름, vercel.json)
+//                                  이미 메일로 보낸 알림은 다시 보내지 않아서, 매칭 뒤 메일이 잘 갔으면 보낼 게 없다
 // GET /api/notify-digest?dry=1  → 보내지 않고 몇 명에게 갈지만 보기
 // 둘 다 헤더 Authorization: Bearer <CRON_SECRET> 가 있어야 한다 (/api/match와 같은 방식). 없거나 다르면 401.
 //

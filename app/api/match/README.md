@@ -32,7 +32,8 @@
   - `lib/claude.ts` 사용 (기본 키 실패 시 백업 키로 자동 전환, 둘 다 실패하면 템플릿 문장)
   - 취향 카드는 5명씩 나눠 만들고, 실패하면 예전 카드를 쓰거나 건너뛴다
 - [x] **저장**: `matches` (`user_a`, `user_b`, `work_id`, `match_type`, `ai_summary`)
-- [ ] **이메일 알림**: 매칭된 두 사람에게 "오늘의 매칭이 도착했어요" + `/match` 링크
+- [x] **이메일 알림**: 매칭된 두 사람에게 "오늘의 매칭이 도착했어요" + `/match` 링크
+  - (하연) 매칭 알림(notifications)이 생기고, 매칭이 끝나면 이어서 하루 1번 알림 메일(`lib/notifications/digest.ts`)에 다른 알림과 함께 들어간다. 링크는 알림 화면 `/notifications`
 - [x] 결과 반환: `{ ok: true, created: 매칭 수 }`, 실패 시 `{ ok: false, error }` + 로그
 
 ### 정할 것 (준희)

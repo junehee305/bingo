@@ -7,8 +7,12 @@
 // 로컬 실험 예시 (터미널, .env.local의 CRON_SECRET 사용):
 //   curl -H "Authorization: Bearer $CRON_SECRET" "http://localhost:3000/api/match?dry=1"
 // 실제 계산은 lib/match/daily.ts
+// (하연 추가) 매칭이 끝나면 이어서 하루 1번 알림 메일을 보낸다 (lib/notifications/digest.ts).
+//   따로 예약하면 Vercel 무료 요금제에서는 실행 시각이 1시간 안에서 들쭉날쭉해서 메일이 매칭보다 먼저 갈 수 있다.
+//   매칭이 실패해도 메일은 보낸다 (댓글 · 새 글 알림은 있으니까). 메일이 실패해도 매칭 결과는 그대로.
 import type { NextRequest } from "next/server";
 import { runDailyMatching } from "@/lib/match/daily";
+import { sendDailyDigest } from "@/lib/notifications/digest";
 
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -18,11 +22,26 @@ export async function GET(request: NextRequest) {
   }
   const dry = request.nextUrl.searchParams.get("dry") === "1";
 
+  let created = 0;
+  let matchError: string | null = null;
   try {
     const result = await runDailyMatching({ dry });
-    return Response.json(dry ? { ok: true, dry: true, ...result } : { ok: true, created: result.count });
+    if (dry) return Response.json({ ok: true, dry: true, ...result });
+    created = result.count;
   } catch (e) {
     console.error("[api/match]", e);
-    return Response.json({ ok: false, error: e instanceof Error ? e.message : "매칭 실패" }, { status: 500 });
+    matchError = e instanceof Error ? e.message : "매칭 실패";
   }
+
+  // (하연 추가) 매칭 알림까지 생긴 뒤에 알림 메일 보내기
+  let digest: Awaited<ReturnType<typeof sendDailyDigest>> | { error: string };
+  try {
+    digest = await sendDailyDigest(request.nextUrl.origin);
+  } catch (e) {
+    console.error("[api/match] 알림 메일", e);
+    digest = { error: e instanceof Error ? e.message : "알림 메일 실패" };
+  }
+
+  if (matchError) return Response.json({ ok: false, error: matchError, digest }, { status: 500 });
+  return Response.json({ ok: true, created, digest });
 }
