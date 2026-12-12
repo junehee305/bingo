@@ -59,7 +59,7 @@ export default async function ProfileView({ userId, meId }: Props) {
               dl 규칙상 이름표(dt)를 먼저 쓰고 flex-col-reverse로 숫자를 위에 보인다 */}
           <dl className="flex shrink-0 gap-5 text-center">
             <div className="flex min-w-10 flex-col-reverse">
-              <dt className="text-xs text-zinc-500">작품</dt>
+              <dt className="text-xs text-zinc-500">작품평가</dt>
               <dd className="text-lg leading-6 font-bold tabular-nums">{watched.length}</dd>
             </div>
             <div className="flex min-w-10 flex-col-reverse">
