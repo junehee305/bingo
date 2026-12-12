@@ -1,4 +1,4 @@
-// 가입 환영 메일 (담당: 준희, 12/12) — 서버 전용. 온보딩을 마치면 한 번 보낸다 (app/onboarding/actions.ts).
+// 가입 환영 메일 (담당: 준희, 12/12) — 서버 전용. 온보딩을 마치면 한 번 보낸다 (POST /api/welcome ← app/onboarding/Done.tsx).
 // 첫 메일을 받은편지함에서 확인하게 해서, 스팸함에 있으면 "스팸 아님"을 누르게 하려는 목적도 있다
 // (한 번 누르면 Gmail이 그 사람에게는 다음 알림 메일부터 받은편지함으로 넣는다).
 // 메일 계정: .env.local · Vercel 환경 변수의 GMAIL_USER, GMAIL_APP_PASSWORD (하루 1번 알림 메일 lib/notifications/digest.ts와 같은 계정)

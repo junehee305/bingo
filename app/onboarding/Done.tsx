@@ -1,9 +1,8 @@
 "use client";
-// 온보딩 완료 화면 (담당: 준희, 12/12). 저장이 끝난 뒤 보여 주고, 그동안 환영 메일을 보낸다 (actions.ts sendWelcome).
+// 온보딩 완료 화면 (담당: 준희, 12/12). 저장이 끝난 뒤 보여 주고, 그동안 환영 메일을 보낸다 (POST /api/welcome).
 // 메일 결과에 따라 안내만 바꾼다: 보내는 중 / 보냄(스팸함 확인 부탁) / 실패(메일 얘기는 빼고 시작하기만)
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { sendWelcome } from "./actions";
 
 type MailStatus = "sending" | "sent" | "failed";
 
@@ -13,7 +12,8 @@ export default function Done({ nickname }: { nickname: string }) {
 
   useEffect(() => {
     let alive = true;
-    sendWelcome()
+    fetch("/api/welcome", { method: "POST" })
+      .then((res) => res.json() as Promise<{ ok: boolean }>)
       .then((r) => alive && setMail(r.ok ? "sent" : "failed"))
       .catch(() => alive && setMail("failed"));
     return () => {
