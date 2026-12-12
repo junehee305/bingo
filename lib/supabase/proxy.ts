@@ -2,6 +2,7 @@
 // 그리고 로그인 여부에 따라 화면을 보낸다. (app/login/README.md)
 // - 로그인 안 함 + 보호된 화면 → /login?next=원래 주소 (API는 401)
 // - 로그인 함 + /login → onboarded면 next(없으면 /), 아니면 /onboarding
+//   (계정이 지워져 프로필이 없으면 남은 로그인을 지우고 로그인 화면)
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { afterLoginPath, loginPath, NEXT_PARAM, safeNextPath } from "@/lib/nextPath";
@@ -58,11 +59,18 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (userId && pathname === "/login") {
-    const { data: profile } = await supabase
+    const { data: profile, error } = await supabase
       .from("profiles")
       .select("onboarded")
       .eq("id", userId)
       .maybeSingle();
+    // 지워진 계정의 로그인이 브라우저에 남은 경우: 토큰은 아직 유효해서 로그인으로 보이지만 계정이 없다.
+    // 그대로 /onboarding으로 보내면 화면은 "로그인 안 함"이라 다시 /login으로 보내서 무한 반복된다.
+    // 그래서 남은 로그인을 지우고 로그인 화면을 그대로 보여 준다. (조회 오류일 때는 로그아웃시키지 않는다)
+    if (!error && !profile) {
+      await supabase.auth.signOut({ scope: "local" });
+      return response;
+    }
     const next = safeNextPath(request.nextUrl.searchParams.get(NEXT_PARAM));
     return redirectWithCookies(request, response, afterLoginPath(profile?.onboarded, next));
   }

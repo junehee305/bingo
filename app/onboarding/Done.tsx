@@ -30,15 +30,18 @@ export default function Done({ nickname }: { nickname: string }) {
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">매일 오후 6시에 잘 맞는 대화 상대를 이어 드려요.</p>
 
         {mail !== "failed" && (
-          <div className="mx-auto mt-8 max-w-xs rounded-xl bg-zinc-50 px-4 py-4 text-left text-sm leading-relaxed dark:bg-zinc-900">
+          <div className="mx-auto mt-8 max-w-xs rounded-xl bg-zinc-50 px-4 py-4 text-center text-sm leading-relaxed break-keep dark:bg-zinc-900">
             {mail === "sending" ? (
               <p className="text-zinc-500">환영 메일을 보내는 중…</p>
             ) : (
               <>
                 <p className="font-semibold">📮 가입한 이메일로 환영 메일을 보냈어요</p>
-                <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-                  스팸함에 있다면 <b>&apos;스팸 아님&apos;</b>을 눌러 주세요. 매칭 알림을 놓치지 않을 수 있어요.
+                <p className="mt-2 font-semibold text-rose-800 dark:text-rose-300">
+                  메일이 스팸함에 있다면
+                  <br />
+                  &apos;스팸 아님&apos;을 눌러 주세요.
                 </p>
+                <p className="mt-1 text-zinc-600 dark:text-zinc-400">매칭 알림을 놓치지 않을 수 있어요.</p>
               </>
             )}
           </div>

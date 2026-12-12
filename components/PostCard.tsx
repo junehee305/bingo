@@ -30,8 +30,9 @@ export default function PostCard({ post, from }: { post: PostWithRelations; from
           {work && <PostWorkLine work={work} rating={post.author_rating} className="mb-1" />}
           {post.has_spoiler ? <SpoilerPreview>{body}</SpoilerPreview> : body}
           {/* (남길 추가) 좋아요 하트(누르면 바로 좋아요, 링크 위에 올라가 있음) + 댓글 수 */}
+          {/* 좋아요 누른 사람 아이콘은 글 목록에서는 안 보이고 글 상세(app/board/[postId])에서만 보인다 */}
           <div className="mt-2 flex items-center gap-3 text-xs text-zinc-500">
-            <LikeButton postId={post.id} liked={post.liked_by_me === true} count={post.like_count} likers={post.likers} />
+            <LikeButton postId={post.id} liked={post.liked_by_me === true} count={post.like_count} />
             <span>댓글 {post.comment_count}</span>
           </div>
           <Link href={from ? `/board/${post.id}?from=${from}` : `/board/${post.id}`} className="absolute inset-0" aria-label={`${author.nickname ?? "이름 없음"}님의 글 보기`} />
