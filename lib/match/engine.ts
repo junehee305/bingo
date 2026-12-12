@@ -29,6 +29,9 @@ export type DailyInput = {
   recentMatches: MatchRow[]; // 최근 7일 안에 매칭된 쌍 → 다른 상대가 아무도 없을 때만 다시 짝짓는다
   starterWorkIds?: string[]; // 온보딩 목록 작품의 works.id → 이 작품들만 겹치는 쌍은 3단계에서 낮은 점수로
   blockedPairs?: MatchRow[]; // (남길 추가) 한쪽이 다른 쪽을 차단 중인 쌍 → 절대 짝짓지 않는다 (user_blocks)
+  /** (준희 추가) 이번 회차에 이미 매칭된 사람. 끝까지 혼자 남은 사람의 두 번째 상대로만 쓴다
+   *  (관리자 "추가 매칭 돌리기"로 새로 온 한 명만 남았을 때). 앞쪽 묶음일수록 먼저 고른다 */
+  extraPartners?: string[][];
 };
 
 export type MatchPlan = {
@@ -69,6 +72,7 @@ export async function planDaily(input: DailyInput, pickTaste?: TastePicker): Pro
   const all = scoreAllPairs(input);
   const out: MatchPlan[] = [];
   let carry: string[] = [];
+  const lone: string[] = [];
 
   for (const pool of input.pools) {
     const members = [...new Set([...carry, ...pool])];
@@ -104,6 +108,21 @@ export async function planDaily(input: DailyInput, pickTaste?: TastePicker): Pro
     for (const id of carry) {
       const extra = extraFor(id, all);
       if (extra) out.push(extra);
+      else lone.push(id);
+    }
+  } else lone.push(...carry);
+
+  // (준희 추가) 그래도 혼자면 이번 회차에 이미 매칭된 사람과 묶는다 (그 상대는 오늘 매칭 2개)
+  for (const id of lone) {
+    for (const partners of input.extraPartners ?? []) {
+      const others = partners.filter((p) => p !== id);
+      if (others.length === 0) continue;
+      const mine = scoreAllPairs({ ...input, pools: [[id, ...others]] }).filter((c) => c.user_a === id || c.user_b === id);
+      const extra = extraFor(id, mine);
+      if (extra) {
+        out.push({ ...extra, reasons: [...extra.reasons.slice(0, -1), "혼자 남아서 이미 매칭된 사람과 추가 매칭"] });
+        break;
+      }
     }
   }
   return out;

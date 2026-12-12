@@ -45,6 +45,11 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
 
   // 이번 매칭 시간(오후 6시 이후)에 이미 매칭을 받은 사람은 빼고 (두 번 실행돼도 겹치지 않게), 접속 기준으로 나눈다
   const matchedToday = new Set(todays.data!.flatMap((m) => [m.user_a, m.user_b]));
+  const todayCount = new Map<string, number>();
+  for (const id of todays.data!.flatMap((m) => [m.user_a, m.user_b])) todayCount.set(id, (todayCount.get(id) ?? 0) + 1);
+  const onboardedIds = new Set(people.filter((p) => p.onboarded).map((p) => p.id));
+  const onlyOnce = [...todayCount].filter(([id, n]) => n === 1 && onboardedIds.has(id)).map(([id]) => id);
+  const moreThanOnce = [...todayCount].filter(([id, n]) => n > 1 && onboardedIds.has(id)).map(([id]) => id);
   const activeSince = daysAgo(ACTIVE_DAYS, now);
   const targets = people.filter((p) => p.onboarded && !matchedToday.has(p.id));
   const active = targets.filter((p) => p.last_seen_at && p.last_seen_at >= activeSince).map((p) => p.id);
@@ -59,6 +64,8 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
     recentMatches: recent.data!,
     blockedPairs,
     starterWorkIds: await loadStarterWorkIds(),
+    // (준희 추가) 혼자 남은 사람의 상대 후보: 이번 회차 매칭이 1개뿐인 사람 → 그다음 나머지 (온보딩 마친 사람만)
+    extraPartners: [onlyOnce, moreThanOnce],
   };
   const tasteInputs = await loadTasteInputs(tasteCards, ratings.data!).catch((e) => {
     console.warn("[match] 취향 재료를 읽지 못해서 취향 짝짓기를 건너뛰어요:", e instanceof Error ? e.message : e);
