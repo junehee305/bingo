@@ -8,6 +8,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import OnboardingFlow from "./OnboardingFlow";
 import { generateNickname } from "./nickname";
+import { loadStarterGroups } from "./starter";
 
 export const metadata: Metadata = { title: "시작하기 · BINGO" };
 
@@ -38,5 +39,7 @@ async function OnboardingGate() {
   if (profile?.onboarded) redirect("/");
 
   // 닉네임은 서버에서 한 번 만들어 넘긴다 (브라우저와 서버가 서로 다른 값을 만들지 않게)
-  return <OnboardingFlow userId={user.id} initialNickname={generateNickname()} />;
+  // 2단계 "다들 봤을 법한 작품" 목록도 여기서 준비한다 (app/onboarding/starter.ts)
+  const starterGroups = await loadStarterGroups(supabase);
+  return <OnboardingFlow userId={user.id} initialNickname={generateNickname()} starterGroups={starterGroups} />;
 }

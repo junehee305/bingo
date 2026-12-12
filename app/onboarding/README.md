@@ -1,12 +1,13 @@
 # app/onboarding — 담당: 하연
 
 ## 한 줄 요약
-처음 로그인한 사람이 닉네임 · 최근 본 작품 · 취향 소개글을 입력하고, 끝나면 홈으로 가는 3단계 화면.
+처음 로그인한 사람이 닉네임 · 다들 봤을 법한 작품 평가 · 더 추가할 작품 · 취향 소개글을 입력하고, 끝나면 홈으로 가는 4단계 화면.
 
 ## 화면/파일 구성 (주소 → 파일)
 | 주소 | 파일 | 설명 |
 |---|---|---|
-| `/onboarding` | `app/onboarding/page.tsx` | 3단계를 한 주소에서 단계별로 보여 준다 (상단에 1/3, 2/3, 3/3 진행 표시) |
+| `/onboarding` | `app/onboarding/page.tsx` | 4단계를 한 주소에서 단계별로 보여 준다 (상단에 1/4 ~ 4/4 진행 표시) |
+| (2단계) | `app/onboarding/StarterWorks.tsx`, `starter.ts` | 다들 봤을 법한 작품 목록 평가 (준희 12/12). 목록은 `lib/starterWorks.ts` |
 
 단계별 화면은 이 폴더 안에 컴포넌트 파일로 나눠도 된다. (예: `app/onboarding/StepNickname.tsx`)
 
@@ -18,17 +19,26 @@
   - [x] 직접 수정 가능
   - [x] 다음 버튼을 누를 때 중복 확인: 이미 있으면 "이미 사용 중인 닉네임이에요" 안내 (`profiles.nickname`은 unique)
   - [x] 빈 닉네임 막기, 길이 제한 정하기 (예: 2~12자)
-- [x] **2단계 최근 본 작품**
+- [x] **2단계 다들 봤을 법한 작품** (준희 12/12)
+  - 각자 검색한 작품은 거의 안 겹쳐서 매칭이 대부분 랜덤이었다 → 모두에게 같은 목록(영화 7 · 드라마 6 · 책 6)을 보여 준다
+  - 본 것만 좋아요 / 그저 그래요 / 별로예요를 누른다. 안 누른 작품은 저장하지 않는다
+  - 목록 작품이 `works`에 없으면 화면을 열 때 저장한다 (`source` + `external_id`로 중복 방지, `app/onboarding/starter.ts`)
+- [x] **3단계 더 추가하고 싶은 작품** (원래 2단계, "나중에 추가할 수 있어요")
   - [x] `components/WorkSearch`로 검색 → 작품 선택 (여러 개)
   - [x] 고른 작품 목록 표시 (표지 · 제목) + 빼기 버튼
   - [x] 작품마다 평가 선택(선택 사항): 좋아요 5 / 그저 그래요 3 / 별로예요 1, 안 고르면 비워 둠(null)
   - [x] 같은 작품을 두 번 고르지 않게 막기
   - [x] 최소 작품 수 확인 (아래 "정할 것")
-- [x] **3단계 취향 소개글 (선택)**: 주관식 입력, 건너뛰기 가능
+- [x] **4단계 취향 소개글 (선택)**: 주관식 입력, 건너뛰기 가능
 - [x] **완료 저장** (마지막에 한 번에)
   - [x] `profiles` 업데이트: `nickname`, `preference`, `onboarded = true`
-  - [x] `user_works` 저장: 고른 작품마다 (`user_id` = 나, `work_id`, `rating`)
-  - [x] 저장 성공 → `/`(홈)로 이동, 실패 → 안내 문구 + 다시 시도
+  - [x] `user_works` 저장: 2단계에서 평가한 작품 + 3단계에서 고른 작품 (`user_id` = 나, `work_id`, `rating`). 같은 작품이면 3단계 평가가 있을 때만 그걸로
+  - [x] 저장 성공 → 완료 화면(`Done.tsx`) → "BINGO 시작하기"로 `/`(홈), 실패 → 안내 문구 + 다시 시도
+- [x] **환영 메일** (준희 12/12, `actions.ts` `sendWelcome` → `lib/notifications/welcome.ts`)
+  - 완료 화면이 뜨면 가입한 이메일로 1통. 받는 주소는 서버가 로그인 계정에서 읽는다
+  - 목적: 첫 메일을 스팸함에서 "스팸 아님"으로 빼 두게 해서 다음 알림 메일부터 받은편지함으로 가게
+  - 완료 화면에 "환영 메일을 보냈어요. 스팸함에 있다면 '스팸 아님'…" 안내. 실패하면 메일 안내 없이 시작하기만
+  - 가입한 지 하루 안 된 계정만 보낸다 (반복 발송 방지), 테스트 계정(example.com)은 안 보낸다
 - [x] 이미 온보딩을 끝낸 사람(`onboarded = true`)이 들어오면 `/`(홈)로 보내기
 
 ### 정할 것 (하연이 결정)
@@ -36,10 +46,12 @@
 - [x] 닉네임 길이 → 2~12자 / 취향 소개글 → 최대 100자 / 완료 후 → `/`(홈)
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
-- 읽기: `profiles.nickname` (중복 확인), `profiles.onboarded`
+- 읽기: `profiles.nickname` (중복 확인), `profiles.onboarded`, `works` (2단계 목록 작품)
 - 쓰기:
+  - 환영 메일 (Gmail, `GMAIL_USER` · `GMAIL_APP_PASSWORD`)
   - `profiles.nickname`, `profiles.preference`, `profiles.onboarded`
   - `user_works.user_id`, `user_works.work_id`, `user_works.rating`
+  - `works` (2단계 목록 작품이 아직 없을 때만)
 - 참고: 처음 가입하면 `profiles.nickname`에 구글 이름이 들어가 있다. 온보딩 1단계에서 자동 생성 닉네임으로 바꾼다.
 
 ## 가져다 쓰는 것 (components/, lib/)

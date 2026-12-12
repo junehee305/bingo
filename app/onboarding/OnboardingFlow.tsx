@@ -1,17 +1,22 @@
 "use client";
-// 처음 설정 3단계 (담당: 하연): 1 닉네임 → 2 최근 본 작품 + 평가 → 3 취향 소개글
+// 처음 설정 4단계 (담당: 하연): 1 닉네임 → 2 다들 봤을 법한 작품 평가 (준희 12/12) → 3 더 추가할 작품 + 평가 → 4 취향 소개글
 // 입력값은 모두 여기서 들고 있다가 "시작하기"를 누르면 한 번에 저장한다.
-import { useLayoutEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+// 저장이 끝나면 완료 화면(Done.tsx)을 보여 주고 환영 메일을 보낸다 (준희 12/12).
+import { useEffect, useLayoutEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import StepNickname from "./StepNickname";
 import StepPreference from "./StepPreference";
 import WorkPicker, { type PickedWork } from "./WorkPicker";
+import StarterWorks from "./StarterWorks";
+import Done from "./Done";
 import { nicknameProblem } from "./nickname";
+import type { StarterGroup } from "./starter";
+import type { Rating } from "@/lib/types";
 
 const TITLES = [
   "여기서 사용할 이름을 정해 주세요",
-  "최근에 감상한 작품이 있나요?",
+  "이 중에 본 작품이 있나요?",
+  "더 추가하고 싶은 작품이 있나요?",
   "어떤 작품을 좋아하는지 한 줄로 알려 주세요",
 ];
 const LAST_STEP = TITLES.length;
@@ -20,20 +25,27 @@ const DUPLICATE_NICKNAME = "이미 사용 중인 닉네임이에요";
 type Props = {
   userId: string;
   initialNickname: string;
+  starterGroups: StarterGroup[];
 };
 
-export default function OnboardingFlow({ userId, initialNickname }: Props) {
-  const router = useRouter();
+export default function OnboardingFlow({ userId, initialNickname, starterGroups }: Props) {
   const [step, setStep] = useState(1);
   const [nickname, setNickname] = useState(initialNickname);
   const [nicknameError, setNicknameError] = useState<string | null>(null);
+  const [starterRatings, setStarterRatings] = useState<Record<string, Rating>>({});
   const [picked, setPicked] = useState<PickedWork[]>([]);
   const [preference, setPreference] = useState("");
   const [busy, setBusy] = useState(false); // 닉네임 확인 · 저장 중
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [done, setDone] = useState(false); // 저장 끝 → 완료 화면
 
   // 다른 화면으로 갔다 돌아와도 "저장 중"으로 멈춰 있지 않게 (Next.js가 화면 상태를 보관하기 때문)
   useLayoutEffect(() => () => setBusy(false), []);
+
+  // 2단계 목록이 길어서, 단계가 바뀌면 맨 위부터 보이게
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [step]);
 
   async function goFromNickname() {
     const problem = nicknameProblem(nickname);
@@ -66,9 +78,12 @@ export default function OnboardingFlow({ userId, initialNickname }: Props) {
     const supabase = createClient();
 
     // 1) 본 작품 저장 (이미 등록한 작품이면 평가만 바꾼다)
-    if (picked.length > 0) {
+    //    2단계 목록 평가 + 3단계에서 고른 작품. 같은 작품이면 3단계 평가가 있을 때만 그걸로 덮는다
+    const works = new Map<string, Rating | null>(Object.entries(starterRatings));
+    for (const { work, rating } of picked) if (rating !== null || !works.has(work.id)) works.set(work.id, rating);
+    if (works.size > 0) {
       const { error } = await supabase.from("user_works").upsert(
-        picked.map(({ work, rating }) => ({ user_id: userId, work_id: work.id, rating })),
+        [...works].map(([work_id, rating]) => ({ user_id: userId, work_id, rating })),
         { onConflict: "user_id,work_id" },
       );
       if (error) {
@@ -102,8 +117,8 @@ export default function OnboardingFlow({ userId, initialNickname }: Props) {
       return;
     }
 
-    router.replace("/");
-    router.refresh();
+    setBusy(false);
+    setDone(true);
   }
 
   function next() {
@@ -112,8 +127,11 @@ export default function OnboardingFlow({ userId, initialNickname }: Props) {
     else void finish(preference);
   }
 
-  const nextLabel =
-    step === LAST_STEP ? "시작하기" : step === 2 && picked.length === 0 ? "건너뛰기" : "다음";
+  const skipping =
+    (step === 2 && Object.keys(starterRatings).length === 0) || (step === 3 && picked.length === 0);
+  const nextLabel = step === LAST_STEP ? "시작하기" : skipping ? "건너뛰기" : "다음";
+
+  if (done) return <Done nickname={nickname.trim()} />;
 
   return (
     <div className="flex flex-1 flex-col">
@@ -122,15 +140,23 @@ export default function OnboardingFlow({ userId, initialNickname }: Props) {
         <p className="mb-2 text-xs font-medium text-zinc-500">
           {step}/{LAST_STEP}
         </p>
-        <div className="h-1 rounded-full bg-zinc-200 dark:bg-zinc-800">
-          <div
-            className="h-full rounded-full bg-foreground transition-all"
-            style={{ width: `${(step / LAST_STEP) * 100}%` }}
-          />
+        {/* 단계마다 한 칸: 지나온 단계 · 지금 단계는 채운다 */}
+        <div className="flex gap-1.5" role="progressbar" aria-valuemin={1} aria-valuemax={LAST_STEP} aria-valuenow={step}>
+          {TITLES.map((title, i) => (
+            <div
+              key={title}
+              className={`h-1.5 flex-1 rounded-full transition-colors ${
+                i < step ? "bg-foreground" : "bg-zinc-200 dark:bg-zinc-800"
+              }`}
+            />
+          ))}
         </div>
       </div>
 
-      <h1 className="mb-6 text-xl font-bold leading-snug break-keep">{TITLES[step - 1]}</h1>
+      {/* 2 ~ 4단계는 제목 바로 아래 안내 문구가 붙어서 간격을 좁힌다 */}
+      <h1 className={`${step === 1 ? "mb-6" : "mb-2"} text-xl font-bold leading-snug break-keep`}>
+        {TITLES[step - 1]}
+      </h1>
 
       <div className="flex-1">
         {step === 1 && (
@@ -144,8 +170,21 @@ export default function OnboardingFlow({ userId, initialNickname }: Props) {
             error={nicknameError}
           />
         )}
-        {step === 2 && <WorkPicker picked={picked} onChange={setPicked} />}
-        {step === 3 && <StepPreference value={preference} onChange={setPreference} />}
+        {step === 2 && <StarterWorks groups={starterGroups} ratings={starterRatings} onChange={setStarterRatings} />}
+        {step === 3 && (
+          <>
+            <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">나중에 추가할 수 있어요.</p>
+            <WorkPicker picked={picked} onChange={setPicked} />
+          </>
+        )}
+        {step === 4 && (
+          <>
+            <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">
+              잘 맞는 대화 상대를 찾는 데 쓰여요! 나중에 수정할 수 있어요.
+            </p>
+            <StepPreference value={preference} onChange={setPreference} />
+          </>
+        )}
       </div>
 
       {saveError && <p className="mt-4 text-sm text-red-600">{saveError}</p>}

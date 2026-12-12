@@ -1,6 +1,8 @@
 // AI 매칭 엔진 v3 (담당: 준희). DB를 모르는 함수: 데이터를 받아서 "누구와 누구를 왜" 매칭할지 돌려준다.
 // 매일 오후 6시(KST)에 전체 사용자를 한 번에 짝짓는다 (서로 추천: A에게 B가 뜨면 B에게도 A가 뜬다).
-// 순서: 같은 작품을 본 사람(같은 평가 우선) → 남은 사람은 Claude가 취향 요약을 읽고 짝지음 → 그래도 남으면 랜덤
+// 순서: 같은 작품을 본 사람(같은 평가 우선) → 남은 사람은 Claude가 취향 요약을 읽고 짝지음
+//       → 온보딩 목록 작품(lib/starterWorks.ts)만 겹치는 사람 → 그래도 남으면 랜덤
+//   (12/12: 목록 작품은 거의 모두가 겹쳐서 1단계에서 빼고, Claude에게 재료로만 넘긴 뒤 랜덤 직전에 쓴다)
 //   (12/12: 취향 태그 매칭을 없앴다. 태그가 너무 넓어서 거의 모두가 겹쳤다)
 //   Claude 부분은 pickTaste로 밖에서 받는다 (lib/match/taste.ts pickTastePairs). 그래서 이 파일은 DB · API를 모른다
 // 화면에는 매칭 종류를 보여 주지 않고, AI가 대화거리만 던져 준다 (lib/match/summary.ts). 종류는 나중에 반응 분석용으로 저장만 한다.
@@ -25,6 +27,7 @@ export type DailyInput = {
   ratings: RatingRow[]; // 평가가 있는 user_works
   posts: PostRow[]; // 글을 쓴 작품 (가산점)
   recentMatches: MatchRow[]; // 최근 7일 안에 매칭된 쌍 → 다른 상대가 아무도 없을 때만 다시 짝짓는다
+  starterWorkIds?: string[]; // 온보딩 목록 작품의 works.id → 이 작품들만 겹치는 쌍은 3단계에서 낮은 점수로
   blockedPairs?: MatchRow[]; // (남길 추가) 한쪽이 다른 쪽을 차단 중인 쌍 → 절대 짝짓지 않는다 (user_blocks)
 };
 
@@ -39,6 +42,7 @@ export type MatchPlan = {
   reasons: string[]; // 점수 근거 (dry run 확인용)
   ai_summary?: string | null; // 취향: 짝을 고를 때 Claude가 같이 써 준 대화거리 (있으면 따로 만들지 않는다)
   extra?: boolean; // 사람 수가 홀수라 남은 한 명을 위해 만든 두 번째 매칭
+  starter?: boolean; // 온보딩 목록 작품만 겹치는 쌍 (3단계)
 };
 
 /** 점수표. 지금은 "비슷한 사람"을 먼저 잇는다 (다른 관점은 작품별 게시판에서 볼 수 있으니까).
@@ -50,6 +54,7 @@ export const SCORE = {
   bothPosted: 1, // 그 작품에 둘 다 글을 썼다 → 이야기할 거리가 많다
   perExtraSharedWork: 0.5, // 같이 본 작품이 하나 더 있을 때마다
   taste: 1, // 취향: Claude가 고른 짝
+  starterFactor: 0.2, // 목록 작품만 겹치는 쌍은 위 작품 점수에 이걸 곱한다 (같은 평가 0.6 · 조금 다름 0.4 · 정반대 0.3, 랜덤보다는 높게)
   random: 0.1, // 겹치는 게 없는 두 사람
   recent: 0, // 최근 7일 안에 매칭된 쌍 (다른 방법이 없을 때만)
 };
@@ -57,7 +62,7 @@ export const SCORE = {
 /** 하루 매칭 계산. 묶음(pools)마다 한 사람당 1개씩 세 단계로 짝짓는다.
  *  1. 같은 작품을 본 쌍 (점수 높은 쌍부터)
  *  2. 남은 사람은 pickTaste(Claude)가 고른 취향 짝 (최근 7일 안에 만난 쌍 · 차단한 쌍은 버린다)
- *  3. 그래도 남은 사람은 랜덤
+ *  3. 그래도 남은 사람은 온보딩 목록 작품만 겹치는 쌍 → 없으면 랜덤
  *  사람 수가 홀수라 한 명이 남으면 그 사람은 이미 짝이 있는 사람과 한 번 더 묶는다 (그 상대는 오늘 2명).
  *  묶음에 혼자뿐이면 다음 묶음으로 넘겨서 거기서 짝을 찾는다. */
 export async function planDaily(input: DailyInput, pickTaste?: TastePicker): Promise<MatchPlan[]> {
@@ -72,14 +77,16 @@ export async function planDaily(input: DailyInput, pickTaste?: TastePicker): Pro
     const inPool = new Set(members);
     const candidates = all.filter((c) => inPool.has(c.user_a) && inPool.has(c.user_b));
 
-    // 1. 같은 작품
-    const byWork = selectPairs(candidates.filter((c) => c.work_id));
+    // 1. 같은 작품 (목록 작품 제외)
+    const byWork = selectPairs(candidates.filter((c) => c.work_id && !c.starter));
     // 2. 취향 (Claude)
     const afterWork = unpaired(members, byWork);
     const byTaste = afterWork.length >= 2 && pickTaste ? await tastePlans(afterWork, candidates, pickTaste) : [];
-    // 3. 랜덤
+    // 3. 목록 작품만 겹치는 쌍 → 4. 랜덤 (점수가 목록 > 랜덤이라 한 번에 고른다)
     const afterTaste = new Set(unpaired(afterWork, byTaste));
-    const byRandom = selectPairs(candidates.filter((c) => !c.work_id && afterTaste.has(c.user_a) && afterTaste.has(c.user_b)));
+    const byRandom = selectPairs(
+      candidates.filter((c) => (!c.work_id || c.starter) && afterTaste.has(c.user_a) && afterTaste.has(c.user_b)),
+    );
 
     const chosen = [...byWork, ...byTaste, ...byRandom];
     out.push(...chosen);
@@ -144,12 +151,26 @@ function unpaired(members: string[], chosen: MatchPlan[]): string[] {
   return members.filter((id) => !paired.has(id));
 }
 
-/** 모든 두 사람 쌍의 점수. 같은 작품 > 랜덤, 최근 매칭된 쌍은 0점 랜덤으로만 남긴다 (취향은 planDaily에서 따로) */
+/** 모든 두 사람 쌍의 점수. 같은 작품 > 목록 작품 > 랜덤, 최근 매칭된 쌍은 0점 랜덤으로만 남긴다 (취향은 planDaily에서 따로) */
 export function scoreAllPairs(input: DailyInput): MatchPlan[] {
   const people = [...new Set(input.pools.flat())];
   const blocked = new Set(input.recentMatches.map((m) => pairKey(m.user_a, m.user_b)));
   const never = new Set((input.blockedPairs ?? []).map((m) => pairKey(m.user_a, m.user_b)));
-  const work = new Map(scoreWorkPairs(input).map((c) => [pairKey(c.user_a, c.user_b), c]));
+  const starterIds = new Set(input.starterWorkIds ?? []);
+  const own = input.ratings.filter((r) => !starterIds.has(r.work_id));
+  const listed = input.ratings.filter((r) => starterIds.has(r.work_id));
+  const work = new Map(scoreWorkPairs({ ratings: own, posts: input.posts }).map((c) => [pairKey(c.user_a, c.user_b), c]));
+  const starter = new Map(
+    scoreWorkPairs({ ratings: listed, posts: input.posts }).map((c) => [
+      pairKey(c.user_a, c.user_b),
+      {
+        ...c,
+        starter: true,
+        score: Math.round(c.score * SCORE.starterFactor * 100) / 100,
+        reasons: [`목록 작품만 겹침 ×${SCORE.starterFactor}`, ...c.reasons],
+      },
+    ]),
+  );
 
   const out: MatchPlan[] = [];
   for (let i = 0; i < people.length; i++) {
@@ -161,7 +182,7 @@ export function scoreAllPairs(input: DailyInput): MatchPlan[] {
         out.push(randomPlan(a, b, SCORE.recent, "최근 7일 안에 매칭된 쌍 (다른 상대가 없을 때만)"));
         continue;
       }
-      out.push(work.get(key) ?? randomPlan(a, b, SCORE.random, "겹치는 작품 없음"));
+      out.push(work.get(key) ?? starter.get(key) ?? randomPlan(a, b, SCORE.random, "겹치는 작품 없음"));
     }
   }
   return out;
