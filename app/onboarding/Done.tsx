@@ -1,0 +1,61 @@
+"use client";
+// 온보딩 완료 화면 (담당: 준희, 12/12). 저장이 끝난 뒤 보여 주고, 그동안 환영 메일을 보낸다 (actions.ts sendWelcome).
+// 메일 결과에 따라 안내만 바꾼다: 보내는 중 / 보냄(스팸함 확인 부탁) / 실패(메일 얘기는 빼고 시작하기만)
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { sendWelcome } from "./actions";
+
+type MailStatus = "sending" | "sent" | "failed";
+
+export default function Done({ nickname }: { nickname: string }) {
+  const router = useRouter();
+  const [mail, setMail] = useState<MailStatus>("sending");
+
+  useEffect(() => {
+    let alive = true;
+    sendWelcome()
+      .then((r) => alive && setMail(r.ok ? "sent" : "failed"))
+      .catch(() => alive && setMail("failed"));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  return (
+    <div className="flex flex-1 flex-col">
+      <div className="flex-1 pt-16 text-center">
+        <p className="text-4xl">🎉</p>
+        <h1 className="mt-4 text-xl font-bold break-keep">{nickname}님, 준비가 끝났어요!</h1>
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">매일 오후 6시에 잘 맞는 대화 상대를 이어 드려요.</p>
+
+        {mail !== "failed" && (
+          <div className="mx-auto mt-8 max-w-xs rounded-xl bg-zinc-50 px-4 py-4 text-left text-sm leading-relaxed dark:bg-zinc-900">
+            {mail === "sending" ? (
+              <p className="text-zinc-500">환영 메일을 보내는 중…</p>
+            ) : (
+              <>
+                <p className="font-semibold">📮 가입한 이메일로 환영 메일을 보냈어요</p>
+                <p className="mt-1 text-zinc-600 dark:text-zinc-400">
+                  스팸함에 있다면 <b>&apos;스팸 아님&apos;</b>을 눌러 주세요. 매칭 알림을 놓치지 않을 수 있어요.
+                </p>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="sticky bottom-0 bg-background pt-3 pb-2">
+        <button
+          type="button"
+          onClick={() => {
+            router.replace("/");
+            router.refresh();
+          }}
+          className="w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background"
+        >
+          BINGO 시작하기
+        </button>
+      </div>
+    </div>
+  );
+}
