@@ -32,7 +32,7 @@ async function AdminMatches({ searchParams }: Pick<PageProps<"/admin/matches">, 
 
   return (
     <>
-      <BackHeader title="관리자 · 매칭" />
+      <BackHeader title="관리자 · 매칭" backHref="/admin" />
       <RunMatching />
 
       <div className="flex items-center justify-between px-4 pt-4">
