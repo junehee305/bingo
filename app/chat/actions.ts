@@ -2,6 +2,8 @@
 // 채팅 저장 (담당: 남길). Server Action: 화면에서 부르지만 서버에서 실행된다.
 // 본인 확인은 DB 보안 규칙(RLS)이 한 번 더 막아 준다: 내가 포함된 대화방만 만들기, 당사자만 메시지 전송, 내 차단 기록만 쓰기.
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { mailNewChat } from "@/lib/notifications/chatMail";
 import type { Message } from "@/lib/types";
 import { MESSAGE_MAX } from "./limits";
 import { createClient, findDirectMatchId, getMyId, getProfile, isBlocked } from "./queries";
@@ -34,7 +36,7 @@ export async function openDirectChat(partnerId: string): Promise<Result<{ matchI
 
 /** 메시지 보내기. id는 화면에서 미리 만든 것을 그대로 저장한다
  *  → 실시간으로 다시 들어온 내 메시지를 같은 id로 알아보고 두 번 붙지 않게 한다. */
-export async function sendMessage(id: string, matchId: string, content: string): Promise<Result<Message>> {
+export async function sendMessage(id: string, matchId: string, content: string, partnerInRoom = false): Promise<Result<Message>> {
   const text = content.trim();
   if (text.length < 1 || text.length > MESSAGE_MAX) return { ok: false, error: `메시지는 1-${MESSAGE_MAX}자로 보내 주세요.` };
 
@@ -55,7 +57,18 @@ export async function sendMessage(id: string, matchId: string, content: string):
     .insert({ id, match_id: matchId, sender_id: myId, content: text })
     .select(columns)
     .single<Message>();
-  if (data) return { ok: true, data };
+  if (data) {
+    // (준희 추가) 상대에게 새 채팅 메일: 응답을 먼저 보내고 뒤에서 처리 → 보내는 화면이 느려지지 않는다
+    // partnerInRoom: 상대가 지금 이 방 화면을 보고 있는지 (ChatRoom의 실시간 presence). 메일 폭탄 방지 규칙은 lib/notifications/chatMail.ts
+    after(async () => {
+      try {
+        await mailNewChat({ matchId, messageId: data.id, senderId: myId, content: data.content, createdAt: data.created_at, partnerInRoom });
+      } catch (e) {
+        console.error("[chat-mail]", e);
+      }
+    });
+    return { ok: true, data };
+  }
 
   // 다시 보내기인데 사실 지난번에 이미 저장됐던 경우(같은 id): 저장된 것을 그대로 쓴다
   if (error?.code === "23505") {
