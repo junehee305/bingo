@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import BackHeader from "@/components/BackHeader";
+import TrackEvent from "@/components/TrackEvent";
 import WorkCover from "@/components/WorkCover";
 import { WORK_TYPE_LABEL } from "@/lib/types";
 import LikeButton from "../LikeButton";
@@ -55,6 +56,9 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
           hasRating={!!post.author_rating}
           hasSpoiler={post.has_spoiler === true}
         />
+
+        {/* 행동 로그: 남의 글을 열었을 때만 (lib/events.ts) */}
+        {post.author_id !== myId && <TrackEvent name="post_viewed" properties={{ post_id: post.id }} />}
 
         {/* 좋아요 하트 + 숫자 (글 카드와 같은 버튼, 조금 크게) */}
         <div className="mt-4">

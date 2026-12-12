@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import ChatButton from "@/components/ChatButton";
+import TrackEvent from "@/components/TrackEvent";
 import WorkCover from "@/components/WorkCover";
 import { RATING_LABEL, type Rating } from "@/lib/types";
 import { getTodayMatches, type TodayMatch } from "./queries";
@@ -40,6 +41,8 @@ async function TodayMatches() {
 
   return (
     <>
+      {/* (남길 추가) 행동 로그: 매칭 화면을 봄 + 그때 보인 매칭 수 (매칭을 보고도 대화 안 한 사람 구분용, lib/events.ts) */}
+      <TrackEvent name="match_viewed" properties={{ match_count: matches.length }} />
       <header className="px-4 pt-6 pb-4">
         <p className="text-xs text-zinc-500">{dateFormat.format(new Date())}</p>
         <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
@@ -125,7 +128,7 @@ function MatchCard({ match }: { match: MatchItem }) {
       )}
 
       <div className="p-4">
-        <ChatButton matchId={match.id} />
+        <ChatButton matchId={match.id} from="match" />
       </div>
     </article>
   );

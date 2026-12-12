@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import BottomTab, { TabBar } from "@/components/BottomTab";
 import DevPresence from "@/components/DevPresence";
+import VisitTracker from "@/components/VisitTracker";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,6 +32,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="mx-auto min-h-screen max-w-md pb-16">{children}</div>
         <Suspense fallback={<TabBar />}>
           <BottomTab />
+        </Suspense>
+        {/* (남길 추가) 앱 방문 기록 app_visit: 사람당 1시간에 한 번, 리텐션 계산용 (components/VisitTracker.tsx, docs/METRICS.md) */}
+        {/* 지금 주소(usePathname)를 읽으므로 <Suspense> 안에 둔다 (밖에 두면 빌드 시 미리 그리기 오류) */}
+        <Suspense fallback={null}>
+          <VisitTracker />
         </Suspense>
         {/* 개발 중 배지: npm run dev에서만 보인다 (components/DevPresence.tsx) */}
         {process.env.NODE_ENV === "development" && <DevPresence />}
