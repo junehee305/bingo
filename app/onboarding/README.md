@@ -34,7 +34,8 @@
   - [x] `profiles` 업데이트: `nickname`, `preference`, `onboarded = true`
   - [x] `user_works` 저장: 2단계에서 평가한 작품 + 3단계에서 고른 작품 (`user_id` = 나, `work_id`, `rating`). 같은 작품이면 3단계 평가가 있을 때만 그걸로
   - [x] 저장 성공 → 완료 화면(`Done.tsx`) → "BINGO 시작하기"로 `/`(홈), 실패 → 안내 문구 + 다시 시도
-- [x] **환영 메일** (준희 12/12, `actions.ts` `sendWelcome` → `lib/notifications/welcome.ts`)
+- [x] **환영 메일** (준희 12/12, `POST /api/welcome` → `lib/notifications/welcome.ts`)
+  - Server Action으로 하면 로그인 쿠키가 갱신될 때 이 페이지가 다시 그려지면서 홈으로 넘어가 완료 화면이 사라져서 API로 뒀다
   - 완료 화면이 뜨면 가입한 이메일로 1통. 받는 주소는 서버가 로그인 계정에서 읽는다
   - 목적: 첫 메일을 스팸함에서 "스팸 아님"으로 빼 두게 해서 다음 알림 메일부터 받은편지함으로 가게
   - 완료 화면에 "환영 메일을 보냈어요. 스팸함에 있다면 '스팸 아님'…" 안내. 실패하면 메일 안내 없이 시작하기만
