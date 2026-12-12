@@ -4,12 +4,13 @@ import Link from "next/link";
 import BackHeader from "@/components/BackHeader";
 import { requireAdmin } from "@/lib/admin";
 import DailyBars from "./DailyBars";
-import { DAYS, getDashboard, type Member, type Metric } from "./queries";
+import { DAYS, getDashboard, type Member, type Metric, type Rate, type Retention } from "./queries";
 
 export const metadata: Metadata = { title: "관리자 · BINGO", robots: { index: false } };
 
 // 관리자 대시보드 (담당: 준희). 기능 명세: app/admin/README.md
-// 숫자(전체 · 오늘) + 최근 14일 일별 그래프, 가입자 목록(최신순). 매칭 목록 · AI 소개글은 /admin/matches
+// 재방문율(재방문 · D1 · D3 · D5) + 하루 접속자 그래프, 숫자(전체 · 오늘) + 최근 14일 일별 그래프,
+// 가입자 목록(최신순, 마지막 접속). 매칭 관리는 /admin/matches
 const joinedFormat = new Intl.DateTimeFormat("ko-KR", {
   year: "2-digit",
   month: "numeric",
@@ -32,7 +33,7 @@ export default function AdminPage() {
 
 async function Dashboard() {
   await requireAdmin();
-  const { metrics, members } = await getDashboard();
+  const { metrics, members, retention } = await getDashboard();
 
   return (
     <>
@@ -43,7 +44,9 @@ async function Dashboard() {
         매칭 관리 <span aria-hidden>→</span>
       </Link>
 
-      <section className="px-4 pt-6">
+      <RetentionSection retention={retention} />
+
+      <section className="px-4 pt-8">
         <h2 className="text-sm font-bold">최근 {DAYS}일 추이</h2>
         <p className="mt-0.5 text-xs leading-relaxed text-zinc-500">
           큰 숫자는 지금까지 쌓인 전체 개수, 막대 하나는 그날 새로 생긴 개수예요.
@@ -67,6 +70,51 @@ async function Dashboard() {
         </ul>
       </section>
     </>
+  );
+}
+
+/** 재방문: 비율 카드 4개 + 하루 접속자 막대 */
+function RetentionSection({ retention: r }: { retention: Retention }) {
+  return (
+    <section className="px-4 pt-6">
+      <h2 className="text-sm font-bold">재방문</h2>
+      <p className="mt-0.5 text-xs leading-relaxed text-zinc-500">
+        팀(관리자) · 테스트 계정은 빼고, 접속 기록이 쌓이기 시작한 날
+        {r.since ? ` (${Number(r.since.slice(5, 7))}월 ${Number(r.since.slice(8))}일)` : ""} 이후 가입한 {r.testers}명 기준이에요.
+        <br />
+        들어옴 = 그날 앱을 한 번이라도 엶 · 날짜는 한국 시간 자정 기준
+      </p>
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {r.rates.map((rate) => (
+          <RateCard key={rate.key} rate={rate} />
+        ))}
+      </div>
+      <div className="mt-3 rounded-xl border border-zinc-200 px-4 pt-3 pb-3 dark:border-zinc-800">
+        <p className="text-xs font-semibold">하루 접속자 수</p>
+        <p className="text-[11px] text-zinc-500">그날 앱을 연 사람 (가입 시기 상관없이, 팀 · 테스트 계정 제외)</p>
+        <p className="mt-1 text-2xl font-bold tabular-nums">
+          {r.activeDaily[r.activeDaily.length - 1]?.count ?? 0}
+          <span className="ml-0.5 text-sm font-semibold">명</span>
+        </p>
+        <p className="mb-3 text-xs text-zinc-500">오늘</p>
+        <DailyBars label="하루 접속자 수" unit="명" daily={r.activeDaily} />
+      </div>
+    </section>
+  );
+}
+
+function RateCard({ rate: r }: { rate: Rate }) {
+  const pct = r.of > 0 ? Math.round((100 * r.count) / r.of) : null;
+  return (
+    <div className="rounded-xl border border-zinc-200 px-3 py-3 dark:border-zinc-800">
+      <p className="text-xs font-semibold">{r.label}</p>
+      <p className="mt-1 text-2xl font-bold tabular-nums">
+        {pct === null ? "–" : pct}
+        {pct !== null && <span className="ml-0.5 text-sm font-semibold">%</span>}
+      </p>
+      <p className="text-xs text-zinc-500 tabular-nums">{r.of > 0 ? `${r.of}명 중 ${r.count}명` : "아직 셀 사람이 없어요"}</p>
+      <p className="mt-1 text-[11px] leading-snug break-keep text-zinc-500">{r.note}</p>
+    </div>
   );
 }
 
@@ -104,6 +152,7 @@ function MemberRow({ member: m }: { member: Member }) {
             "닉네임 없음"
           )}
           {!m.onboarded && " · 온보딩 안 함"}
+          {m.last_visit_at && ` · 마지막 접속 ${joinedFormat.format(new Date(m.last_visit_at))}`}
         </p>
       </div>
       <time dateTime={m.created_at} className="shrink-0 text-xs text-zinc-500 tabular-nums">
