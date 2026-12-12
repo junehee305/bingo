@@ -12,6 +12,7 @@ import PullToRefresh from "../PullToRefresh";
 import CommentForm from "./CommentForm";
 import CommentItem from "./CommentItem";
 import PostBody from "./PostBody";
+import { ReplyProvider } from "./ReplyContext";
 
 // 글 상세 + 댓글 (담당: 남길). 기능 명세: app/board/README.md
 // 주소의 postId와 DB 조회(로그인 쿠키)는 요청 때 정해지므로 <Suspense> 안에서 읽는다 (cacheComponents 규칙)
@@ -22,7 +23,10 @@ export default function PostDetailPage({ params }: PageProps<"/board/[postId]">)
       {/* 아래로 당겨서 새로고침 + 다른 탭에 갔다 오면 새 댓글 불러오기 */}
       <PullToRefresh>
         <Suspense fallback={<PostSkeleton />}>
-          <PostDetail params={params} />
+          {/* 댓글의 "답글 달기"와 하단 입력창이 "누구에게 답글 중인지"를 같이 본다 */}
+          <ReplyProvider>
+            <PostDetail params={params} />
+          </ReplyProvider>
         </Suspense>
       </PullToRefresh>
     </main>
@@ -36,6 +40,8 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
 
   const [comments, myId] = await Promise.all([getComments(postId), getMyId()]);
   const { author, work } = post;
+  // 댓글 수: 지워진 댓글("삭제된 댓글이에요")은 빼고 답글은 넣는다 (글 카드의 댓글 수와 같게)
+  const commentCount = comments.reduce((n, c) => n + (c.deleted_at ? 0 : 1) + c.replies.length, 0);
 
   return (
     // 아래 여백: 하단 고정 댓글 입력창에 마지막 댓글이 가려지지 않게
@@ -89,18 +95,13 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
       {/* 댓글 */}
       <section className="border-t-8 border-zinc-100 dark:border-zinc-900" aria-label="댓글">
         <h2 className="px-4 pt-4 pb-1 text-sm font-semibold">
-          댓글 <span className="text-zinc-500">{comments.length}</span>
+          댓글 <span className="text-zinc-500">{commentCount}</span>
         </h2>
 
         {comments.length > 0 ? (
           <ul>
-            {comments.map((comment) => (
-              <CommentItem
-                key={comment.id}
-                comment={comment}
-                isPostAuthor={comment.author_id === post.author_id}
-                isMine={comment.author_id === myId}
-              />
+            {comments.map((thread) => (
+              <CommentItem key={thread.id} thread={thread} postAuthorId={post.author_id} myId={myId} />
             ))}
           </ul>
         ) : (

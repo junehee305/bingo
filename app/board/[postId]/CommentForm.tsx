@@ -3,10 +3,12 @@
 // 하단 탭(components/BottomTab, 준희)은 건드리지 않고, 탭 높이(약 45px)만큼 띄워서 붙인다.
 // → 하단 탭 높이가 바뀌면 아래 TAB_HEIGHT도 같이 바꿔야 한다.
 // (하연 추가) 입력을 시작하면 입력칸 위에 "스포일러 포함" 체크가 나온다 → comments.has_spoiler
-import { useRef, useState, useTransition, type FormEvent } from "react";
+// (남길 추가) 댓글의 "답글 달기"를 누르면 답글 모드: 입력칸 위에 "○○님에게 답글 남기는 중 ✕", 입력칸에 바로 커서가 간다
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { createComment } from "../actions";
 import { COMMENT_MAX } from "../limits";
 import SpoilerCheckbox, { SPOILER_HINT } from "../SpoilerCheckbox";
+import { useReply } from "./ReplyContext";
 
 const TAB_HEIGHT = 45; // px
 const MAX_HEIGHT = 96; // 입력칸이 늘어나는 최대 높이 (약 4줄)
@@ -17,6 +19,12 @@ export default function CommentForm({ postId }: { postId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, startSubmit] = useTransition();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { target, setTarget } = useReply();
+
+  // 답글 달기를 누르면 바로 입력할 수 있게 입력칸으로 (휴대폰은 키보드가 올라온다)
+  useEffect(() => {
+    if (target) textareaRef.current?.focus();
+  }, [target]);
 
   const length = content.trim().length;
   const canSubmit = length >= 1 && content.length <= COMMENT_MAX && !submitting;
@@ -34,13 +42,14 @@ export default function CommentForm({ postId }: { postId: string }) {
     if (!canSubmit) return;
     setError(null);
     startSubmit(async () => {
-      const result = await createComment(postId, content, hasSpoiler);
+      const result = await createComment(postId, content, hasSpoiler, target?.commentId ?? null);
       if (!result.ok) {
         setError(result.error);
         return;
       }
       setContent("");
       setHasSpoiler(false);
+      setTarget(null);
       requestAnimationFrame(resize);
     });
   }
@@ -62,6 +71,25 @@ export default function CommentForm({ postId }: { postId: string }) {
             {content.length.toLocaleString()} / {COMMENT_MAX.toLocaleString()}자
           </p>
         )}
+        {/* 답글 모드: 누구에게 답글 중인지 + ✕로 일반 댓글로 돌아가기 */}
+        {target && (
+          <div className="flex items-center justify-between pb-1.5 text-xs text-zinc-500">
+            <span className="min-w-0 truncate">
+              <span className="font-semibold text-foreground">{target.nickname}</span>님에게 답글 남기는 중
+            </span>
+            <button
+              type="button"
+              onClick={() => setTarget(null)}
+              disabled={submitting}
+              aria-label="답글 취소"
+              className="-my-1.5 -mr-1.5 shrink-0 rounded-full p-1.5 hover:text-foreground"
+            >
+              <svg viewBox="0 0 24 24" width={14} height={14} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            </button>
+          </div>
+        )}
         {/* 입력을 시작했을 때만 보여서 평소에는 입력창이 크게 차지하지 않게 */}
         {(content.length > 0 || hasSpoiler) && (
           <div className="flex items-center justify-between pb-1.5">
@@ -79,8 +107,8 @@ export default function CommentForm({ postId }: { postId: string }) {
             }}
             rows={1}
             disabled={submitting}
-            placeholder="생각을 남겨 보세요"
-            aria-label="댓글 입력"
+            placeholder={target ? "답글을 남겨 보세요" : "생각을 남겨 보세요"}
+            aria-label={target ? "답글 입력" : "댓글 입력"}
             className="min-w-0 flex-1 resize-none rounded-2xl border border-zinc-300 bg-transparent px-3 py-2 text-sm leading-5 outline-none focus:border-foreground dark:border-zinc-700"
             style={{ maxHeight: MAX_HEIGHT }}
           />

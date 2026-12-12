@@ -44,6 +44,8 @@ export type Comment = {
   content: string;
   created_at: string;
   has_spoiler?: boolean; // (하연 추가) 댓글 쓴 사람이 체크한 "스포일러 포함". 조회에 안 넣었으면 없음
+  parent_id?: string | null; // (남길 추가) 답글이면 원댓글 id (답글은 한 단계만). 일반 댓글은 null
+  deleted_at?: string | null; // (남길 추가) 답글이 달린 댓글을 지우면 줄은 남고 이 시각이 채워진다 → "삭제된 댓글이에요"
 };
 
 export type Match = {
@@ -86,7 +88,7 @@ export type UserBlock = {
 
 /** (하연 추가) 앱 안 알림. DB 트리거가 만들고, 조회 · 읽음 표시는 받는 본인만 (supabase/migrations/20261211_hayeon_notifications.sql)
  *  comment: 내 글에 댓글 / favorite_post: 즐겨찾기한 작품에 새 글 / match: 오늘의 매칭 / chat: 대화방 첫 메시지 */
-export type NotificationType = "comment" | "favorite_post" | "match" | "chat";
+export type NotificationType = "comment" | "favorite_post" | "match" | "chat" | "reply"; // reply: 내 댓글에 답글 (남길 추가)
 
 export type Notification = {
   id: string;

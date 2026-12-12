@@ -61,6 +61,7 @@ export async function getPostsByAuthor(authorId: string): Promise<PostWithRelati
     .from("posts")
     .select("id, author_id, work_id, content, created_at, has_spoiler, author:profiles(*), work:works(id, title, creator, type, cover_url), comments(count), post_likes(count)")
     .eq("author_id", authorId)
+    .is("comments.deleted_at", null) // (남길 추가) 댓글 수에서 "삭제된 댓글" 빼기 (게시판과 같게)
     .order("created_at", { ascending: false });
   if (error || !data) return [];
 
