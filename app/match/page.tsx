@@ -8,7 +8,6 @@ import WorkCover from "@/components/WorkCover";
 import { startOfMatchDayKST } from "@/lib/match/time";
 import { RATING_LABEL, type Rating } from "@/lib/types";
 import { getTodayMatches, type TodayMatch } from "./queries";
-import DevMatchTools from "./DevMatchTools";
 
 export const metadata: Metadata = { title: "오늘의 매칭 · BINGO" };
 
@@ -26,9 +25,6 @@ export default function MatchPage() {
       <Suspense fallback={<MatchSkeleton />}>
         <TodayMatches />
       </Suspense>
-
-      {/* 테스트용: 로컬 개발 서버에서만 (배포 사이트에는 안 보임) */}
-      {process.env.NODE_ENV !== "production" && <DevMatchTools />}
     </main>
   );
 }

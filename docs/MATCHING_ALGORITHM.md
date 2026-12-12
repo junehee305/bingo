@@ -100,7 +100,7 @@
 | `app/api/match/route.ts` | Cron이 부르는 주소 (`lib/match/daily.ts` 실행) |
 | `vercel.json` | Cron 일정: `0 9 * * *` (UTC 9시 = KST 오후 6시) |
 | `app/match/page.tsx`, `queries.ts` | 오늘의 매칭 화면 |
-| `app/match/actions.ts`, `DevMatchTools.tsx` | 로컬 테스트 도구 |
+| `app/admin/matches/ownerActions.ts`, `OwnerMatchTools.tsx` | 테스트 도구 (관리자 매칭 화면, 준희 계정만) |
 
 점수를 바꾸고 싶으면 `engine.ts`의 `SCORE`만 고치면 된다.
 

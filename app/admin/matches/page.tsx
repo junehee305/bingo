@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import BackHeader from "@/components/BackHeader";
-import { requireAdmin } from "@/lib/admin";
+import { getOwnerId, requireAdmin } from "@/lib/admin";
 import { TYPE_LABEL } from "./labels";
 import { getMatchesOfDay, type AdminMatch } from "./queries";
+import OwnerMatchTools from "./OwnerMatchTools";
 import RunMatching from "./RunMatching";
 
 export const metadata: Metadata = { title: "관리자 · BINGO", robots: { index: false } };
@@ -26,6 +27,7 @@ export default function AdminMatchesPage({ searchParams }: PageProps<"/admin/mat
 
 async function AdminMatches({ searchParams }: Pick<PageProps<"/admin/matches">, "searchParams">) {
   await requireAdmin();
+  const ownerId = await getOwnerId();
   const { day: asked } = await searchParams;
   const { day, prevDay, nextDay, matches, unmatched, matchedPeople } = await getMatchesOfDay(typeof asked === "string" ? asked : undefined);
   const started = matches.filter((m) => m.message_count > 0).length;
@@ -90,6 +92,13 @@ async function AdminMatches({ searchParams }: Pick<PageProps<"/admin/matches">, 
         </ul>
       ) : (
         <p className="px-4 py-16 text-center text-sm text-zinc-500">이 날 만든 매칭이 없어요.</p>
+      )}
+
+      {/* 테스트 도구: 준희 계정에만 (다음 날로 넘기기 · 전체 매칭 기록 삭제). 실수로 누르지 않게 화면 맨 아래 */}
+      {ownerId && (
+        <div className="mt-8 pb-6">
+          <OwnerMatchTools />
+        </div>
       )}
     </>
   );

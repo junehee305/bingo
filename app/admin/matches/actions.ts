@@ -4,8 +4,8 @@ import { refresh } from "next/cache";
 import { getAdminId } from "@/lib/admin";
 import { pairAllAdmins } from "@/lib/match/adminPairs";
 import { runDailyMatching, type DailyResult } from "@/lib/match/daily";
-import { sendDailyDigest, type DigestResult } from "@/lib/notifications/digest";
-import { SITE_URL } from "@/lib/siteUrl";
+import type { DigestResult } from "@/lib/notifications/digest";
+import { mailNewlyMatched } from "./mail";
 
 type Failed = { ok: false; error: string };
 /** mail: 새로 매칭된 사람에게 보낸 알림 메일 결과. 메일만 실패하면 mailError (매칭은 이미 저장됨) */
@@ -39,17 +39,6 @@ export async function pairAdminsNow(): Promise<
   } catch (e) {
     console.error("[admin/matches] 관리자끼리 매칭", e);
     return { ok: false, error: "관리자끼리 매칭하지 못했어요. 잠시 후 다시 시도해 주세요." };
-  }
-}
-
-/** 새로 매칭된 사람에게만 알림 메일. 메일만 실패하면 mailError (매칭은 이미 저장됨) */
-async function mailNewlyMatched(userIds: string[]): Promise<{ mail?: DigestResult; mailError?: string }> {
-  if (userIds.length === 0) return {};
-  try {
-    return { mail: await sendDailyDigest(SITE_URL, { onlyUsers: userIds }) };
-  } catch (e) {
-    console.error("[admin/matches] 알림 메일", e);
-    return { mailError: "매칭은 만들었지만 알림 메일을 보내지 못했어요. 오후 6시 알림 메일 때 다시 보내요." };
   }
 }
 
