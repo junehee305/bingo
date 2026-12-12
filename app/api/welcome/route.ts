@@ -3,13 +3,13 @@
 // 서버에서 다시 그리는데, 온보딩을 마친 사람은 /onboarding에서 홈으로 보내져서 완료 화면이 사라졌다.
 // 받는 주소는 브라우저가 보낸 값이 아니라 서버가 확인한 로그인 계정의 이메일만 쓴다.
 // 온보딩을 마친, 가입 하루 안 된 계정만 보낸다 (반복 발송 방지). 테스트 계정(example.com)은 보내지 않는다.
-import type { NextRequest } from "next/server";
 import { sendWelcomeMail } from "@/lib/notifications/welcome";
 import { createClient } from "@/lib/supabase/server";
+import { SITE_URL } from "@/lib/siteUrl";
 
 const NEW_ACCOUNT_MS = 24 * 60 * 60 * 1000;
 
-export async function POST(request: NextRequest) {
+export async function POST() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    await sendWelcomeMail({ to: email, nickname: profile.nickname ?? "회원", siteUrl: request.nextUrl.origin });
+    await sendWelcomeMail({ to: email, nickname: profile.nickname ?? "회원", siteUrl: SITE_URL });
     return Response.json({ ok: true });
   } catch (e) {
     console.error("[api/welcome] 환영 메일 실패:", e instanceof Error ? e.message : e);
