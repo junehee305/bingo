@@ -3,6 +3,7 @@
 // 1. 대상: 온보딩을 끝낸 사람. 최근 5일 안에 접속한 사람끼리 먼저, 그 외(5일 넘게 안 들어온 사람)는 그 사람들끼리
 // 2. 계산: lib/match/engine.ts planDaily (같은 작품 → Claude 취향 짝짓기 → 랜덤, 서로 추천, 홀수면 한 명은 2개)
 // 3. 대화거리: lib/match/summary.ts (취향 짝은 짝지을 때 Claude가 같이 써 준다)
+import { STARTER_WORKS } from "@/lib/starterWorks";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { planDaily, scoreWorkPairs, type DailyInput, type MatchPlan } from "./engine";
 import { summarizeMatch } from "./summary";
@@ -12,8 +13,8 @@ import { daysAgo, startOfMatchDayKST } from "./time";
 /** 같은 쌍을 다시 매칭하지 않는 기간 (일). 다른 상대가 아무도 없으면 예외로 다시 묶는다 */
 const REMATCH_AFTER_DAYS = 7;
 /** 취향 짝짓기 때 Claude에게 보여 줄 좋아한 · 별로였던 작품 수 */
-const TASTE_LIKED = 5;
-const TASTE_DISLIKED = 3;
+const TASTE_LIKED = 8;
+const TASTE_DISLIKED = 5;
 /** 이 기간 안에 접속한 사람끼리 먼저 매칭한다 (일) */
 const ACTIVE_DAYS = 5;
 /** AI 매칭 종류 (direct = 프로필에서 대화 신청은 제외) */
@@ -55,6 +56,7 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
     posts: posts.data!,
     recentMatches: recent.data!,
     blockedPairs,
+    starterWorkIds: await loadStarterWorkIds(),
   };
   const tasteInputs = await loadTasteInputs(tasteCards, ratings.data!).catch((e) => {
     console.warn("[match] 취향 재료를 읽지 못해서 취향 짝짓기를 건너뛰어요:", e instanceof Error ? e.message : e);
@@ -122,11 +124,27 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
       inactiveUsers: inactive.length,
       tasteCards: tasteCards.length,
       tastePairs: plans.filter((p) => p.match_type === "taste").length,
+      starterPairs: plans.filter((p) => p.starter).length,
       workPairs: scoreWorkPairs(input).length,
       recentMatchedPairs: input.recentMatches.length,
     },
     matches: rows.map(({ plan, ai_summary }) => describe(plan, ai_summary, nickname, title)),
   };
+}
+
+/** 온보딩 목록 작품(lib/starterWorks.ts)의 works.id. 못 읽으면 빈 목록 → 목록 작품도 보통 작품처럼 친다 */
+async function loadStarterWorkIds(): Promise<string[]> {
+  const { data, error } = await createAdminClient()
+    .from("works")
+    .select("id, source, external_id")
+    .in("external_id", STARTER_WORKS.map((w) => w.external_id));
+  if (error) {
+    console.warn("[match] 목록 작품을 읽지 못했어요:", error.message);
+    return [];
+  }
+  return (data as { id: string; source: string; external_id: string }[])
+    .filter((w) => STARTER_WORKS.some((s) => s.source === w.source && s.external_id === w.external_id))
+    .map((w) => w.id);
 }
 
 /** 취향 짝짓기 재료: 카드가 있는 사람마다 좋아한 · 별로였던 작품 제목 (최근 평가 순서) */
