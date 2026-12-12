@@ -7,7 +7,8 @@ import ChatButton from "@/components/ChatButton";
 import PostCard from "@/components/PostCard";
 import { getDummyChatIdWith } from "@/lib/dummy";
 import { MyProfilePhoto } from "./AvatarPicker";
-import { getPostsByAuthor, getProfile, getWatched } from "./data";
+import { getFollowStats, getPostsByAuthor, getProfile, getWatched } from "./data";
+import FollowButton from "./FollowButton";
 import ProfilePhoto from "./ProfilePhoto";
 import TmdbAttribution from "./TmdbAttribution";
 import WatchedWorks from "./WatchedWorks";
@@ -16,10 +17,11 @@ type Props = { userId: string; meId: string };
 
 export default async function ProfileView({ userId, meId }: Props) {
   const isMe = userId === meId;
-  const [profile, watched, posts] = await Promise.all([
+  const [profile, watched, posts, follow] = await Promise.all([
     getProfile(userId),
     getWatched(userId),
     getPostsByAuthor(userId),
+    getFollowStats(userId, meId), // (남길 추가) 팔로워 · 팔로잉 수, 내가 팔로우 중인지
   ]);
   if (!profile) notFound();
 
@@ -40,12 +42,27 @@ export default async function ProfileView({ userId, meId }: Props) {
           ) : (
             <ProfilePhoto src={profile.avatar_url} size={64} label={name} />
           )}
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h2 className="truncate text-xl font-bold">{name}</h2>
+            {/* (남길 변경) 닉네임 아래는 팔로워 · 팔로잉 수 (누르면 목록), 작품 · 게시글 수는 오른쪽 숫자 칸으로 옮김 */}
             <p className="mt-0.5 text-xs text-zinc-500">
-              작품 {watched.length} · 게시글 {posts.length}
+              <Link href={`/profile/${profile.id}/followers`}>팔로워 {follow.followers}</Link>
+              {" · "}
+              <Link href={`/profile/${profile.id}/following`}>팔로잉 {follow.following}</Link>
             </p>
           </div>
+          {/* (남길 추가) 오른쪽 빈 곳: 작품 · 게시글 수를 큰 숫자 + 작은 이름표로 (인스타 프로필 숫자 칸처럼).
+              dl 규칙상 이름표(dt)를 먼저 쓰고 flex-col-reverse로 숫자를 위에 보인다 */}
+          <dl className="flex shrink-0 gap-5 text-center">
+            <div className="flex min-w-10 flex-col-reverse">
+              <dt className="text-xs text-zinc-500">작품</dt>
+              <dd className="text-lg leading-6 font-bold tabular-nums">{watched.length}</dd>
+            </div>
+            <div className="flex min-w-10 flex-col-reverse">
+              <dt className="text-xs text-zinc-500">게시글</dt>
+              <dd className="text-lg leading-6 font-bold tabular-nums">{posts.length}</dd>
+            </div>
+          </dl>
         </div>
 
         {profile.preference ? (
@@ -70,7 +87,15 @@ export default async function ProfileView({ userId, meId }: Props) {
             </Link>
           ) : (
             // 채팅 DB 연결 전이라 대화방 id는 더미 규칙을 쓴다 (남길·준희 작업)
-            <ChatButton matchId={getDummyChatIdWith(meId, profile.id)} />
+            // (남길 추가) 팔로우 버튼을 왼쪽에 같은 너비 · 높이로
+            <div className="flex gap-2">
+              <div className="flex-1">
+                <FollowButton userId={profile.id} following={follow.followedByMe} />
+              </div>
+              <div className="flex-1">
+                <ChatButton matchId={getDummyChatIdWith(meId, profile.id)} />
+              </div>
+            </div>
           )}
         </div>
       </section>
