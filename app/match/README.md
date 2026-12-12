@@ -7,7 +7,7 @@
 | 주소 | 파일 | 설명 |
 |---|---|---|
 | `/match` | `app/match/page.tsx` | 오늘의 매칭 카드 (보통 1개, 사람 수가 홀수인 날은 한 사람이 2개) |
-| (로컬 전용) | `app/match/DevMatchTools.tsx`, `actions.ts` | 테스트 도구: "다음 날 오후 6시로 넘기기", "전체 매칭 기록 삭제" |
+| (준희 계정 전용) | `app/admin/matches/OwnerMatchTools.tsx`, `ownerActions.ts` | 테스트 도구: "다음 날 오후 6시로 넘기기", "전체 매칭 기록 삭제" (관리자 매칭 화면으로 옮김) |
 
 매칭을 만드는 쪽은 [app/api/match/README.md](../api/match/README.md) 참고.
 

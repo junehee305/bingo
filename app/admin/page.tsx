@@ -38,9 +38,9 @@ async function Dashboard() {
     <>
       <Link
         href="/admin/matches"
-        className="mx-4 mt-4 flex items-center justify-between rounded-xl border border-zinc-200 px-4 py-3 text-sm font-semibold dark:border-zinc-800"
+        className="mx-4 mt-4 flex items-center justify-between rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
       >
-        매칭 목록 · AI 소개글 보기 <span aria-hidden>→</span>
+        매칭 관리 <span aria-hidden>→</span>
       </Link>
 
       <section className="px-4 pt-6">

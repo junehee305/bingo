@@ -22,6 +22,15 @@ export const getAdminId = cache(async (): Promise<string | null> => {
   return data ? myId : null;
 });
 
+/** 준희 계정 id. 배포 DB의 매칭을 통째로 바꾸는 테스트 도구는 이 계정에만 보인다 (이메일은 공개 저장소라 id로 적는다) */
+const OWNER_ID = "d157e981-092e-40cd-9ca5-e74d4c0ad9b0";
+
+/** 로그인한 사람이 관리자이면서 준희 계정이면 그 id, 아니면 null */
+export async function getOwnerId(): Promise<string | null> {
+  const id = await getAdminId();
+  return id === OWNER_ID ? id : null;
+}
+
 /** 화면용: 관리자가 아니면 "없는 페이지"로 보낸다 */
 export async function requireAdmin(): Promise<string> {
   const id = await getAdminId();
