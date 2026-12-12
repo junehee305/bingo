@@ -22,6 +22,8 @@ export const AI_MATCH_TYPES = ["common", "different", "taste", "random"];
 
 export type DailyResult = {
   count: number;
+  /** 이번에 새로 매칭된 사람 id (저장한 경우 알림 메일 보낼 대상, 겹침 없음) */
+  matchedUserIds: string[];
   stats: Record<string, number>;
   matches: ReturnType<typeof describe>[];
 };
@@ -116,6 +118,7 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
 
   return {
     count: rows.length,
+    matchedUserIds: [...new Set(rows.flatMap(({ plan }) => [plan.user_a, plan.user_b]))],
     stats: {
       people: people.length,
       onboarded: people.filter((p) => p.onboarded).length,

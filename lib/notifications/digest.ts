@@ -20,13 +20,22 @@ type Row = Pick<Notification, "id" | "user_id" | "type" | "post_id" | "match_id"
   post: { work: { title: string } | null } | null;
 };
 
-export async function sendDailyDigest(origin: string, { dry = false } = {}): Promise<DigestResult> {
+/**
+ * onlyUsers: 이 사람들에게만 보낸다 (준희 추가: 관리자 "지금 매칭 돌리기"로 새로 매칭된 사람에게 바로 알릴 때).
+ *            그 사람의 다른 읽지 않은 알림도 같은 메일에 같이 담고, 보낸 알림은 emailed_at이 채워져 오후 6시에 또 가지 않는다.
+ */
+export async function sendDailyDigest(
+  origin: string,
+  { dry = false, onlyUsers }: { dry?: boolean; onlyUsers?: string[] } = {},
+): Promise<DigestResult> {
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
   if (!user || !pass) throw new Error("GMAIL_USER · GMAIL_APP_PASSWORD가 설정되지 않았어요 (.env.local · Vercel 환경 변수)");
 
+  if (onlyUsers && onlyUsers.length === 0) return { users: 0, sent: 0, skipped: 0, failed: 0 };
+
   const supabase = createAdminClient();
-  const { data, error } = await supabase
+  let query = supabase
     .from("notifications")
     .select(
       `id, user_id, type, post_id, match_id, created_at,
@@ -34,7 +43,9 @@ export async function sendDailyDigest(origin: string, { dry = false } = {}): Pro
       post:posts(work:works(title))`,
     )
     .is("read_at", null)
-    .is("emailed_at", null)
+    .is("emailed_at", null);
+  if (onlyUsers) query = query.in("user_id", onlyUsers);
+  const { data, error } = await query
     .order("created_at", { ascending: false })
     .overrideTypes<Row[], { merge: false }>();
   if (error) throw error;
