@@ -33,7 +33,12 @@
 - [x] **완료 저장** (마지막에 한 번에)
   - [x] `profiles` 업데이트: `nickname`, `preference`, `onboarded = true`
   - [x] `user_works` 저장: 2단계에서 평가한 작품 + 3단계에서 고른 작품 (`user_id` = 나, `work_id`, `rating`). 같은 작품이면 3단계 평가가 있을 때만 그걸로
-  - [x] 저장 성공 → `/`(홈)로 이동, 실패 → 안내 문구 + 다시 시도
+  - [x] 저장 성공 → 완료 화면(`Done.tsx`) → "BINGO 시작하기"로 `/`(홈), 실패 → 안내 문구 + 다시 시도
+- [x] **환영 메일** (준희 12/12, `actions.ts` `sendWelcome` → `lib/notifications/welcome.ts`)
+  - 완료 화면이 뜨면 가입한 이메일로 1통. 받는 주소는 서버가 로그인 계정에서 읽는다
+  - 목적: 첫 메일을 스팸함에서 "스팸 아님"으로 빼 두게 해서 다음 알림 메일부터 받은편지함으로 가게
+  - 완료 화면에 "환영 메일을 보냈어요. 스팸함에 있다면 '스팸 아님'…" 안내. 실패하면 메일 안내 없이 시작하기만
+  - 가입한 지 하루 안 된 계정만 보낸다 (반복 발송 방지), 테스트 계정(example.com)은 안 보낸다
 - [x] 이미 온보딩을 끝낸 사람(`onboarded = true`)이 들어오면 `/`(홈)로 보내기
 
 ### 정할 것 (하연이 결정)
@@ -43,6 +48,7 @@
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기: `profiles.nickname` (중복 확인), `profiles.onboarded`, `works` (2단계 목록 작품)
 - 쓰기:
+  - 환영 메일 (Gmail, `GMAIL_USER` · `GMAIL_APP_PASSWORD`)
   - `profiles.nickname`, `profiles.preference`, `profiles.onboarded`
   - `user_works.user_id`, `user_works.work_id`, `user_works.rating`
   - `works` (2단계 목록 작품이 아직 없을 때만)
