@@ -26,8 +26,6 @@ export default function MatchPage() {
         <TodayMatches />
       </Suspense>
 
-      <p className="px-4 pb-6 text-center text-[11px] text-zinc-400">매칭은 매일 오후 6시에 새로 도착해요.</p>
-
       {/* 테스트용: 로컬 개발 서버에서만 (배포 사이트에는 안 보임) */}
       {process.env.NODE_ENV !== "production" && <DevMatchTools />}
     </main>
@@ -58,7 +56,10 @@ async function TodayMatches() {
       ) : (
         <div className="px-4 py-16 text-center">
           <p className="text-sm font-semibold">오늘의 매칭을 준비 중이에요</p>
-          <p className="mt-1 text-xs text-zinc-500">매일 오후 6시에 도착해요. 감상한 작품을 등록하면 더 잘 맞는 분을 찾아 드려요.</p>
+          <p className="mt-1 text-xs text-zinc-500">매일 오후 6시에 도착해요.</p>
+          <p className="mt-3 text-xs font-semibold break-keep text-rose-800 dark:text-rose-300">
+            감상한 작품을 많이 등록할수록 더 잘 맞는 분을 찾아 드려요.
+          </p>
         </div>
       )}
     </>
