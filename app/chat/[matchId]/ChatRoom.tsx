@@ -57,6 +57,8 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
   }
   const [text, setText] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  // (준희 추가) 상대가 지금 이 방 화면을 보고 있는지 (실시간 presence). 보고 있으면 새 채팅 메일을 보내지 않는다
+  const partnerHereRef = useRef(false);
 
   // 새 메시지가 붙으면 맨 아래로
   useEffect(() => {
@@ -79,8 +81,12 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
       // 로그인 정보를 실시간 서버에 먼저 넘긴다. 이게 없으면 보안 규칙이 "비로그인"으로 보고 메시지를 안 보내 준다
       await supabase.realtime.setAuth();
       if (closed) return;
+      // (준희 추가) presence: 방 화면이 보이는 동안만 "이 방에 있음"으로 표시한다 (앱을 내리거나 나가면 바로 빠짐)
       channel = supabase
-        .channel(`chat:${matchId}`)
+        .channel(`chat:${matchId}`, { config: { presence: { key: meId } } })
+        .on("presence", { event: "sync" }, () => {
+          partnerHereRef.current = !!channel && partner.id in channel.presenceState();
+        })
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "messages", filter: `match_id=eq.${matchId}` },
@@ -88,6 +94,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
         )
         .subscribe(async (status) => {
           if (status !== "SUBSCRIBED") return;
+          if (document.visibilityState === "visible") void channel?.track({});
           // 듣기 시작한 뒤 최근 메시지를 한 번 더 받아 합친다.
           // 다른 화면에 갔다 돌아오면 Next.js가 이 화면을 지우지 않고 숨겨 뒀다가 그대로 다시 보여 주므로,
           // 자리를 비운 사이에 온 메시지는 이렇게 채워야 보인다.
@@ -102,15 +109,23 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
         });
     })();
 
+    // 화면을 내리면 방에서 빠지고, 다시 보이면 들어온다
+    const onVisibility = () => {
+      if (!channel) return;
+      void (document.visibilityState === "visible" ? channel.track({}) : channel.untrack());
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       closed = true;
+      document.removeEventListener("visibilitychange", onVisibility);
       if (channel) supabase.removeChannel(channel);
     };
-  }, [matchId]);
+  }, [matchId, meId, partner.id]);
 
   async function deliver(msg: ChatMessage) {
     setMessages((prev) => upsert(prev, { ...msg, status: "sending" }));
-    const result = await sendMessage(msg.id, matchId, msg.content);
+    const result = await sendMessage(msg.id, matchId, msg.content, partnerHereRef.current);
     setMessages((prev) => upsert(prev, result.ok ? result.data : { ...msg, status: "failed" }));
   }
 
