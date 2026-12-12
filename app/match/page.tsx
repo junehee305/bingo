@@ -5,6 +5,7 @@ import Avatar from "@/components/Avatar";
 import ChatButton from "@/components/ChatButton";
 import TrackEvent from "@/components/TrackEvent";
 import WorkCover from "@/components/WorkCover";
+import { startOfMatchDayKST } from "@/lib/match/time";
 import { RATING_LABEL, type Rating } from "@/lib/types";
 import { getTodayMatches, type TodayMatch } from "./queries";
 import DevMatchTools from "./DevMatchTools";
@@ -42,7 +43,8 @@ async function TodayMatches() {
       {/* (남길 추가) 행동 로그: 매칭 화면을 봄 + 그때 보인 매칭 수 (매칭을 보고도 대화 안 한 사람 구분용, lib/events.ts) */}
       <TrackEvent name="match_viewed" properties={{ match_count: matches.length }} />
       <header className="px-4 pt-6 pb-4">
-        <p className="text-xs text-zinc-500">{dateFormat.format(new Date())}</p>
+        {/* 매칭이 시작된 날(가장 최근 오후 6시)의 날짜. 다음날 오전에 봐도 어제 저녁 매칭이면 어제 날짜 */}
+        <p className="text-xs text-zinc-500">{dateFormat.format(new Date(startOfMatchDayKST()))}</p>
         <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
         <p className="mt-1 text-sm text-zinc-500">오늘 이야기 나눠 보면 좋을 분이에요.</p>
       </header>
