@@ -125,6 +125,7 @@ function withRelations(post: Post): PostWithRelations {
     author: dummyProfiles.find((p) => p.id === post.author_id)!,
     work: dummyWorks.find((w) => w.id === post.work_id) ?? null,
     comment_count: dummyComments.filter((c) => c.post_id === post.id).length,
+    like_count: 0,
   };
 }
 

@@ -30,16 +30,23 @@
   - [x] 내 프로필: 격자 맨 앞 "+" → 작품 검색(지금 탭 종류) → 평가 고르기(선택) → `user_works` 저장 (`AddWorkSheet`)
   - [x] 내 프로필: 평가 자리를 눌러 뜨는 창 아래 "감상한 작품에서 삭제" → 한 번 더 확인 → `user_works`에서 삭제 (작성한 게시글은 남음, `RateWorkButton`)
 - [x] **쓴 글**: 아래로 스크롤하면 이 사람이 쓴 글 최신순 (`components/PostCard`), 누르면 `/board/[postId]`
-  - 처음엔 20개, 더 보기는 나중에
+  - (남길 변경) 전부 보여 줌 (작품별 게시판과 같음, 원래 20개 제한)
 - [x] 로그아웃 버튼 (`components/LogoutButton`, 프로필 관리 > 로그인 정보, "비밀번호 변경" 옆에 같은 글씨 모양)
 - [x] 회원 탈퇴 (프로필 관리 맨 아래, '탈퇴' 입력 확인 → 계정 삭제 · 관련 데이터 함께 삭제 → /login, `app/profile/actions.ts`)
+- [ ] (남길 추가) **팔로우 (12/12)** — `follows` 테이블 (`supabase/migrations/20261212_namgil_likes_follows.sql`)
+  - [x] 닉네임 아래 "작품 N · 게시글 N" 다음 줄에 "팔로워 N · 팔로잉 N" (`getFollowStats`), 누르면 목록
+  - [x] 다른 사람 프로필: "대화하기" 왼쪽에 같은 크기 팔로우 버튼 (`FollowButton.tsx`). 팔로우 중이면 테두리 "팔로잉", 누르면 언팔로우. 누르자마자 바뀌고 저장 후 숫자 맞춤 (`setFollow`)
+  - [x] 목록 `/profile/[id]/followers`, `/profile/[id]/following` (`FollowList.tsx`): 사진 · 닉네임, 누르면 그 사람 프로필, 최근 팔로우 순, 없으면 빈 문구. 없는 사람이면 404
+  - [ ] 브라우저에서 직접 눌러 보기 (두 계정으로 팔로우 → 상대 팔로워 수 · 목록)
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:
   - `profiles.id`, `profiles.nickname`, `profiles.avatar_url`, `profiles.preference`
+  - `follows.follower_id`, `follows.following_id` (팔로워 · 팔로잉 수와 목록. 사람을 붙일 때 `profiles!follows_follower_id_fkey` / `profiles!follows_following_id_fkey`로 칸을 정한다)
   - `user_works.user_id`, `user_works.work_id`, `user_works.rating` + `works.id`, `works.title`, `works.creator`, `works.type`, `works.cover_url`
   - `posts.id`, `posts.author_id`, `posts.work_id`, `posts.content`, `posts.created_at` (where `author_id` = 이 사람)
 - 쓰기 (내 프로필만): `profiles.nickname`, `profiles.preference`, `profiles.avatar_url`
+- 쓰기 (내 팔로우만): `follows` 추가 · 삭제 (follower_id = 나, DB 보안 규칙이 막아 줌)
 
 ## 가져다 쓰는 것 (components/, lib/)
 - `components/Avatar.tsx`, `components/WorkCover.tsx`, `components/PostCard.tsx`, `components/ChatButton.tsx`
@@ -54,7 +61,7 @@
 - 준희(매칭): 매칭 카드에서 상대 닉네임을 누르면 `/profile/[id]`로 온다
 
 ## 이번 MVP에서 안 하는 것
-- 인생작 고정, 프로필 테마, 팔로우
+- 인생작 고정, 프로필 테마
 - 프로필 사진 업로드
 - 본 작품 삭제 (추가는 내 프로필 "+ 추가"에서 가능. 평가는 내 프로필에서 평가 자리를 눌러 추가 · 변경 가능)
 

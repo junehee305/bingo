@@ -18,15 +18,19 @@ const AUTHOR_COLUMNS = "id, nickname, avatar_url, preference, openchat_url, onbo
 const POST_SELECT = `id, author_id, work_id, content, created_at, has_spoiler,
   author:profiles(${AUTHOR_COLUMNS}),
   work:works(${WORK_COLUMNS}),
-  comments(count)`;
+  comments(count),
+  post_likes(count)`;
 
 export const FEED_LIMIT = 20;
 
-type PostRow = Omit<PostWithRelations, "comment_count"> & { comments: { count: number }[] };
+type PostRow = Omit<PostWithRelations, "comment_count" | "like_count"> & {
+  comments: { count: number }[];
+  post_likes: { count: number }[];
+};
 
-/** Supabase가 주는 comments: [{ count }] 를 PostCard가 받는 comment_count로 바꾼다 */
-function toPost({ comments, ...post }: PostRow): PostWithRelations {
-  return { ...post, comment_count: comments?.[0]?.count ?? 0 };
+/** Supabase가 주는 comments: [{ count }] · post_likes: [{ count }] 를 PostCard가 받는 comment_count · like_count로 바꾼다 */
+function toPost({ comments, post_likes, ...post }: PostRow): PostWithRelations {
+  return { ...post, comment_count: comments?.[0]?.count ?? 0, like_count: post_likes?.[0]?.count ?? 0 };
 }
 
 type SupabaseClient = Awaited<ReturnType<typeof createSupabase>>;
@@ -60,6 +64,37 @@ export async function attachAuthorRatings(
   }));
 }
 
+/** (남길 추가) 글마다 내가 좋아요를 눌렀는지(liked_by_me)를 붙인다 — 하트를 채워 그릴지 정하는 용도.
+ *  좋아요 수(like_count)는 글 조회에서 post_likes(count)로 같이 받고, 여기서는 내 좋아요만 한 번 더 조회한다.
+ *  부가 정보라 조회에 실패하면 모두 안 누른 것으로 보여 준다 (숫자는 그대로).
+ *  프로필(app/profile/data.ts)도 가져다 쓴다. */
+export async function attachMyLikes(
+  supabase: SupabaseClient,
+  posts: PostWithRelations[],
+): Promise<PostWithRelations[]> {
+  if (posts.length === 0) return posts;
+  const { data: claims } = await supabase.auth.getClaims();
+  const myId = claims?.claims?.sub;
+  if (!myId) return posts.map((p) => ({ ...p, liked_by_me: false }));
+
+  const { data, error } = await supabase
+    .from("post_likes")
+    .select("post_id")
+    .eq("user_id", myId)
+    .in(
+      "post_id",
+      posts.map((p) => p.id),
+    )
+    .overrideTypes<{ post_id: string }[], { merge: false }>();
+  const liked = new Set(error ? [] : data.map((l) => l.post_id));
+  return posts.map((p) => ({ ...p, liked_by_me: liked.has(p.id) }));
+}
+
+/** 글을 받은 뒤 붙이는 부가 정보: 글쓴이 평가 + 내 좋아요 */
+async function attachExtras(supabase: SupabaseClient, posts: PostWithRelations[]) {
+  return attachMyLikes(supabase, await attachAuthorRatings(supabase, posts));
+}
+
 /** 피드: 전체 글 최신순 20개 */
 export async function getFeed(): Promise<PostWithRelations[]> {
   const supabase = await createClient();
@@ -70,7 +105,7 @@ export async function getFeed(): Promise<PostWithRelations[]> {
     .limit(FEED_LIMIT)
     .overrideTypes<PostRow[], { merge: false }>();
   if (error) throw error;
-  return attachAuthorRatings(supabase, data.map(toPost));
+  return attachExtras(supabase, data.map(toPost));
 }
 
 export type WorkWithPostStats = Work & {
@@ -146,7 +181,7 @@ export async function getPostsByWork(workId: string): Promise<PostWithRelations[
     .order("created_at", { ascending: false })
     .overrideTypes<PostRow[], { merge: false }>();
   if (error) throw error;
-  return attachAuthorRatings(supabase, data.map(toPost));
+  return attachExtras(supabase, data.map(toPost));
 }
 
 export type Rater = { id: string; nickname: string | null; avatar_url: string | null; rating: Rating };
@@ -175,7 +210,7 @@ export async function getPost(id: string): Promise<PostWithRelations | null> {
     .maybeSingle()
     .overrideTypes<PostRow, { merge: false }>();
   if (!data) return null;
-  const [post] = await attachAuthorRatings(supabase, [toPost(data)]);
+  const [post] = await attachExtras(supabase, [toPost(data)]);
   return post;
 }
 

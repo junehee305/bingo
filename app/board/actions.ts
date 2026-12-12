@@ -87,6 +87,25 @@ export async function deleteComment(commentId: string): Promise<Result> {
   return { ok: true, data: null };
 }
 
+/** 글 좋아요 누르기 · 취소 (남길 추가). 내 좋아요만 저장 · 삭제된다 (DB 보안 규칙).
+ *  "바꾸기(토글)" 대신 원하는 상태(liked)를 받는다: 빠르게 여러 번 눌러도 마지막에 누른 상태로 맞춰진다.
+ *  이미 그 상태면 아무것도 바뀌지 않고 성공으로 본다 (두 번 누르기 · 다른 화면에서 이미 누른 경우).
+ *  화면은 누르자마자 먼저 바뀌고(LikeButton), 저장 뒤 화면을 새로 그려 실제 숫자로 맞춘다. 실패하면 원래대로 돌아간다 */
+export async function setPostLike(postId: string, liked: boolean): Promise<Result> {
+  const { supabase, myId } = await getSupabaseAndMe();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  const { error } = liked
+    ? await supabase
+        .from("post_likes")
+        .upsert({ post_id: postId, user_id: myId }, { onConflict: "post_id,user_id", ignoreDuplicates: true })
+    : await supabase.from("post_likes").delete().eq("post_id", postId).eq("user_id", myId);
+  if (error) return { ok: false, error: "좋아요를 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  revalidateBoard(); // 다른 화면 글 카드의 좋아요도 맞추기
+  refresh();
+  return { ok: true, data: null };
+}
+
 /** 작품 즐겨찾기 · 상단 고정 켜고 끄기 (담당: 하연). 내 것만 저장된다 (DB 보안 규칙).
  *  화면은 누르자마자 먼저 바뀌고, 실패하면 화면이 되돌린다. */
 export async function setWorkBookmark(

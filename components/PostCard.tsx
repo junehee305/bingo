@@ -7,8 +7,10 @@
 // - 스포일러 포함 글(has_spoiler)은 본문을 흐리게 가리고 "스포일러 포함" 표시. 눌러도 펼치지 않고 글 상세로 간다
 //   (글 상세에서 "스포일러 확인하기"를 눌러야 보인다)
 // - 본문 영역 전체를 덮는 링크(→ 글 상세)가 본문 위에 깔린다
+// - 댓글 수 왼쪽에 좋아요 하트 + 숫자 (app/board/LikeButton.tsx). 하트는 링크 위에 있어서 눌러도 글로 넘어가지 않는다
 import Link from "next/link";
 import { PostAuthorHeader, PostWorkLine } from "@/app/board/PostMeta";
+import LikeButton from "@/app/board/LikeButton";
 import { SpoilerPreview } from "@/app/board/SpoilerBlur";
 import WorkCover from "./WorkCover";
 import type { PostWithRelations } from "@/lib/types";
@@ -26,7 +28,11 @@ export default function PostCard({ post }: { post: PostWithRelations }) {
         <div className="relative min-w-0 flex-1">
           {work && <PostWorkLine work={work} rating={post.author_rating} className="mb-1" />}
           {post.has_spoiler ? <SpoilerPreview>{body}</SpoilerPreview> : body}
-          <p className="mt-2 text-xs text-zinc-500">댓글 {post.comment_count}</p>
+          {/* (남길 추가) 좋아요 하트(누르면 바로 좋아요, 링크 위에 올라가 있음) + 댓글 수 */}
+          <div className="mt-2 flex items-center gap-3 text-xs text-zinc-500">
+            <LikeButton postId={post.id} liked={post.liked_by_me === true} count={post.like_count} />
+            <span>댓글 {post.comment_count}</span>
+          </div>
           <Link href={`/board/${post.id}`} className="absolute inset-0" aria-label={`${author.nickname ?? "이름 없음"}님의 글 보기`} />
         </div>
 

@@ -108,6 +108,26 @@ export type PostWithRelations = Post & {
   work: Work | null;
   comment_count: number;
   author_rating?: Rating | null; // (남길 추가) 글쓴이가 이 작품에 준 평가 (user_works.rating). 조회에 안 넣었으면 없음
+  like_count: number; // (남길 추가) 좋아요 수 (post_likes)
+  liked_by_me?: boolean; // (남길 추가) 내가 좋아요를 눌렀는지. 조회에 안 넣었으면 없음
+};
+
+/** (남길 추가) 글 좋아요. 같은 사람이 같은 글에 한 번만, 취소하면 행을 지운다
+ *  조회는 로그인한 사람 누구나, 누르기 · 취소는 본인만 (supabase/migrations/20261212_namgil_likes_follows.sql) */
+export type PostLike = {
+  id: string;
+  post_id: string;
+  user_id: string;
+  created_at: string;
+};
+
+/** (남길 추가) 팔로우. follower_id가 following_id를 팔로우한다. 언팔로우하면 행을 지운다
+ *  조회는 로그인한 사람 누구나, 팔로우 · 언팔로우는 본인만 (같은 파일) */
+export type Follow = {
+  id: string;
+  follower_id: string;
+  following_id: string;
+  created_at: string;
 };
 
 /** app/api/search 응답 한 줄 */
