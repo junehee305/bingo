@@ -27,11 +27,10 @@ as $$
 begin
   -- nickname은 비워 두고 온보딩에서 정한다 (구글 이름이 겹치면 unique 충돌로 가입이 실패해서)
   -- (migrations/20261209_junehee_google_signup_nickname.sql)
-  insert into public.profiles (id, avatar_url)
-  values (
-    new.id,
-    new.raw_user_meta_data ->> 'avatar_url'
-  );
+  -- avatar_url도 비워 둔다: 구글 사진 대신 기본 아이콘, 프사는 프로필에서 작품 표지로 고른다
+  -- (migrations/20261212_junehee_no_google_avatar.sql)
+  insert into public.profiles (id)
+  values (new.id);
   return new;
 end;
 $$;

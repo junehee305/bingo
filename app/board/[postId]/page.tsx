@@ -16,10 +16,13 @@ import { ReplyProvider } from "./ReplyContext";
 
 // 글 상세 + 댓글 (담당: 남길). 기능 명세: app/board/README.md
 // 주소의 postId와 DB 조회(로그인 쿠키)는 요청 때 정해지므로 <Suspense> 안에서 읽는다 (cacheComponents 규칙)
-export default function PostDetailPage({ params }: PageProps<"/board/[postId]">) {
+export default function PostDetailPage({ params, searchParams }: PageProps<"/board/[postId]">) {
   return (
     <main>
-      <BackHeader title="게시판" />
+      {/* 위쪽 막대: 홈에서 열었으면(?from=home) "← 홈"이고 ←를 누르면 홈으로 (준희 추가) */}
+      <Suspense fallback={<BackHeader title="게시판" />}>
+        <PostBackHeader searchParams={searchParams} />
+      </Suspense>
       {/* 아래로 당겨서 새로고침 + 다른 탭에 갔다 오면 새 댓글 불러오기 */}
       <PullToRefresh>
         <Suspense fallback={<PostSkeleton />}>
@@ -31,6 +34,11 @@ export default function PostDetailPage({ params }: PageProps<"/board/[postId]">)
       </PullToRefresh>
     </main>
   );
+}
+
+async function PostBackHeader({ searchParams }: Pick<PageProps<"/board/[postId]">, "searchParams">) {
+  const { from } = await searchParams;
+  return from === "home" ? <BackHeader title="홈" backHref="/" /> : <BackHeader title="게시판" />;
 }
 
 async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["params"] }) {
@@ -66,11 +74,6 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
         {/* 행동 로그: 남의 글을 열었을 때만 (lib/events.ts) */}
         {post.author_id !== myId && <TrackEvent name="post_viewed" properties={{ post_id: post.id }} />}
 
-        {/* 좋아요 하트 + 숫자 (글 카드와 같은 버튼, 조금 크게) */}
-        <div className="mt-4">
-          <LikeButton postId={post.id} liked={post.liked_by_me === true} count={post.like_count} size="md" />
-        </div>
-
         {/* 작품 정보 박스 → 작품 게시판 */}
         {work && (
           <Link
@@ -90,6 +93,11 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
             </span>
           </Link>
         )}
+
+        {/* 좋아요 하트 + 숫자 (글 카드와 같은 버튼, 조금 크게). 작품 정보 박스 아래 */}
+        <div className="mt-4">
+          <LikeButton postId={post.id} liked={post.liked_by_me === true} count={post.like_count} size="md" likers={post.likers} />
+        </div>
       </article>
 
       {/* 댓글 */}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import { RouteMemory } from "@/components/BackHeader";
 import BottomTab, { TabBar } from "@/components/BottomTab";
 import DevPresence from "@/components/DevPresence";
 import VisitTracker from "@/components/VisitTracker";
@@ -37,6 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* 지금 주소(usePathname)를 읽으므로 <Suspense> 안에 둔다 (밖에 두면 빌드 시 미리 그리기 오류) */}
         <Suspense fallback={null}>
           <VisitTracker />
+        </Suspense>
+        {/* 바로 전 화면 기억: 위쪽 막대의 ← 가 정해진 화면(예: 홈)으로 돌아갈 때 쓴다 (components/BackHeader.tsx) */}
+        <Suspense fallback={null}>
+          <RouteMemory />
         </Suspense>
         {/* 개발 중 배지: npm run dev에서만 보인다 (components/DevPresence.tsx) */}
         {process.env.NODE_ENV === "development" && <DevPresence />}

@@ -2,7 +2,7 @@
 // - posts는 남길 담당 테이블: 읽기만 한다.
 import { connection } from "next/server";
 import { createClient as createSupabase } from "@/lib/supabase/server";
-import { attachAuthorRatings, attachMyLikes } from "@/app/board/queries";
+import { attachAuthorRatings, attachMyLikes, recentLikers } from "@/app/board/queries";
 import type { PostWithRelations, Profile, Rating, Work } from "@/lib/types";
 
 export type Watched = Work & { rating: Rating | null };
@@ -59,20 +59,22 @@ export async function getPostsByAuthor(authorId: string): Promise<PostWithRelati
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("posts")
-    .select("id, author_id, work_id, content, created_at, has_spoiler, author:profiles(*), work:works(id, title, creator, type, cover_url), comments(count), post_likes(count)")
+    .select("id, author_id, work_id, content, created_at, has_spoiler, author:profiles(*), work:works(id, title, creator, type, cover_url), comments(count), post_likes(count), likers:post_likes(created_at, person:profiles(id, nickname, avatar_url))")
     .eq("author_id", authorId)
     .is("comments.deleted_at", null) // (남길 추가) 댓글 수에서 "삭제된 댓글" 빼기 (게시판과 같게)
     .order("created_at", { ascending: false });
   if (error || !data) return [];
 
-  type Row = Omit<PostWithRelations, "comment_count" | "like_count"> & {
+  type Row = Omit<PostWithRelations, "comment_count" | "like_count" | "likers"> & {
     comments: { count: number }[];
     post_likes: { count: number }[];
+    likers?: Parameters<typeof recentLikers>[0];
   };
-  const posts = (data as unknown as Row[]).map(({ comments, post_likes, ...post }) => ({
+  const posts = (data as unknown as Row[]).map(({ comments, post_likes, likers, ...post }) => ({
     ...post,
     comment_count: comments[0]?.count ?? 0,
     like_count: post_likes?.[0]?.count ?? 0, // (남길 추가) 좋아요 수
+    likers: recentLikers(likers), // (준희 추가) 하트 옆 좋아요 누른 사람 아이콘
   }));
   // (남길 추가) 글 카드의 글쓴이 평가 표시 · 스포일러 가리기(has_spoiler) · 좋아요를 게시판과 똑같이 보여 주려고
   return attachMyLikes(supabase, await attachAuthorRatings(supabase, posts));

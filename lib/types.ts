@@ -112,6 +112,7 @@ export type PostWithRelations = Post & {
   author_rating?: Rating | null; // (남길 추가) 글쓴이가 이 작품에 준 평가 (user_works.rating). 조회에 안 넣었으면 없음
   like_count: number; // (남길 추가) 좋아요 수 (post_likes)
   liked_by_me?: boolean; // (남길 추가) 내가 좋아요를 눌렀는지. 조회에 안 넣었으면 없음
+  likers?: Pick<Profile, "id" | "nickname" | "avatar_url">[]; // (준희 추가) 최근에 좋아요 누른 사람 최대 3명 (하트 옆 아이콘). 조회에 안 넣었으면 없음
 };
 
 /** (남길 추가) 글 좋아요. 같은 사람이 같은 글에 한 번만, 취소하면 행을 지운다
