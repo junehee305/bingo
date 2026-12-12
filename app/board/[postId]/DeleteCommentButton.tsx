@@ -4,11 +4,13 @@
 import { useTransition } from "react";
 import { deleteComment } from "../actions";
 
-export default function DeleteCommentButton({ commentId }: { commentId: string }) {
+// (남길 추가) hasReplies: 답글이 달린 댓글이면 "삭제된 댓글"로 남는다고 확인 창에서 알려 준다
+export default function DeleteCommentButton({ commentId, hasReplies = false }: { commentId: string; hasReplies?: boolean }) {
   const [deleting, startDelete] = useTransition();
 
   function handleClick() {
-    if (!window.confirm("댓글을 삭제할까요?")) return;
+    const message = hasReplies ? "댓글을 삭제할까요?\n답글은 남고, 이 댓글은 '삭제된 댓글'로 보여요." : "댓글을 삭제할까요?";
+    if (!window.confirm(message)) return;
     startDelete(async () => {
       const result = await deleteComment(commentId);
       if (!result.ok) window.alert(result.error);

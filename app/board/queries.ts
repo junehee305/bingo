@@ -101,6 +101,7 @@ export async function getFeed(): Promise<PostWithRelations[]> {
   const { data, error } = await supabase
     .from("posts")
     .select(POST_SELECT)
+    .is("comments.deleted_at", null) // 댓글 수에서 "삭제된 댓글"(답글이 남아 줄만 남은 댓글)은 빼기
     .order("created_at", { ascending: false })
     .limit(FEED_LIMIT)
     .overrideTypes<PostRow[], { merge: false }>();
@@ -177,6 +178,7 @@ export async function getPostsByWork(workId: string): Promise<PostWithRelations[
   const { data, error } = await supabase
     .from("posts")
     .select(POST_SELECT)
+    .is("comments.deleted_at", null) // 댓글 수에서 "삭제된 댓글"(답글이 남아 줄만 남은 댓글)은 빼기
     .eq("work_id", workId)
     .order("created_at", { ascending: false })
     .overrideTypes<PostRow[], { merge: false }>();
@@ -206,6 +208,7 @@ export async function getPost(id: string): Promise<PostWithRelations | null> {
   const { data } = await supabase
     .from("posts")
     .select(POST_SELECT)
+    .is("comments.deleted_at", null) // 댓글 수에서 "삭제된 댓글"(답글이 남아 줄만 남은 댓글)은 빼기
     .eq("id", id)
     .maybeSingle()
     .overrideTypes<PostRow, { merge: false }>();
@@ -215,18 +218,25 @@ export async function getPost(id: string): Promise<PostWithRelations | null> {
 }
 
 export type CommentWithAuthor = Comment & { author: Profile };
+/** 댓글 + 그 댓글에 달린 답글들 (답글은 한 단계만) */
+export type CommentThread = CommentWithAuthor & { replies: CommentWithAuthor[] };
 
-/** 이 글의 댓글 오래된 순 */
-export async function getComments(postId: string): Promise<CommentWithAuthor[]> {
+/** 이 글의 댓글 오래된 순. 답글(parent_id 있음)은 원댓글 아래 replies로 묶는다 (답글도 오래된 순).
+ *  "삭제된 댓글"(deleted_at 있음)은 답글이 남아 있어서 줄만 남은 것이라 그대로 넣고, 화면에서 내용 대신 안내 문구를 보인다 */
+export async function getComments(postId: string): Promise<CommentThread[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("comments")
-    .select(`id, post_id, author_id, content, created_at, has_spoiler, author:profiles(${AUTHOR_COLUMNS})`)
+    .select(`id, post_id, author_id, content, created_at, has_spoiler, parent_id, deleted_at, author:profiles(${AUTHOR_COLUMNS})`)
     .eq("post_id", postId)
     .order("created_at", { ascending: true })
     .overrideTypes<CommentWithAuthor[], { merge: false }>();
   if (error) throw error;
-  return data;
+
+  const threads = new Map<string, CommentThread>();
+  for (const c of data) if (!c.parent_id) threads.set(c.id, { ...c, replies: [] });
+  for (const c of data) if (c.parent_id) threads.get(c.parent_id)?.replies.push(c);
+  return [...threads.values()];
 }
 
 /** 내가 평가한 작품들 { work_id: rating } — 새 글 쓰기에서 평가 미리 선택용 */

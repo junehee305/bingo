@@ -15,6 +15,8 @@ export function notificationText(n: NotificationView): string {
   switch (n.type) {
     case "comment":
       return `${name}님이 회원님의 글에 댓글을 남겼어요`;
+    case "reply": // (남길 추가) 내 댓글에 답글
+      return `${name}님이 회원님의 댓글에 답글을 남겼어요`;
     case "favorite_post":
       return n.work_title
         ? `즐겨찾기한 '${n.work_title}'에 ${name}님의 새 글이 올라왔어요`
@@ -30,6 +32,7 @@ export function notificationText(n: NotificationView): string {
 export function notificationHref(n: Pick<NotificationView, "type" | "post_id" | "match_id">): string {
   switch (n.type) {
     case "comment":
+    case "reply":
     case "favorite_post":
       return n.post_id ? `/board/${n.post_id}` : "/board";
     case "match":

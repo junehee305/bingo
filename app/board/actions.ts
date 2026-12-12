@@ -53,35 +53,53 @@ export async function createPost(
   return { ok: true, data: { id: data.id as string } };
 }
 
-/** 댓글 저장 → 화면(댓글 목록 · 댓글 수)을 새로 그린다 */
-export async function createComment(postId: string, content: string, hasSpoiler = false): Promise<Result> {
+/** 댓글 저장 → 화면(댓글 목록 · 댓글 수)을 새로 그린다
+ *  parentId(남길 추가): 답글이면 "답글 달기"를 누른 댓글 id. 답글은 한 단계만이라 답글에 단 답글은 그 원댓글에 붙인다.
+ *  누른 댓글이 지워졌으면(없거나 "삭제된 댓글") 답글을 달 수 없다. "삭제된 댓글"에 남은 답글에는 달 수 있다 */
+export async function createComment(
+  postId: string,
+  content: string,
+  hasSpoiler = false,
+  parentId: string | null = null,
+): Promise<Result> {
   const text = content.trim();
   if (text.length < 1 || text.length > COMMENT_MAX) return { ok: false, error: `댓글은 1-${COMMENT_MAX}자로 적어 주세요.` };
 
   const { supabase, myId } = await getSupabaseAndMe();
   if (!myId) return { ok: false, error: "로그인이 필요해요." };
 
+  let parent_id: string | null = null;
+  if (parentId) {
+    const { data: target } = await supabase
+      .from("comments")
+      .select("id, parent_id, deleted_at")
+      .eq("id", parentId)
+      .eq("post_id", postId)
+      .maybeSingle()
+      .overrideTypes<{ id: string; parent_id: string | null; deleted_at: string | null }, { merge: false }>();
+    if (!target || target.deleted_at) return { ok: false, error: "답글을 달 댓글이 삭제됐어요." };
+    parent_id = target.parent_id ?? target.id;
+  }
+
   // (하연 추가) has_spoiler: 스포일러 포함 댓글이면 다른 사람에게 흐리게 가려진다 (CommentItem)
   const { error } = await supabase
     .from("comments")
-    .insert({ post_id: postId, author_id: myId, content: text, has_spoiler: hasSpoiler === true });
+    .insert({ post_id: postId, author_id: myId, content: text, has_spoiler: hasSpoiler === true, parent_id });
   if (error) return { ok: false, error: "댓글을 등록하지 못했어요. 잠시 후 다시 시도해 주세요." };
   revalidateBoard(); // 다른 화면 글 카드의 댓글 수도 맞추기
   refresh();
   return { ok: true, data: null };
 }
 
-/** 내 댓글 삭제 (남의 댓글은 DB 보안 규칙이 막아서 지워지지 않는다) */
+/** 내 댓글 삭제. (남길 변경) DB 함수 delete_comment로 지운다:
+ *  답글이 달린 댓글은 줄을 남기고 "삭제된 댓글이에요"로 바꾸고(남의 답글은 그대로), 답글이 없으면 완전히 지운다.
+ *  내 댓글이 아니면 함수가 false를 돌려줘서 지워지지 않는다 */
 export async function deleteComment(commentId: string): Promise<Result> {
   const { supabase, myId } = await getSupabaseAndMe();
   if (!myId) return { ok: false, error: "로그인이 필요해요." };
 
-  const { error, count } = await supabase
-    .from("comments")
-    .delete({ count: "exact" })
-    .eq("id", commentId)
-    .eq("author_id", myId);
-  if (error || count === 0) return { ok: false, error: "댓글을 삭제하지 못했어요." };
+  const { data, error } = await supabase.rpc("delete_comment", { target_id: commentId });
+  if (error || data !== true) return { ok: false, error: "댓글을 삭제하지 못했어요." };
   revalidateBoard();
   refresh();
   return { ok: true, data: null };

@@ -10,7 +10,7 @@ import type { NotificationItem } from "./queries";
 type Item = NotificationItem & { time: string };
 
 /** 사람이 없는 알림(오늘의 매칭)에 쓰는 아이콘 */
-const TYPE_ICON = { comment: "💬", favorite_post: "⭐", match: "✨", chat: "💌" } as const;
+const TYPE_ICON = { comment: "💬", reply: "↪️", favorite_post: "⭐", match: "✨", chat: "💌" } as const; // reply: 남길 추가
 
 export default function NotificationList({ items }: { items: Item[] }) {
   const router = useRouter();
