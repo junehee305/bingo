@@ -47,7 +47,8 @@ export async function sendDailyDigest(origin: string, { dry = false } = {}): Pro
   if (dry || byUser.size === 0) return result;
 
   const transporter = nodemailer.createTransport({ service: "gmail", auth: { user, pass } });
-  const link = `${origin}/notifications`;
+  // (남길 추가) ?from=email: 메일 링크로 들어온 방문을 따로 센다 (components/VisitTracker.tsx의 app_visit source)
+  const link = `${origin}/notifications?from=email`;
 
   for (const [userId, rows] of byUser) {
     const ids = rows.map((r) => r.id);

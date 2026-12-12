@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ChatButton from "@/components/ChatButton";
 import PostCard from "@/components/PostCard";
+import TrackEvent from "@/components/TrackEvent";
 import { getDummyChatIdWith } from "@/lib/dummy";
 import { MyProfilePhoto } from "./AvatarPicker";
 import { getFollowStats, getPostsByAuthor, getProfile, getWatched } from "./data";
@@ -29,6 +30,9 @@ export default async function ProfileView({ userId, meId }: Props) {
 
   return (
     <>
+      {/* (남길 추가) 행동 로그: 다른 사람 프로필을 봄 (lib/events.ts) */}
+      {!isMe && <TrackEvent name="profile_viewed" properties={{ profile_id: profile.id }} />}
+
       {/* 윗부분: 사진 · 닉네임 · 소개글 · 버튼 */}
       <section className="px-4 pt-6 pb-5">
         <div className="flex items-center gap-4">
@@ -93,7 +97,7 @@ export default async function ProfileView({ userId, meId }: Props) {
                 <FollowButton userId={profile.id} following={follow.followedByMe} />
               </div>
               <div className="flex-1">
-                <ChatButton matchId={getDummyChatIdWith(meId, profile.id)} />
+                <ChatButton matchId={getDummyChatIdWith(meId, profile.id)} from="profile" />
               </div>
             </div>
           )}
