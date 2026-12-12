@@ -126,6 +126,40 @@ export async function getFeed(): Promise<PostWithRelations[]> {
   return attachExtras(supabase, data.map(toPost));
 }
 
+/** (준희 추가) HOT 피드에서 점수를 매길 최근 글 수. 이 안에서 점수 높은 20개를 보여 준다 */
+const HOT_POOL = 100;
+
+/** (준희 추가) HOT 점수: 반응(좋아요 1 + 댓글 2)을 글 쓴 뒤 지난 시간으로 나눈다.
+ *  - 댓글은 대화가 붙은 글이라 좋아요의 2배
+ *  - +0.5: 반응 없는 글끼리는 새 글이 위 (반응 1개짜리 글보다는 아래)
+ *  - (시간 + 2)^0.8: 오래될수록 내려간다. 숫자가 크면 최신순에 가까워지고, 작으면 반응 많은 글이 더 오래 버틴다
+ *    (1.5로 했더니 반응이 적은 지금은 최신순과 똑같이 나와서 0.8로 낮춤) */
+export function hotScore(post: Pick<PostWithRelations, "like_count" | "comment_count" | "created_at">, now = Date.now()) {
+  const hours = Math.max(0, (now - new Date(post.created_at).getTime()) / 3_600_000);
+  return (post.like_count + post.comment_count * 2 + 0.5) / Math.pow(hours + 2, 0.8);
+}
+
+/** (준희 추가) HOT 피드: 최근 글 100개에 HOT 점수를 매겨 높은 순 20개 */
+export async function getHotFeed(): Promise<PostWithRelations[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("posts")
+    .select(POST_SELECT)
+    .is("comments.deleted_at", null)
+    .order("created_at", { ascending: false })
+    .limit(HOT_POOL)
+    .overrideTypes<PostRow[], { merge: false }>();
+  if (error) throw error;
+  const now = Date.now();
+  const hot = data
+    .map(toPost)
+    .map((post) => ({ post, score: hotScore(post, now) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, FEED_LIMIT)
+    .map(({ post }) => post);
+  return attachExtras(supabase, hot);
+}
+
 export type WorkWithPostStats = Work & {
   post_count: number;
   latest_post_at: string | null; // 이 작품에 마지막으로 글이 올라온 시각 (글 없으면 null)
