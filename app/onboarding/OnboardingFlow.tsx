@@ -1,13 +1,14 @@
 "use client";
 // 처음 설정 4단계 (담당: 하연): 1 닉네임 → 2 다들 봤을 법한 작품 평가 (준희 12/12) → 3 더 추가할 작품 + 평가 → 4 취향 소개글
 // 입력값은 모두 여기서 들고 있다가 "시작하기"를 누르면 한 번에 저장한다.
+// 저장이 끝나면 완료 화면(Done.tsx)을 보여 주고 환영 메일을 보낸다 (준희 12/12).
 import { useEffect, useLayoutEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import StepNickname from "./StepNickname";
 import StepPreference from "./StepPreference";
 import WorkPicker, { type PickedWork } from "./WorkPicker";
 import StarterWorks from "./StarterWorks";
+import Done from "./Done";
 import { nicknameProblem } from "./nickname";
 import type { StarterGroup } from "./starter";
 import type { Rating } from "@/lib/types";
@@ -28,7 +29,6 @@ type Props = {
 };
 
 export default function OnboardingFlow({ userId, initialNickname, starterGroups }: Props) {
-  const router = useRouter();
   const [step, setStep] = useState(1);
   const [nickname, setNickname] = useState(initialNickname);
   const [nicknameError, setNicknameError] = useState<string | null>(null);
@@ -37,6 +37,7 @@ export default function OnboardingFlow({ userId, initialNickname, starterGroups 
   const [preference, setPreference] = useState("");
   const [busy, setBusy] = useState(false); // 닉네임 확인 · 저장 중
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [done, setDone] = useState(false); // 저장 끝 → 완료 화면
 
   // 다른 화면으로 갔다 돌아와도 "저장 중"으로 멈춰 있지 않게 (Next.js가 화면 상태를 보관하기 때문)
   useLayoutEffect(() => () => setBusy(false), []);
@@ -116,8 +117,8 @@ export default function OnboardingFlow({ userId, initialNickname, starterGroups 
       return;
     }
 
-    router.replace("/");
-    router.refresh();
+    setBusy(false);
+    setDone(true);
   }
 
   function next() {
@@ -129,6 +130,8 @@ export default function OnboardingFlow({ userId, initialNickname, starterGroups 
   const skipping =
     (step === 2 && Object.keys(starterRatings).length === 0) || (step === 3 && picked.length === 0);
   const nextLabel = step === LAST_STEP ? "시작하기" : skipping ? "건너뛰기" : "다음";
+
+  if (done) return <Done nickname={nickname.trim()} />;
 
   return (
     <div className="flex flex-1 flex-col">
