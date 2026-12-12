@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
 
   try {
     // 메일 속 링크는 지금 이 사이트 주소로 (배포 사이트면 배포 주소, 로컬이면 localhost)
-    const result = await sendDailyDigest(SITE_URL, { dry });
+    const result = await sendDailyDigest(SITE_URL, { dry, matchMail: true });
     return Response.json({ ok: true, dry, ...result });
   } catch (e) {
     console.error("[api/notify-digest]", e);

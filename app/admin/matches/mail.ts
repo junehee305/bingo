@@ -4,11 +4,11 @@ import type { DigestResult } from "@/lib/notifications/digest";
 import { sendDailyDigest } from "@/lib/notifications/digest";
 import { SITE_URL } from "@/lib/siteUrl";
 
-/** 새로 매칭된 사람에게만 알림 메일. 메일만 실패하면 mailError (매칭은 이미 저장됨) */
+/** 새로 매칭된 사람에게만 "오늘의 매칭이 도착했어요" 메일 (다른 읽지 않은 알림도 아래에 같이). 메일만 실패하면 mailError (매칭은 이미 저장됨) */
 export async function mailNewlyMatched(userIds: string[]): Promise<{ mail?: DigestResult; mailError?: string }> {
   if (userIds.length === 0) return {};
   try {
-    return { mail: await sendDailyDigest(SITE_URL, { onlyUsers: userIds }) };
+    return { mail: await sendDailyDigest(SITE_URL, { onlyUsers: userIds, matchMail: true }) };
   } catch (e) {
     console.error("[admin/matches] 알림 메일", e);
     return { mailError: "매칭은 만들었지만 알림 메일을 보내지 못했어요. 오후 6시 알림 메일 때 다시 보내요." };
