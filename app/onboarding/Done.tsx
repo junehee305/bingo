@@ -1,5 +1,6 @@
 "use client";
 // 온보딩 완료 화면 (담당: 준희, 12/12). 저장이 끝난 뒤 보여 주고, 그동안 환영 메일을 보낸다 (POST /api/welcome).
+// 보내는 중에는 시작하기 버튼을 막는다 (메일 결과를 보고 넘어가게).
 // 메일 결과에 따라 안내만 바꾼다: 보내는 중 / 보냄(스팸함 확인 부탁) / 실패(메일 얘기는 빼고 시작하기만)
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -47,11 +48,12 @@ export default function Done({ nickname }: { nickname: string }) {
       <div className="sticky bottom-0 bg-background pt-3 pb-2">
         <button
           type="button"
+          disabled={mail === "sending"}
           onClick={() => {
             router.replace("/");
             router.refresh();
           }}
-          className="w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background"
+          className="w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
         >
           BINGO 시작하기
         </button>
