@@ -1,16 +1,19 @@
 // 하루 1번 전체 매칭 실행 (담당: 준희) — 서버 전용. 서비스 키로 전체 사용자를 읽고 matches에 저장한다.
 // 부르는 곳: app/api/match/route.ts (매일 오후 6시 Vercel Cron), app/match/actions.ts (로컬 테스트 버튼)
 // 1. 대상: 온보딩을 끝낸 사람. 최근 5일 안에 접속한 사람끼리 먼저, 그 외(5일 넘게 안 들어온 사람)는 그 사람들끼리
-// 2. 계산: lib/match/engine.ts planDaily (같은 작품 → 취향 → 랜덤, 서로 추천, 홀수면 한 명은 2개)
-// 3. 대화거리: lib/match/summary.ts
+// 2. 계산: lib/match/engine.ts planDaily (같은 작품 → Claude 취향 짝짓기 → 랜덤, 서로 추천, 홀수면 한 명은 2개)
+// 3. 대화거리: lib/match/summary.ts (취향 짝은 짝지을 때 Claude가 같이 써 준다)
 import { createAdminClient } from "@/lib/supabase/admin";
 import { planDaily, scoreWorkPairs, type DailyInput, type MatchPlan } from "./engine";
 import { summarizeMatch } from "./summary";
-import { ensureTasteCards } from "./taste";
+import { ensureTasteCards, pickTastePairs, type TasteProfileInput } from "./taste";
 import { daysAgo, startOfMatchDayKST } from "./time";
 
 /** 같은 쌍을 다시 매칭하지 않는 기간 (일). 다른 상대가 아무도 없으면 예외로 다시 묶는다 */
 const REMATCH_AFTER_DAYS = 7;
+/** 취향 짝짓기 때 Claude에게 보여 줄 좋아한 · 별로였던 작품 수 */
+const TASTE_LIKED = 5;
+const TASTE_DISLIKED = 3;
 /** 이 기간 안에 접속한 사람끼리 먼저 매칭한다 (일) */
 const ACTIVE_DAYS = 5;
 /** AI 매칭 종류 (direct = 프로필에서 대화 신청은 제외) */
@@ -28,7 +31,7 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
 
   // 1. 데이터 읽기 (채팅 messages는 읽지 않는다)
   const [ratings, posts, recent, todays, people, blockedPairs] = await Promise.all([
-    supabase.from("user_works").select("user_id, work_id, rating").not("rating", "is", null),
+    supabase.from("user_works").select("user_id, work_id, rating").not("rating", "is", null).order("created_at", { ascending: false }),
     supabase.from("posts").select("author_id, work_id, content").not("work_id", "is", null).order("created_at", { ascending: false }),
     supabase.from("matches").select("user_a, user_b").gte("created_at", daysAgo(REMATCH_AFTER_DAYS, now)),
     supabase.from("matches").select("user_a, user_b").in("match_type", AI_MATCH_TYPES).gte("created_at", dayStart),
@@ -45,16 +48,19 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
   const inactive = targets.filter((p) => !active.includes(p.id)).map((p) => p.id);
 
   // 2. 계산 (취향 카드는 대상자 것만. 재료가 바뀐 사람만 Claude로 새로 만든다)
-  const tasteCards = targets.length >= 2 ? await ensureTasteCards(targets.map((p) => p.id)) : [];
+  const tasteCards = targets.length >= 2 ? await ensureTasteCards(targets.map((p) => p.id), { save: !dry }) : [];
   const input: DailyInput = {
     pools: [active, inactive],
     ratings: ratings.data!,
     posts: posts.data!,
-    tasteCards,
     recentMatches: recent.data!,
     blockedPairs,
   };
-  const plans = planDaily(input);
+  const tasteInputs = await loadTasteInputs(tasteCards, ratings.data!).catch((e) => {
+    console.warn("[match] 취향 재료를 읽지 못해서 취향 짝짓기를 건너뛰어요:", e instanceof Error ? e.message : e);
+    return [];
+  });
+  const plans = await planDaily(input, (userIds, avoid) => pickTastePairs(tasteInputs, userIds, avoid));
 
   // 3. 대화거리 재료: 작품 제목 · 감상글 · 취향 요약 · 최근 평가한 작품
   const userIds = [...new Set(plans.flatMap((p) => [p.user_a, p.user_b]))];
@@ -80,7 +86,7 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
   const rows = await Promise.all(
     plans.map(async (p) => ({
       plan: p,
-      ai_summary: await summarizeMatch(p, {
+      ai_summary: p.ai_summary ?? await summarizeMatch(p, {
         title: p.work_id ? (title.get(p.work_id) ?? "작품") : null,
         postA: postOf.get(`${p.user_a}|${p.work_id}`),
         postB: postOf.get(`${p.user_b}|${p.work_id}`),
@@ -115,11 +121,36 @@ export async function runDailyMatching({ dry = false, now = Date.now() } = {}): 
       activeUsers: active.length,
       inactiveUsers: inactive.length,
       tasteCards: tasteCards.length,
+      tastePairs: plans.filter((p) => p.match_type === "taste").length,
       workPairs: scoreWorkPairs(input).length,
       recentMatchedPairs: input.recentMatches.length,
     },
     matches: rows.map(({ plan, ai_summary }) => describe(plan, ai_summary, nickname, title)),
   };
+}
+
+/** 취향 짝짓기 재료: 카드가 있는 사람마다 좋아한 · 별로였던 작품 제목 (최근 평가 순서) */
+async function loadTasteInputs(
+  cards: { user_id: string; summary: string }[],
+  ratings: { user_id: string; work_id: string; rating: number }[],
+): Promise<TasteProfileInput[]> {
+  if (cards.length === 0) return [];
+  const ids = new Set(cards.map((c) => c.user_id));
+  const mine = ratings.filter((r) => ids.has(r.user_id));
+  const workIds = [...new Set(mine.map((r) => r.work_id))];
+  const { data, error } = workIds.length
+    ? await createAdminClient().from("works").select("id, title").in("id", workIds)
+    : { data: [], error: null };
+  if (error) throw error;
+  const title = new Map((data as { id: string; title: string }[]).map((w) => [w.id, w.title]));
+  const titles = (userId: string, rating: number, limit: number) =>
+    mine.filter((r) => r.user_id === userId && r.rating === rating).map((r) => title.get(r.work_id)).filter((t): t is string => !!t).slice(0, limit);
+  return cards.map((c) => ({
+    user_id: c.user_id,
+    summary: c.summary,
+    liked: titles(c.user_id, 5, TASTE_LIKED),
+    disliked: titles(c.user_id, 1, TASTE_DISLIKED),
+  }));
 }
 
 /** (남길 추가) 지금 차단 중인 쌍 (어느 쪽이 차단했든). 이 쌍은 매칭하지 않는다.

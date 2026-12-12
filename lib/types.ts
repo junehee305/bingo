@@ -56,10 +56,10 @@ export type Match = {
   created_at: string;
 };
 
-/** AI가 정리한 취향 카드 (taste_profiles). 비슷한 취향 매칭에 쓴다 (lib/match/taste.ts) */
+/** AI가 정리한 취향 카드 (taste_profiles). 취향 짝짓기에 쓴다 (lib/match/taste.ts) */
 export type TasteProfile = {
   user_id: string;
-  tags: string[];
+  tags: string[]; // 12/12부터 안 쓴다 (항상 빈 목록)
   summary: string | null;
   source_hash: string | null;
   updated_at: string;
