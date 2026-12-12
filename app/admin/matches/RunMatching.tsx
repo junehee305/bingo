@@ -2,7 +2,7 @@
 // 매칭 미리 보기 · 지금 돌리기 (담당: 준희). 서버 쪽: app/admin/matches/actions.ts
 import { useState, useTransition } from "react";
 import type { DailyResult } from "@/lib/match/daily";
-import { previewMatching, runMatchingNow } from "./actions";
+import { pairAdminsNow, previewMatching, runMatchingNow, type RunResult } from "./actions";
 import { TYPE_LABEL } from "./labels";
 
 export default function RunMatching() {
@@ -27,15 +27,17 @@ export default function RunMatching() {
       setConfirming(false);
       setPreview(null);
       if (!res.ok) return setMessage(res.error);
-      if (res.result.count === 0) return setMessage("새로 매칭할 사람이 없어요.");
-      const made = `새 매칭 ${res.result.count}개를 만들었어요.`;
-      if (res.mailError) return setMessage(`${made} ${res.mailError}`);
-      const m = res.mail;
-      setMessage(
-        m
-          ? `${made} 알림 메일 ${m.sent}통 보냄${m.skipped ? ` · 테스트 계정 ${m.skipped}명 건너뜀` : ""}${m.failed ? ` · 실패 ${m.failed}명` : ""}`
-          : made,
-      );
+      setMessage(resultText(res.result.count, res, "새로 매칭할 사람이 없어요."));
+    });
+  }
+
+  function handlePairAdmins() {
+    setMessage(null);
+    setPreview(null);
+    start(async () => {
+      const res = await pairAdminsNow();
+      if (!res.ok) return setMessage(res.error);
+      setMessage(resultText(res.count, res, "관리자끼리는 이번 회차에 이미 전부 매칭돼 있어요."));
     });
   }
 
@@ -80,6 +82,17 @@ export default function RunMatching() {
           </div>
         </div>
       )}
+      {!confirming && (
+        <div className="mt-3">
+          <button type="button" onClick={handlePairAdmins} disabled={pending} className={`${button} w-full`}>
+            {pending ? "매칭 중…" : "관리자끼리 전부 매칭 (테스트)"}
+          </button>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500 break-keep">
+            온보딩을 마친 관리자끼리 가능한 모든 쌍을 이번 회차 매칭으로 만들어요. 한 사람이 매칭을 여러 개 갖게 되고, 이미 있는 쌍은 건너뛰어요.
+            앱 알림과 알림 메일이 가요. 이번 회차에 매칭된 관리자는 &quot;추가 매칭 돌리기&quot;에서 빠져요.
+          </p>
+        </div>
+      )}
       {message && <p role="status" className="mt-2 text-sm">{message}</p>}
 
       {preview && (
@@ -105,4 +118,14 @@ export default function RunMatching() {
       )}
     </section>
   );
+}
+
+/** 매칭 결과 + 알림 메일 결과 한 줄 */
+function resultText(count: number, res: Pick<RunResult, "mail" | "mailError">, none: string) {
+  if (count === 0) return none;
+  const made = `새 매칭 ${count}개를 만들었어요.`;
+  if (res.mailError) return `${made} ${res.mailError}`;
+  const m = res.mail;
+  if (!m) return made;
+  return `${made} 알림 메일 ${m.sent}통 보냄${m.skipped ? ` · 테스트 계정 ${m.skipped}명 건너뜀` : ""}${m.failed ? ` · 실패 ${m.failed}명` : ""}`;
 }

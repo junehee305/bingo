@@ -13,6 +13,7 @@
 import type { NextRequest } from "next/server";
 import { runDailyMatching } from "@/lib/match/daily";
 import { sendDailyDigest } from "@/lib/notifications/digest";
+import { SITE_URL } from "@/lib/siteUrl";
 
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest) {
   // (하연 추가) 매칭 알림까지 생긴 뒤에 알림 메일 보내기
   let digest: Awaited<ReturnType<typeof sendDailyDigest>> | { error: string };
   try {
-    digest = await sendDailyDigest(request.nextUrl.origin);
+    digest = await sendDailyDigest(SITE_URL);
   } catch (e) {
     console.error("[api/match] 알림 메일", e);
     digest = { error: e instanceof Error ? e.message : "알림 메일 실패" };
