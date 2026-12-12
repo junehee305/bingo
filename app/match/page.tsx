@@ -108,17 +108,6 @@ function MatchCard({ match }: { match: MatchItem }) {
         </div>
       )}
 
-      {/* 취향: 겹치는 취향 태그 */}
-      {match.match_type === "taste" && match.shared_tags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 bg-zinc-50 px-4 py-3 dark:bg-zinc-900">
-          {match.shared_tags.map((tag) => (
-            <span key={tag} className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-800 dark:bg-sky-950 dark:text-sky-200">
-              #{tag}
-            </span>
-          ))}
-        </div>
-      )}
-
       {/* AI 대화거리 */}
       {match.ai_summary && (
         <div className="px-4 pt-3">

@@ -10,15 +10,14 @@ export type SummaryContext = {
   title: string | null; // 대표 작품 제목 (작품 매칭이 아니면 null)
   postA?: string | null; // 그 작품에 쓴 글 (있으면)
   postB?: string | null;
-  tasteA?: string | null; // 취향 한 줄 요약 (있으면)
+  tasteA?: string | null; // 취향 요약 (있으면)
   tasteB?: string | null;
   worksA?: string[]; // 최근 평가한 작품 제목 (랜덤 매칭 재료)
   worksB?: string[];
 };
 
-const SYSTEM = `너는 감상 공유 앱 BINGO에서 오늘 매칭된 두 사람에게 첫 대화거리를 던져 준다.
-규칙:
-- "두 분은"으로 시작한다.
+/** 대화거리 문장 규칙. 취향 짝을 고를 때(lib/match/taste.ts pickTastePairs)도 같은 규칙으로 쓴다 */
+export const SUMMARY_RULES = `- "두 분은"으로 시작한다.
 - 친근한 해요체로, 1~2문장, 80자 안팎.
 - 두 사람의 실제 공통점이나 차이(재료에 있는 것만)를 짚고, 바로 꺼낼 수 있는 구체적인 질문이나 제안으로 끝낸다.
 - 재료에 없는 공통점을 지어내지 않는다. 겹치는 게 없으면 없다고 솔직하게 말하고, 서로를 알아갈 질문을 제안한다.
@@ -26,6 +25,10 @@ const SYSTEM = `너는 감상 공유 앱 BINGO에서 오늘 매칭된 두 사람
 - 닉네임이나 "○○님" 같은 호칭을 쓰지 않는다. A, B 같은 기호도 쓰지 않는다.
 - 평가 점수 숫자(5, 3, 1)를 쓰지 않는다.
 - 따옴표나 설명 없이 문장만 출력한다.`;
+
+const SYSTEM = `너는 감상 공유 앱 BINGO에서 오늘 매칭된 두 사람에게 첫 대화거리를 던져 준다.
+규칙:
+${SUMMARY_RULES}`;
 
 export async function summarizeMatch(plan: MatchPlan, ctx: SummaryContext): Promise<string> {
   const text = await askClaude({ system: SYSTEM, prompt: material(plan, ctx), maxTokens: 1500 });
@@ -38,17 +41,17 @@ function material(plan: MatchPlan, ctx: SummaryContext): string {
   const rating = (r: Rating | null) => (r ? RATING_LABEL[r] : "평가 없음");
   const works = (list?: string[]) => (list?.length ? list.map((t) => `「${t}」`).join(", ") : "없음");
 
+  // 취향 짝은 보통 짝지을 때 대화거리를 같이 받는다 (plan.ai_summary). 그게 비어 있을 때만 여기로 온다
   if (plan.match_type === "taste") {
     return [
-      "두 사람의 관계: 같이 본 작품은 없지만 취향 태그가 겹침",
-      `겹치는 취향 태그: ${plan.shared_tags?.join(", ") ?? "없음"}`,
-      `첫 번째 사람 취향: ${cut(ctx.tasteA)}`,
-      `두 번째 사람 취향: ${cut(ctx.tasteB)}`,
+      "두 사람의 관계: 같이 본 작품은 없지만 취향이 맞음",
+      `첫 번째 사람 취향: ${cut(ctx.tasteA)} / 최근 평가한 작품: ${works(ctx.worksA)}`,
+      `두 번째 사람 취향: ${cut(ctx.tasteB)} / 최근 평가한 작품: ${works(ctx.worksB)}`,
     ].join("\n");
   }
   if (plan.match_type === "random") {
     return [
-      "두 사람의 관계: 같이 본 작품도, 겹치는 취향 태그도 아직 없음",
+      "두 사람의 관계: 같이 본 작품이 아직 없음",
       `첫 번째 사람 취향: ${cut(ctx.tasteA)} / 최근 평가한 작품: ${works(ctx.worksA)}`,
       `두 번째 사람 취향: ${cut(ctx.tasteB)} / 최근 평가한 작품: ${works(ctx.worksB)}`,
     ].join("\n");
@@ -64,8 +67,7 @@ function material(plan: MatchPlan, ctx: SummaryContext): string {
 /** Claude를 못 쓸 때 대신 쓰는 문장 (같은 톤) */
 export function templateSummary(plan: MatchPlan, { title }: SummaryContext): string {
   if (plan.match_type === "taste") {
-    const tags = plan.shared_tags?.slice(0, 2) ?? [];
-    return `두 분은 ${tags.join("·")} 작품을 좋아하세요. 요즘 오래 생각난 작품을 서로 추천해 보세요.`;
+    return "두 분은 작품 취향이 잘 맞을 것 같아요. 요즘 오래 생각난 작품을 서로 추천해 보세요.";
   }
   if (plan.match_type === "random") {
     return "두 분은 아직 겹치는 작품이 없어요. 서로의 인생작을 하나씩 소개해 보세요.";
