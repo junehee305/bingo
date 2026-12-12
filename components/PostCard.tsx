@@ -1,5 +1,6 @@
 // 감상 글 카드 (담당: 준희). 홈 피드 · 게시판 · 작품별 게시판 · 프로필에서 같이 쓴다.
 // 사용: <PostCard post={post} />  (post 모양: lib/types.ts의 PostWithRelations)
+// from="home": 홈 피드에서 쓸 때. 글 상세 위쪽 막대가 "← 홈"이 되고 ←를 누르면 홈으로 간다 (/board/[postId]?from=home)
 // (남길 추가)
 // - 작성자 줄 · 작품 줄은 글 상세와 같은 조각을 쓴다 (app/board/PostMeta.tsx): 사진 크기 · 배치가 두 화면에서 같게
 // - 작성 시간: "N분 전 / N시간 전 / N일 전", 7일부터는 날짜 (app/board/format.ts의 formatRelative)
@@ -15,7 +16,7 @@ import { SpoilerPreview } from "@/app/board/SpoilerBlur";
 import WorkCover from "./WorkCover";
 import type { PostWithRelations } from "@/lib/types";
 
-export default function PostCard({ post }: { post: PostWithRelations }) {
+export default function PostCard({ post, from }: { post: PostWithRelations; from?: "home" }) {
   const { author, work } = post;
   const body = <p className="line-clamp-3 text-[15px] leading-relaxed break-words whitespace-pre-line">{post.content}</p>;
 
@@ -30,10 +31,10 @@ export default function PostCard({ post }: { post: PostWithRelations }) {
           {post.has_spoiler ? <SpoilerPreview>{body}</SpoilerPreview> : body}
           {/* (남길 추가) 좋아요 하트(누르면 바로 좋아요, 링크 위에 올라가 있음) + 댓글 수 */}
           <div className="mt-2 flex items-center gap-3 text-xs text-zinc-500">
-            <LikeButton postId={post.id} liked={post.liked_by_me === true} count={post.like_count} />
+            <LikeButton postId={post.id} liked={post.liked_by_me === true} count={post.like_count} likers={post.likers} />
             <span>댓글 {post.comment_count}</span>
           </div>
-          <Link href={`/board/${post.id}`} className="absolute inset-0" aria-label={`${author.nickname ?? "이름 없음"}님의 글 보기`} />
+          <Link href={from ? `/board/${post.id}?from=${from}` : `/board/${post.id}`} className="absolute inset-0" aria-label={`${author.nickname ?? "이름 없음"}님의 글 보기`} />
         </div>
 
         {/* 작품 표지 */}

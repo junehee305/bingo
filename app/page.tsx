@@ -57,7 +57,7 @@ async function Feed() {
   return (
     <section aria-label="최신 감상 글">
       {posts.map((post) => (
-        <PostCard key={post.id} post={post} />
+        <PostCard key={post.id} post={post} from="home" />
       ))}
     </section>
   );

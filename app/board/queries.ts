@@ -19,18 +19,35 @@ const POST_SELECT = `id, author_id, work_id, content, created_at, has_spoiler,
   author:profiles(${AUTHOR_COLUMNS}),
   work:works(${WORK_COLUMNS}),
   comments(count),
-  post_likes(count)`;
+  post_likes(count),
+  likers:post_likes(created_at, person:profiles(id, nickname, avatar_url))`;
 
 export const FEED_LIMIT = 20;
 
-type PostRow = Omit<PostWithRelations, "comment_count" | "like_count"> & {
+type LikerRow = { created_at: string; person: { id: string; nickname: string | null; avatar_url: string | null } | null };
+
+type PostRow = Omit<PostWithRelations, "comment_count" | "like_count" | "likers"> & {
   comments: { count: number }[];
   post_likes: { count: number }[];
+  likers?: LikerRow[];
 };
 
+/** (준희 추가) 좋아요 누른 사람 중 최근 3명 — 하트 옆 작은 프로필 아이콘용 (app/board/LikeButton.tsx) */
+export function recentLikers(rows: LikerRow[] | undefined) {
+  return [...(rows ?? [])]
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .flatMap((row) => (row.person ? [row.person] : []))
+    .slice(0, 3);
+}
+
 /** Supabase가 주는 comments: [{ count }] · post_likes: [{ count }] 를 PostCard가 받는 comment_count · like_count로 바꾼다 */
-function toPost({ comments, post_likes, ...post }: PostRow): PostWithRelations {
-  return { ...post, comment_count: comments?.[0]?.count ?? 0, like_count: post_likes?.[0]?.count ?? 0 };
+function toPost({ comments, post_likes, likers, ...post }: PostRow): PostWithRelations {
+  return {
+    ...post,
+    comment_count: comments?.[0]?.count ?? 0,
+    like_count: post_likes?.[0]?.count ?? 0,
+    likers: recentLikers(likers),
+  };
 }
 
 type SupabaseClient = Awaited<ReturnType<typeof createSupabase>>;
@@ -198,6 +215,21 @@ export async function getRaters(workId: string): Promise<Rater[]> {
     .overrideTypes<{ rating: Rating; user: Omit<Rater, "rating"> | null }[], { merge: false }>();
   if (error) throw error;
   return data.filter((r) => r.user).map((r) => ({ ...r.user!, rating: r.rating }));
+}
+
+export type Liker = { id: string; nickname: string | null; avatar_url: string | null };
+
+/** (준희 추가) 이 글에 좋아요를 누른 사람들, 최근에 누른 순 — /board/[postId]/likes */
+export async function getLikers(postId: string): Promise<Liker[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("post_likes")
+    .select("person:profiles(id, nickname, avatar_url)")
+    .eq("post_id", postId)
+    .order("created_at", { ascending: false })
+    .overrideTypes<{ person: Liker | null }[], { merge: false }>();
+  if (error) throw error;
+  return data.flatMap((row) => (row.person ? [row.person] : []));
 }
 
 /** 글 하나 (작성자 · 작품 · 댓글 수 포함). 없거나 주소가 잘못된 id면 null */
