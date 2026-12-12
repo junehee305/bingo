@@ -38,7 +38,19 @@ export async function getMatchesOfDay(day?: string) {
     .overrideTypes<(Omit<AdminMatch, "message_count"> & { messages: { count: number }[] })[], { merge: false }>();
   if (error) throw error;
 
+  // 매칭 현황: 이 회차에 매칭이 없는 사람 (온보딩을 마친 사람만, 닉네임순)
+  const matched = new Set(data.flatMap((m) => [m.a.id, m.b.id]));
+  const { data: people, error: peopleError } = await createAdminClient()
+    .from("profiles")
+    .select("id, nickname")
+    .eq("onboarded", true)
+    .order("nickname")
+    .overrideTypes<Person[], { merge: false }>();
+  if (peopleError) throw peopleError;
+
   return {
+    unmatched: people.filter((p) => !matched.has(p.id)),
+    matchedPeople: matched.size,
     day: matchDayKey(start),
     prevDay: matchDayKey(start - DAY_MS),
     nextDay: start < latest ? matchDayKey(start + DAY_MS) : null,

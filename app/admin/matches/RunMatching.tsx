@@ -26,8 +26,16 @@ export default function RunMatching() {
       const res = await runMatchingNow();
       setConfirming(false);
       setPreview(null);
-      if (!res.ok) setMessage(res.error);
-      else setMessage(res.result.count > 0 ? `새 매칭 ${res.result.count}개를 만들었어요.` : "새로 매칭할 사람이 없어요.");
+      if (!res.ok) return setMessage(res.error);
+      if (res.result.count === 0) return setMessage("새로 매칭할 사람이 없어요.");
+      const made = `새 매칭 ${res.result.count}개를 만들었어요.`;
+      if (res.mailError) return setMessage(`${made} ${res.mailError}`);
+      const m = res.mail;
+      setMessage(
+        m
+          ? `${made} 알림 메일 ${m.sent}통 보냄${m.skipped ? ` · 테스트 계정 ${m.skipped}명 건너뜀` : ""}${m.failed ? ` · 실패 ${m.failed}명` : ""}`
+          : made,
+      );
     });
   }
 
@@ -38,7 +46,9 @@ export default function RunMatching() {
     <section className="border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
       {confirming ? (
         <>
-          <p className="text-sm">이번 회차에 아직 매칭이 없는 사람들을 짝지어 저장해요. 실제 유저에게 바로 보여요.</p>
+          <p className="text-sm">
+            이번 회차에 아직 매칭이 없는 사람들을 짝지어 저장해요. 실제 유저의 매칭 탭에 바로 보이고, 새로 매칭된 사람에게 알림 메일이 가요.
+          </p>
           <div className="mt-3 flex gap-2">
             <button type="button" onClick={handleRun} disabled={pending} className={primary}>
               {pending ? "매칭 중…" : "돌리기"}
@@ -49,16 +59,27 @@ export default function RunMatching() {
           </div>
         </>
       ) : (
-        <div className="flex gap-2">
-          <button type="button" onClick={handlePreview} disabled={pending} className={button}>
-            {pending ? "계산 중…" : "미리 보기"}
-          </button>
-          <button type="button" onClick={() => { setMessage(null); setConfirming(true); }} disabled={pending} className={button}>
-            지금 매칭 돌리기
-          </button>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <button type="button" onClick={handlePreview} disabled={pending} className={`${button} w-full`}>
+              {pending ? "계산 중…" : "매칭 미리 보기"}
+            </button>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500 break-keep">
+              지금 돌리면 누가 누구와 짝지어지는지 계산만 해서 보여 줘요. 저장하지 않아서 유저 화면은 그대로고 메일도 안 가요.
+              AI 소개글을 만드느라 Claude는 불러요.
+            </p>
+          </div>
+          <div>
+            <button type="button" onClick={() => { setMessage(null); setConfirming(true); }} disabled={pending} className={`${button} w-full`}>
+              추가 매칭 돌리기
+            </button>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500 break-keep">
+              이번 회차(오후 6시~다음 날 오후 6시)에 아직 매칭이 없는 사람만 짝지어 저장해요. 이미 매칭된 사람은 그대로예요.
+              새로 매칭된 사람에게 알림 메일이 가요. 오후 6시 자동 매칭이 실패했을 때 써요.
+            </p>
+          </div>
         </div>
       )}
-      <p className="mt-2 text-[11px] text-zinc-500">미리 보기는 매칭을 저장하지 않지만, 대화거리를 만드느라 Claude를 불러요.</p>
       {message && <p role="status" className="mt-2 text-sm">{message}</p>}
 
       {preview && (

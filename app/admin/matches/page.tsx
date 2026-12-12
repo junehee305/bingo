@@ -27,7 +27,7 @@ export default function AdminMatchesPage({ searchParams }: PageProps<"/admin/mat
 async function AdminMatches({ searchParams }: Pick<PageProps<"/admin/matches">, "searchParams">) {
   await requireAdmin();
   const { day: asked } = await searchParams;
-  const { day, prevDay, nextDay, matches } = await getMatchesOfDay(typeof asked === "string" ? asked : undefined);
+  const { day, prevDay, nextDay, matches, unmatched, matchedPeople } = await getMatchesOfDay(typeof asked === "string" ? asked : undefined);
   const started = matches.filter((m) => m.message_count > 0).length;
 
   return (
@@ -54,6 +54,34 @@ async function AdminMatches({ searchParams }: Pick<PageProps<"/admin/matches">, 
         )}
       </div>
 
+      {/* 매칭 현황: 매칭된 사람 수 · 매칭 안 된 사람 닉네임 */}
+      <div className="mx-4 mt-3 rounded-xl bg-zinc-50 px-4 py-3 text-sm dark:bg-zinc-900">
+        <p className="font-semibold">매칭 현황</p>
+        <p className="mt-0.5 text-xs text-zinc-500">
+          매칭된 사람 {matchedPeople}명 ({matches.length}쌍) · 매칭 안 된 사람 {unmatched.length}명 (온보딩 마친 사람 기준)
+        </p>
+        {unmatched.length > 0 ? (
+          <>
+            <p className="mt-2 text-xs font-semibold">매칭 안 된 사람</p>
+            <ul className="mt-1 flex flex-wrap gap-1.5">
+              {unmatched.map((p) => (
+                <li key={p.id}>
+                  <Link
+                    href={`/profile/${p.id}`}
+                    className="inline-block rounded-full border border-zinc-200 bg-background px-2.5 py-0.5 text-xs dark:border-zinc-700"
+                  >
+                    {p.nickname ?? "이름 없음"}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="mt-2 text-xs">모든 사람이 매칭됐어요.</p>
+        )}
+      </div>
+
+      <p className="px-4 pt-4 text-xs font-semibold">매칭된 사람</p>
       {matches.length > 0 ? (
         <ul className="mt-2 divide-y divide-zinc-200 dark:divide-zinc-800">
           {matches.map((match) => (
