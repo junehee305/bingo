@@ -21,12 +21,15 @@ type Row = Pick<Notification, "id" | "user_id" | "type" | "post_id" | "match_id"
 };
 
 /**
+ * matchMail: (준희 추가) 오후 6시 매칭 · 관리자 매칭 버튼 뒤에 보낼 때. 매칭 알림이 있는 사람은 제목 · 첫 줄을 "오늘의 매칭이 도착했어요"로,
+ *            버튼은 오늘의 매칭 화면(/match)으로. 다른 읽지 않은 알림은 아래에 "외 읽지 않은 알림 N건"으로 같이 담는다.
+ *            (그 사람에게 매칭 알림이 없으면 보통 메일과 같다)
  * onlyUsers: 이 사람들에게만 보낸다 (준희 추가: 관리자 "지금 매칭 돌리기"로 새로 매칭된 사람에게 바로 알릴 때).
  *            그 사람의 다른 읽지 않은 알림도 같은 메일에 같이 담고, 보낸 알림은 emailed_at이 채워져 오후 6시에 또 가지 않는다.
  */
 export async function sendDailyDigest(
   origin: string,
-  { dry = false, onlyUsers }: { dry?: boolean; onlyUsers?: string[] } = {},
+  { dry = false, onlyUsers, matchMail = false }: { dry?: boolean; onlyUsers?: string[]; matchMail?: boolean } = {},
 ): Promise<DigestResult> {
   const user = process.env.GMAIL_USER;
   const pass = process.env.GMAIL_APP_PASSWORD;
@@ -68,7 +71,27 @@ export async function sendDailyDigest(
       const email = account?.user?.email;
 
       // 메일 주소가 없거나 예시 주소(테스트 계정)면 보내지 않고 "알린 것"으로만 표시 → 매일 다시 시도하지 않게
-      if (email && !email.endsWith("@example.com")) {
+      if (email && !email.endsWith("@example.com") && matchMail && rows.some((r) => r.type === "match")) {
+        const others = rows.filter((r) => r.type !== "match");
+        const lines = others.slice(0, MAX_LINES).map((r) => notificationText(toView(r)));
+        const more = others.length - lines.length;
+        const matchLink = `${origin}/match?from=email`;
+        await transporter.sendMail({
+          from: `BINGO <${user}>`,
+          to: email,
+          subject: "[BINGO] 오늘의 매칭이 도착했어요",
+          text: [
+            "오늘의 매칭이 도착했어요. 어떤 분과 이어졌는지 확인해 보세요.",
+            "",
+            `매칭 확인하기: ${matchLink}`,
+            ...(others.length > 0
+              ? ["", `외 읽지 않은 알림 ${others.length}건`, ...lines.map((l) => `· ${l}`), ...(more > 0 ? [`그리고 ${more}건 더`] : [])]
+              : []),
+          ].join("\n"),
+          html: matchHtml(others.length, lines, more, matchLink),
+        });
+        result.sent++;
+      } else if (email && !email.endsWith("@example.com")) {
         const lines = rows.slice(0, MAX_LINES).map((r) => notificationText(toView(r)));
         const more = rows.length - lines.length;
         await transporter.sendMail({
@@ -129,6 +152,29 @@ function digestHtml(total: number, lines: string[], more: number, link: string) 
       ${more > 0 ? `<p style="margin:0 0 20px;font-size:13px;color:#71717a;">외 ${more}개</p>` : ""}
       <a href="${escapeHtml(link)}" style="display:block;text-align:center;background:#18181b;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px;border-radius:10px;">BINGO에서 보기</a>
       <p style="margin:16px 0 0;font-size:11px;color:#a1a1aa;">하루 한 번, 읽지 않은 알림이 있을 때만 보내요.</p>
+    </td></tr>
+  </table>
+</body></html>`;
+}
+
+/** (준희 추가) 매칭 메일 화면: 매칭 안내 + 버튼, 다른 읽지 않은 알림이 있으면 아래에 작게 */
+function matchHtml(otherTotal: number, lines: string[], more: number, link: string) {
+  const items = lines.map((l) => `<li style="margin:0 0 6px;">${escapeHtml(l)}</li>`).join("");
+  return `<!doctype html>
+<html lang="ko"><body style="margin:0;padding:24px;background:#f4f4f5;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:#18181b;">
+  <table role="presentation" width="100%" style="max-width:420px;margin:0 auto;background:#ffffff;border-radius:16px;padding:24px;">
+    <tr><td>
+      <p style="margin:0 0 4px;font-size:20px;font-weight:800;">BINGO</p>
+      <p style="margin:0 0 6px;font-size:16px;font-weight:700;">오늘의 매칭이 도착했어요</p>
+      <p style="margin:0 0 20px;font-size:14px;color:#52525b;">어떤 분과 이어졌는지 확인해 보세요.</p>
+      <a href="${escapeHtml(link)}" style="display:block;text-align:center;background:#18181b;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px;border-radius:10px;">매칭 확인하기</a>
+      ${
+        otherTotal > 0
+          ? `<p style="margin:24px 0 8px;font-size:13px;font-weight:600;">외 읽지 않은 알림 ${otherTotal}건</p>
+      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.5;color:#52525b;">${items}</ul>
+      ${more > 0 ? `<p style="margin:4px 0 0;font-size:12px;color:#71717a;">그리고 ${more}건 더</p>` : ""}`
+          : ""
+      }
     </td></tr>
   </table>
 </body></html>`;
