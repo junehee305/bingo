@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import BackHeader from "@/components/BackHeader";
 import WorkCover from "@/components/WorkCover";
 import { WORK_TYPE_LABEL } from "@/lib/types";
+import LikeButton from "../LikeButton";
 import { getComments, getMyId, getPost } from "../queries";
 import { PostAuthorHeader, PostWorkLine } from "../PostMeta";
 import PullToRefresh from "../PullToRefresh";
@@ -54,6 +55,11 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
           hasRating={!!post.author_rating}
           hasSpoiler={post.has_spoiler === true}
         />
+
+        {/* 좋아요 하트 + 숫자 (글 카드와 같은 버튼, 조금 크게) */}
+        <div className="mt-4">
+          <LikeButton postId={post.id} liked={post.liked_by_me === true} count={post.like_count} size="md" />
+        </div>
 
         {/* 작품 정보 박스 → 작품 게시판 */}
         {work && (

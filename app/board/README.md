@@ -71,6 +71,11 @@
   - [x] 글 삭제 확인 창: 이 작품에 내 평가가 있으면 버튼 위에 "평가도 같이 삭제하기" 체크박스 (기본 체크 안 함). 체크하면 `user_works` 한 줄도 지움 → 프로필 본 작품에서도 빠짐
   - [x] 자동 반영: 글 · 댓글을 쓰거나 고치거나 지우면 `revalidatePath("/", "layout")`로 홈 · 게시판 · 작품별 게시판 · 프로필이 다시 들어갈 때 새 내용으로. 글 삭제 후에는 그 글을 열기 전 화면(홈 · 프로필 · 작품별 게시판)으로 돌아가고, 주소로 바로 연 글이면 작품별 게시판으로
   - [x] 아래로 당겨서 새로고침 + 다른 화면 · 탭에 갔다 오면(30초 넘게 지났으면) 조용히 새로고침 (`PullToRefresh.tsx`, 게시판 · 작품별 게시판 · 글 상세 · 홈)
+- [ ] (남길 추가) **글 좋아요 (12/12)** — `post_likes` 테이블 (`supabase/migrations/20261212_namgil_likes_follows.sql`)
+  - [x] 글 카드 "댓글 N" 왼쪽 · 글 상세 본문 아래에 하트 + 좋아요 수 (`LikeButton.tsx`). 내가 누른 글은 빨간 하트
+  - [x] 누르면 바로 바뀌고(useOptimistic) 저장 후 실제 숫자로 맞춤, 실패하면 원래대로. 서버에는 바꾸기가 아니라 원하는 상태를 보냄(`setPostLike`)
+  - [x] 글 카드는 하트를 눌러도 글 상세로 넘어가지 않음
+  - [ ] 브라우저에서 직접 눌러 보기 (홈 · 작품별 게시판 · 글 상세 · 프로필)
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:
@@ -78,11 +83,13 @@
   - `profiles.id`, `profiles.nickname`, `profiles.avatar_url` (작성자)
   - `works.id`, `works.title`, `works.creator`, `works.type`, `works.cover_url`
   - `posts.has_spoiler`, `user_works.rating` (글쓴이 평가 표시)
+  - `post_likes.post_id`, `post_likes.user_id` (좋아요 수 · 내가 눌렀는지)
   - `comments.id`, `comments.post_id`, `comments.author_id`, `comments.content`, `comments.created_at`
 - 쓰기:
   - `posts.author_id`, `posts.work_id`, `posts.content`, `posts.has_spoiler`
   - `comments.post_id`, `comments.author_id`, `comments.content`
   - `comments` 삭제 (본인 것만, DB 보안 규칙이 막아 줌)
+  - `post_likes` 추가 · 삭제 (본인 좋아요만, DB 보안 규칙이 막아 줌)
 - Supabase 조회 예시 (글 + 작성자 + 작품을 한 번에): `.from('posts').select('*, author:profiles(id, nickname, avatar_url), work:works(id, title, creator, type, cover_url)')`
 
 ## 가져다 쓰는 것 (components/, lib/)
@@ -99,7 +106,7 @@
 - `posts.has_spoiler`: 글쓴이가 새 글 쓰기에서 직접 체크해 저장한다 (안 하면 기본값 false). 원래 schema.sql 주석은 "(부가) AI 스포 딱지" 용도
 
 ## 이번 MVP에서 안 하는 것
-- 좋아요, 대댓글, 댓글 수정, 알림, 스포 딱지
+- 대댓글, 댓글 수정, 알림, 스포 딱지
 - 무한 스크롤 (처음 20개만)
 - 작품 없는 글 (DB는 허용하지만 화면에서는 작품을 꼭 고르게 한다)
 
