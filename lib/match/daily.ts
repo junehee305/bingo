@@ -1,6 +1,7 @@
 // 하루 1번 전체 매칭 실행 (담당: 준희) — 서버 전용. 서비스 키로 전체 사용자를 읽고 matches에 저장한다.
 // 부르는 곳: app/api/match/route.ts (매일 오후 6시 Vercel Cron), app/match/actions.ts (로컬 테스트 버튼)
 // 1. 대상: 온보딩을 끝낸 사람. 최근 5일 안에 접속한 사람끼리 먼저, 그 외(5일 넘게 안 들어온 사람)는 그 사람들끼리
+// 매칭 대상: 온보딩 마친 사람 중 관리자 · 테스트 계정(@example.com) 제외 (loadPeople)
 // 2. 계산: lib/match/engine.ts planDaily (같은 작품 → Claude 취향 짝짓기 → 랜덤, 서로 추천, 홀수면 한 명은 2개)
 // 3. 대화거리: lib/match/summary.ts (취향 짝은 짝지을 때 Claude가 같이 써 준다)
 import { STARTER_WORKS } from "@/lib/starterWorks";
@@ -198,12 +199,30 @@ type Person = { id: string; onboarded: boolean; last_seen_at: string | null };
 /** 매칭 대상 후보. profiles.last_seen_at 칸이 아직 없으면(migration 전) 모두 5일 넘게 안 들어온 사람으로 친다 */
 async function loadPeople(): Promise<Person[]> {
   const supabase = createAdminClient();
+  const excluded = await loadExcludedIds();
+  const keep = (list: Person[]) => list.filter((p) => !excluded.has(p.id));
   const withSeen = await supabase.from("profiles").select("id, onboarded, last_seen_at");
-  if (!withSeen.error) return withSeen.data as Person[];
+  if (!withSeen.error) return keep(withSeen.data as Person[]);
   console.warn("[match] profiles.last_seen_at을 읽지 못해서 접속 기준 없이 매칭해요:", withSeen.error.message);
   const basic = await supabase.from("profiles").select("id, onboarded");
   if (basic.error) throw basic.error;
-  return (basic.data as Omit<Person, "last_seen_at">[]).map((p) => ({ ...p, last_seen_at: null }));
+  return keep((basic.data as Omit<Person, "last_seen_at">[]).map((p) => ({ ...p, last_seen_at: null })));
+}
+
+/** (준희 추가) 매칭에서 빼는 사람: 관리자(admins 테이블)와 테스트 계정(@example.com).
+ *  관리자끼리 테스트할 때는 관리자 화면의 "관리자끼리 매칭"(lib/match/adminPairs.ts)을 쓴다 */
+async function loadExcludedIds(): Promise<Set<string>> {
+  const supabase = createAdminClient();
+  const { data: admins, error } = await supabase.from("admins").select("user_id");
+  if (error) throw error;
+  const ids = new Set(admins.map((a) => a.user_id as string));
+  for (let page = 1; ; page++) {
+    const { data, error: usersError } = await supabase.auth.admin.listUsers({ page, perPage: 1000 });
+    if (usersError) throw usersError;
+    for (const u of data.users) if (u.email?.endsWith("@example.com")) ids.add(u.id);
+    if (data.users.length < 1000) break;
+  }
+  return ids;
 }
 
 function describe(plan: MatchPlan, summary: string, nickname: Map<string, string>, title: Map<string, string>) {
