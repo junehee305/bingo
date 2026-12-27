@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import ChatListLive from "./ChatListLive";
 import ChatRows, { ChatListSkeleton } from "./ChatRows";
 import MoreMenu from "./MoreMenu";
-import { getChatList, getMyId } from "./queries";
+import PhoneVerify from "./PhoneVerify";
+import { getChatList, getMyId, isPhoneVerified } from "./queries";
 
 export const metadata: Metadata = { title: "채팅 · BINGO" };
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "채팅 · BINGO" };
 // 새 메시지가 오면 ChatListLive가 목록을 다시 불러온다 (실시간)
 // 내가 user_a 또는 user_b인 대화방 + 방마다 마지막 메시지, 최근 대화 순. 메시지 없는 방은 숨긴다.
 // 내가 차단한 사람과의 방도 숨긴다 → 오른쪽 위 ⋮ > 차단한 채팅방(/chat/blocked)에서 본다
+// 휴대폰 인증을 안 한 사람에게는 목록 대신 인증 화면(PhoneVerify)을 보여 준다
 // DB 조회(로그인 쿠키)는 요청 때 정해지므로 <Suspense> 안에서 한다 (cacheComponents 규칙)
 export default function ChatListPage() {
   return (
@@ -34,6 +36,7 @@ export default function ChatListPage() {
 async function ChatList() {
   const myId = await getMyId();
   if (!myId) redirect("/login");
+  if (!(await isPhoneVerified())) return <PhoneVerify key={myId} />;
   const chats = await getChatList(myId);
 
   if (chats.length === 0) {

@@ -23,6 +23,15 @@ export async function getMyId(): Promise<string | null> {
   return data?.claims?.sub ?? null;
 }
 
+/** 내가 휴대폰 인증을 했는지. 다른 기기에서 방금 인증한 것도 맞게 나오도록 로그인 토큰이 아니라 Supabase에 직접 묻는다.
+ *  메시지 읽기 · 보내기는 DB 보안 규칙도 같은 기준으로 막는다 (20261227_namgil_phone_verify_2_rls.sql) */
+export async function isPhoneVerified(): Promise<boolean> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  return !!data.user.phone && !!data.user.phone_confirmed_at;
+}
+
 /** 사람 하나. 없거나 잘못된 id면 null */
 export async function getProfile(id: string): Promise<Profile | null> {
   const supabase = await createClient();

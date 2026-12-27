@@ -4,6 +4,7 @@
 //   방에 있으면 메시지가 바로 보이고 읽음 표시(chat_reads)도 바로 남는다
 // - 방에 없으면 이번 턴에 처음 보내는 메시지에만 보낸다 = 상대가 마지막으로 읽은 뒤 내가 먼저 보낸 메시지가 없을 때 → 읽기 전까지 방마다 1통
 // - 상대가 나를 차단했거나, 메일 주소가 없거나 예시 주소(테스트 계정)면 보내지 않는다
+// - (남길 추가) 상대가 휴대폰 인증 전이면 메시지 내용은 빼고 보낸다 (인증한 사람만 메시지를 읽을 수 있어서)
 // 보낸 뒤에는 이 방의 아직 메일로 안 알린 채팅 알림에 emailed_at을 채운다 → 오후 6시 묶음 메일(digest.ts)에 다시 안 나온다
 // 메일 계정: .env.local · Vercel 환경 변수의 GMAIL_USER, GMAIL_APP_PASSWORD (digest.ts와 같은 계정)
 import nodemailer from "nodemailer";
@@ -11,6 +12,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { SITE_URL } from "@/lib/siteUrl";
 
 const PREVIEW_MAX = 60;
+/** 휴대폰 인증 전인 사람에게 메시지 내용 대신 보여 주는 말 */
+const LOCKED = "휴대폰 인증을 하면 메시지를 볼 수 있어요.";
 
 type Sent = { matchId: string; messageId: string; senderId: string; content: string; createdAt: string; partnerInRoom: boolean };
 
@@ -69,7 +72,8 @@ export async function mailNewChat(msg: Sent): Promise<"sent" | "skipped"> {
     .eq("id", msg.senderId)
     .maybeSingle<{ nickname: string | null }>();
   const name = sender?.nickname ?? "누군가";
-  const preview = msg.content.length > PREVIEW_MAX ? `${msg.content.slice(0, PREVIEW_MAX)}…` : msg.content;
+  const verified = !!account.user?.phone && !!account.user.phone_confirmed_at;
+  const preview = !verified ? null : msg.content.length > PREVIEW_MAX ? `${msg.content.slice(0, PREVIEW_MAX)}…` : msg.content;
   // ?from=email: 메일 링크로 들어온 방문을 따로 센다 (components/VisitTracker.tsx)
   const link = `${SITE_URL}/chat/${msg.matchId}?from=email`;
 
@@ -78,8 +82,8 @@ export async function mailNewChat(msg: Sent): Promise<"sent" | "skipped"> {
     from: `BINGO <${user}>`,
     to: email,
     subject: `[BINGO] ${name}님이 채팅을 보냈어요`,
-    text: [`${name}님이 채팅을 보냈어요.`, "", `"${preview}"`, "", `답장하기: ${link}`].join("\n"),
-    html: chatHtml(name, preview, link),
+    text: [`${name}님이 채팅을 보냈어요.`, "", preview === null ? LOCKED : `"${preview}"`, "", `답장하기: ${link}`].join("\n"),
+    html: chatHtml(name, preview ?? LOCKED, link),
   });
 
   // 이 방의 첫 메시지 알림(DB 트리거가 만든 것)이 오후 6시 묶음 메일에 또 나오지 않게

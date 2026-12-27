@@ -38,6 +38,10 @@
   - 매일 매칭에서 차단 관계인 두 사람은 짝짓지 않음 (`lib/match/daily.ts`, `engine.ts`)
   - (안 함) 게시판 글 · 댓글 숨기기, 채팅방 나가기, 오늘 이미 나온 매칭 카드 숨기기
 - [x] **새 메시지 이메일 알림** (준희, 12/12: `lib/notifications/chatMail.ts`, `sendMessage`에서 `after()`로 호출) — "○○님이 채팅을 보냈어요" + 메시지 앞부분 + 채팅방 링크. 상대가 지금 그 방 화면을 보고 있으면(실시간 presence) 보내지 않고, 아니면 이번 턴 첫 메시지에만 보낸다(상대가 읽기 전까지 방마다 1통)
+- [x] **휴대폰 인증** — 채팅(목록 · 채팅방 · 차단한 채팅방)을 처음 열면 문자 인증 화면이 먼저 나온다 (`PhoneVerify.tsx`, `phoneActions.ts`, `phone.ts`)
+  - 번호 · 인증 여부는 Supabase 로그인 계정(`auth.users.phone`, `phone_confirmed_at`)에만 저장. 번호 하나당 계정 하나
+  - 인증 안 한 사람은 DB 보안 규칙이 메시지 읽기 · 보내기를 막는다 (`20261227_namgil_phone_verify_2_rls.sql`). 새 채팅 메일에도 내용이 빠진다
+  - Supabase 설정: Authentication > Phone 켜기, **Enable phone confirmations 켜기**(끄면 문자 없이 바로 인증됨), 제공자는 Twilio (Twilio Verify 아님)
 - [ ] (나중에) 안 읽은 메시지 수, 이전 메시지 더 불러오기
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
