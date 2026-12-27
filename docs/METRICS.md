@@ -6,11 +6,11 @@
 | 종류 | 무엇 | 어디에 남나 |
 |---|---|---|
 | 이미 남는 기록 | 가입, 평가, 글, 댓글, 좋아요, 팔로우, 매칭, 메시지, 차단, 알림 읽음 | 각 테이블 (`profiles`, `user_works`, `posts`, `comments`, `post_likes`, `follows`, `matches`, `messages`, `user_blocks`, `notifications.read_at`) |
-| 행동 로그 (이벤트) | 화면을 보거나 누르기만 해서 DB에 흔적이 안 남는 행동 | `events` 테이블 (아래 6개) |
+| 행동 로그 (이벤트) | 화면을 보거나 누르기만 해서 DB에 흔적이 안 남는 행동 | `events` 테이블 (아래 8개) |
 
 이미 테이블에 남는 행동은 이벤트로 또 남기지 않는다 (같은 숫자를 두 곳에서 세면 어긋난다).
 
-## 행동 로그 6개 (`lib/events.ts`)
+## 행동 로그 8개 (`lib/events.ts`)
 | 이름 | 언제 남나 | 함께 남는 정보 (`properties`) | 남기는 곳 |
 |---|---|---|---|
 | `app_visit` | 앱을 엶 (사람당 1시간에 한 번) | `source`: `email`(알림 메일 링크) / `direct`, `standalone`: 홈 화면에 설치한 앱으로 열었으면 true | `components/VisitTracker.tsx` (`app/layout.tsx`) |
@@ -19,6 +19,8 @@
 | `profile_viewed` | 다른 사람 프로필을 봄 (내 프로필 제외) | `profile_id` | `app/profile/ProfileView.tsx` |
 | `chat_clicked` | "대화하기"를 누름 | `match_id`, `from`: `profile` / `match` | `components/ChatButton.tsx` |
 | `match_viewed` | 오늘의 매칭 화면을 봄 | `match_count` (그때 보인 매칭 수) | `app/match/page.tsx` |
+| `phone_verify_viewed` | 채팅을 열었는데 휴대폰 인증 화면이 나옴 | 없음 | `app/chat/PhoneVerify.tsx` |
+| `phone_verify_completed` | 휴대폰 인증을 마침 | 없음 | `app/chat/PhoneVerify.tsx` |
 
 - 화면 조회(`post_viewed`, `profile_viewed`, `match_viewed`, `post_write_opened`)는 화면이 보일 때마다 남는다 (뒤로 가기로 다시 봐도). 사람 수는 아래 SQL처럼 사람 · 날짜로 묶어 센다.
 - 개발 서버(`npm run dev`)에서는 화면 조회가 두 번씩 남을 수 있다. 팀 계정은 아래 SQL에서 빼므로 지표에는 영향 없음.

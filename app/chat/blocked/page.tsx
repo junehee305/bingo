@@ -3,7 +3,8 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import BackHeader from "@/components/BackHeader";
 import ChatRows, { ChatListSkeleton } from "../ChatRows";
-import { getChatList, getMyId } from "../queries";
+import PhoneVerify from "../PhoneVerify";
+import { getChatList, getMyId, isPhoneVerified } from "../queries";
 
 export const metadata: Metadata = { title: "차단한 채팅방 · BINGO" };
 
@@ -24,6 +25,7 @@ export default function BlockedChatsPage() {
 async function BlockedChats() {
   const myId = await getMyId();
   if (!myId) redirect("/login");
+  if (!(await isPhoneVerified())) return <PhoneVerify key={myId} />;
   const chats = await getChatList(myId, { blocked: true });
 
   if (chats.length === 0) {

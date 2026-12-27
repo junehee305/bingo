@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "개인정보처리방침 · BINGO" }
 
 // 개인정보처리방침 (담당: 준희) — 로그인 없이 열린다 (lib/supabase/proxy.ts의 isPublicPath)
 // 구글 OAuth 앱 게시에 필요한 공개 페이지이기도 하다. 수집 항목·외부 서비스가 바뀌면 이 페이지도 같이 고친다.
-const UPDATED_AT = "2026년 12월 9일";
+const UPDATED_AT = "2026년 12월 27일";
 const CONTACT_EMAIL = "nmon.global@gmail.com";
 
 export default function PrivacyPage() {
@@ -28,6 +28,9 @@ export default function PrivacyPage() {
             <b>가입 정보:</b> 이메일 주소. 구글로 가입하면 구글 계정의 이메일, 이름, 프로필 사진 주소를 함께 받습니다. 이름과 프로필 사진은 로그인 처리에만 남고, 다른 사용자에게 보이는 닉네임 · 프로필 사진으로는 쓰지 않습니다.
           </li>
           <li>
+            <b>휴대폰 번호:</b> 채팅을 처음 이용할 때 문자 인증을 위해 받습니다. 채팅을 쓰지 않으면 받지 않습니다.
+          </li>
+          <li>
             <b>직접 입력한 정보:</b> 닉네임, 취향 소개글, 본 작품과 평가, 게시글, 댓글, 채팅 메시지, 즐겨찾기한 작품
           </li>
           <li>
@@ -41,6 +44,7 @@ export default function PrivacyPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>로그인과 계정 관리</li>
           <li>게시판, 댓글, 프로필, 채팅 등 서비스 기능 제공</li>
+          <li>휴대폰 번호 확인을 통한 채팅 이용자 관리, 안전한 대화 환경 유지</li>
           <li>비슷하거나 다른 관점을 가진 사람과의 매칭, 매칭 소개 문장 만들기</li>
           <li>새 메시지·매칭 알림 이메일 보내기</li>
           <li>오류 확인과 서비스 개선을 위한 통계</li>
@@ -50,7 +54,7 @@ export default function PrivacyPage() {
       <Section title="3. AI 기능과 외부 전송">
         <p>
           매칭과 소개 문장을 만들 때 Anthropic의 AI(Claude)를 씁니다. 이때 <b>취향 소개글, 평가한 작품의 제목과 평가,
-          게시글 일부(글마다 200자까지)</b>가 Anthropic으로 전송됩니다. 채팅 메시지, 이메일 주소, 이름은 보내지
+          게시글 일부(글마다 200자까지)</b>가 Anthropic으로 전송됩니다. 채팅 메시지, 이메일 주소, 휴대폰 번호, 이름은 보내지
           않습니다.
         </p>
         <p className="mt-2">Anthropic은 상용 API 약관에 따라 API로 받은 내용을 기본적으로 AI 학습에 쓰지 않습니다.</p>
@@ -63,6 +67,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <b>Vercel:</b> 웹사이트 운영(호스팅)
+          </li>
+          <li>
+            <b>Twilio(미국):</b> 인증번호 문자 발송 (휴대폰 번호와 인증번호 문자 내용이 전송됨)
           </li>
           <li>
             <b>Anthropic:</b> AI 매칭과 소개 문장 (위 3번)
@@ -79,13 +86,13 @@ export default function PrivacyPage() {
       <Section title="5. 다른 사용자에게 보이는 정보">
         <p>
           닉네임, 프로필 사진, 취향 소개글, 본 작품과 평가, 게시글, 댓글은 로그인한 다른 사용자에게 보입니다. 채팅
-          메시지는 그 대화방의 두 사람에게만 보입니다. 이메일 주소는 다른 사용자에게 보이지 않습니다.
+          메시지는 그 대화방의 두 사람에게만 보입니다. 이메일 주소와 휴대폰 번호는 다른 사용자에게 보이지 않습니다.
         </p>
       </Section>
 
       <Section title="6. 보관 기간과 삭제">
         <p>
-          정보는 탈퇴할 때까지 보관합니다. 탈퇴나 정보 삭제를 원하면 아래 이메일로 요청해 주세요. 요청을 받으면 계정과
+          휴대폰 번호와 채팅 메시지를 포함한 정보는 탈퇴할 때까지 보관합니다. 탈퇴나 정보 삭제를 원하면 아래 이메일로 요청해 주세요. 요청을 받으면 계정과
           작성한 내용을 지체 없이 삭제합니다.
         </p>
       </Section>

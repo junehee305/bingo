@@ -21,6 +21,10 @@ export type EventProps = {
   chat_clicked: { match_id: string; from: "profile" | "match" };
   /** 오늘의 매칭 화면을 봄. match_count: 그때 보인 매칭 수 (0이면 아직 매칭 없음) */
   match_viewed: { match_count: number };
+  /** 채팅을 열었는데 휴대폰 인증 화면이 나옴 */
+  phone_verify_viewed: Record<string, never>;
+  /** 휴대폰 인증을 마침 */
+  phone_verify_completed: Record<string, never>;
 };
 
 export type EventName = keyof EventProps;
@@ -33,6 +37,8 @@ export const EVENT_FIELDS: { [K in EventName]: (keyof EventProps[K])[] } = {
   profile_viewed: ["profile_id"],
   chat_clicked: ["match_id", "from"],
   match_viewed: ["match_count"],
+  phone_verify_viewed: [],
+  phone_verify_completed: [],
 };
 
 /** 이벤트 하나를 서버로 보낸다. 저장됐으면 true (로그인 안 함 · 실패면 false).
