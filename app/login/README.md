@@ -23,6 +23,8 @@
 - [x] 로그인 후 이동: `profiles.onboarded`가 `false`면 `/onboarding`, `true`면 `/` (홈 피드)
 - [x] `proxy.ts`: 로그인 안 한 사람이 다른 화면에 들어오면 `/login`으로
   - 로그인 없이 열려야 하는 주소: `/login`, `/auth/callback`, `/api/match`(CRON_SECRET으로 따로 보호), 정적 파일
+  - (12/28) 홈 `/`, 게시판 `/board`, 작품별 게시판, 글 상세, 매칭 소개 `/match`도 로그인 없이 열린다. 좋아요 · 댓글 · 즐겨찾기는 누를 때 `lib/loginGate.ts`가 로그인으로 보낸다
+  - (12/28) 로그인했지만 닉네임(온보딩)을 안 정한 사람이 보호된 화면에 오면 `/onboarding?next=원래 주소`
   - 구현: `lib/supabase/proxy.ts`. 그 외 `/api/...`는 로그인 안 했으면 `/login`으로 보내지 않고 401을 돌려준다
 - [x] 로그인한 사람이 `/login`에 들어오면 위 이동 규칙대로 보내기
 - [x] 로그인 후 원래 가려던 화면으로 보내기 (`lib/nextPath.ts`): 로그아웃 상태로 `/chat/[matchId]`, `/match` 등을 열면 `/login?next=원래 주소`로 보내고, 로그인하면 그 화면으로 간다

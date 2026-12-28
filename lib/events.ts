@@ -6,6 +6,8 @@
 // 저장은 서버 주소 POST /api/events (app/api/events/route.ts)가 로그인한 본인 이름으로 한다.
 // 기록에 실패해도 화면 동작에는 영향이 없게 조용히 넘어간다.
 
+import { createClient } from "@/lib/supabase/client";
+
 /** 남기는 이벤트와 함께 남기는 정보 (이 목록에 없는 이름 · 칸은 서버가 버린다) */
 export type EventProps = {
   /** 앱을 엶 (사람당 1시간에 한 번). source: 알림 메일 링크로 왔으면 "email", 아니면 "direct"
@@ -45,6 +47,9 @@ export const EVENT_FIELDS: { [K in EventName]: (keyof EventProps[K])[] } = {
  *  keepalive: 링크를 눌러 화면이 바로 바뀌어도 보내던 요청이 끊기지 않게 한다 */
 export async function sendEvent<K extends EventName>(name: K, properties: EventProps[K]): Promise<boolean> {
   try {
+    // (준희 12/28) 홈 피드 · 게시판은 로그인 없이 보이므로, 로그인 안 했으면 보내지 않는다 (서버가 어차피 401로 거절)
+    const { data } = await createClient().auth.getSession();
+    if (!data.session) return false;
     const res = await fetch("/api/events", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

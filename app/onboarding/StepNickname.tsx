@@ -1,7 +1,7 @@
 "use client";
 // 1단계: 닉네임 정하기 (담당: 하연)
 // 입력을 멈추면 바로 중복 확인해서 "사용할 수 있어요 / 이미 사용 중이에요"를 보여 준다 (NicknameCheck)
-// ("다음"을 누를 때도 한 번 더 확인한다: OnboardingFlow의 goFromNickname)
+// ("시작하기"를 누를 때도 한 번 더 확인한다: OnboardingFlow의 finish)
 import { generateNickname, NICKNAME_MAX, NICKNAME_MIN } from "./nickname";
 import { NicknameStatusText, useNicknameCheck } from "./NicknameCheck";
 

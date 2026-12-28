@@ -4,10 +4,12 @@
 //   저장에 실패하면 원래 모양으로 돌아간다 (Next 문서: guides/interactive-apps "useOptimistic")
 // - 서버에는 "바꾸기"가 아니라 원하는 상태를 보낸다(setPostLike): 빠르게 여러 번 눌러도 마지막 상태로 맞춰진다
 // - 글 카드는 본문 전체가 글 상세 링크라서, 버튼을 링크 위(z-10)에 올려 하트를 눌러도 글로 넘어가지 않게 한다
+// - (준희 12/28) 로그인 안 한 사람이 누르면 로그인 화면으로 (lib/loginGate.ts). 돌아오면 다시 누르면 된다
 // - (준희 추가) 하트 옆에 최근에 좋아요 누른 사람 프로필 아이콘(최대 3개)을 겹쳐 보여 주고, 누르면 좋아요 누른 사람 목록(/board/[postId]/likes)
 import { useOptimistic, useTransition } from "react";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
+import { ensureMember } from "@/lib/loginGate";
 import type { Profile } from "@/lib/types";
 import { setPostLike } from "./actions";
 
@@ -25,7 +27,8 @@ export default function LikeButton({ postId, liked, count, size = "sm", likers =
   const [state, setState] = useOptimistic({ liked, count });
   const [, startTransition] = useTransition();
 
-  function handleClick() {
+  async function handleClick() {
+    if (!(await ensureMember())) return;
     const next = !state.liked;
     startTransition(async () => {
       setState({ liked: next, count: Math.max(0, state.count + (next ? 1 : -1)) });
@@ -42,7 +45,7 @@ export default function LikeButton({ postId, liked, count, size = "sm", likers =
     <span className="flex items-center gap-1">
       <button
         type="button"
-        onClick={handleClick}
+        onClick={() => void handleClick()}
         aria-pressed={state.liked}
         aria-label={state.liked ? `좋아요 취소 (${state.count})` : `좋아요 (${state.count})`}
         className={`relative z-10 -my-1 -ml-1 flex items-center gap-1 rounded p-1 ${text} ${

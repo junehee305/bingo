@@ -1,6 +1,6 @@
 // 로그인 후 원래 가려던 화면으로 보내기 (담당: 준희). 서버(proxy · 구글 콜백)와 브라우저(로그인 화면) 양쪽에서 쓴다.
 // 예: 로그아웃 상태로 메일의 /chat/방id 링크를 누름 → /login?next=/chat/방id → 로그인 → 그 채팅방
-// 온보딩을 안 끝낸 사람은 next가 있어도 /onboarding이 먼저다.
+// 온보딩을 안 끝낸 사람은 /onboarding?next=... 를 거쳐서 간다 (온보딩 = 닉네임 정하기, 끝나면 next로).
 
 /** 로그인 주소에 붙는 이름: /login?next=... */
 export const NEXT_PARAM = "next";
@@ -33,8 +33,13 @@ export function loginPath(next: string | null): string {
   return next ? `/login?${NEXT_PARAM}=${encodeURIComponent(next)}` : "/login";
 }
 
+/** 온보딩 화면 주소 (끝나고 돌아갈 곳이 있으면 ?next=를 붙인다) */
+export function onboardingPath(next: string | null): string {
+  return next ? `/onboarding?${NEXT_PARAM}=${encodeURIComponent(next)}` : "/onboarding";
+}
+
 /** 로그인한 뒤 갈 곳 */
 export function afterLoginPath(onboarded: boolean | null | undefined, next: string | null): string {
-  if (!onboarded) return "/onboarding";
+  if (!onboarded) return onboardingPath(next);
   return next ?? "/";
 }

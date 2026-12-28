@@ -5,9 +5,10 @@ import Avatar from "@/components/Avatar";
 import ChatButton from "@/components/ChatButton";
 import TrackEvent from "@/components/TrackEvent";
 import WorkCover from "@/components/WorkCover";
-import { startOfMatchDayKST } from "@/lib/match/time";
+import { MATCH_HOUR_KST, startOfMatchDayKST } from "@/lib/match/time";
 import { RATING_LABEL, type Rating } from "@/lib/types";
-import { getTodayMatches, type TodayMatch } from "./queries";
+import { getMyMatchState, getTodayMatches, type TodayMatch } from "./queries";
+import StopMatchingButton from "./StopMatchingButton";
 
 export const metadata: Metadata = { title: "오늘의 매칭 · BINGO" };
 
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: "오늘의 매칭 · BINGO" };
 // matches에서 내가 user_a 또는 user_b이고 가장 최근 오후 6시(KST) 이후에 만든 AI 매칭을 조회 (app/match/queries.ts)
 // 매칭을 만드는 쪽: app/api/match (매일 오후 6시) → lib/match/daily.ts
 // 매칭 종류(같은 평가 · 취향 · 랜덤)는 보여 주지 않고, AI가 만든 대화거리만 보여 준다
+// (12/28) 로그인 없이도 열린다. 로그인 안 함 · 매칭 안 켬 → 소개 + "매칭 시작하기"(/match/start) / 매칭 중 → 오늘의 매칭 + 아래 "매칭 중지"
 type MatchItem = TodayMatch;
 
 const dateFormat = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric", weekday: "short", timeZone: "Asia/Seoul" });
@@ -23,9 +25,45 @@ export default function MatchPage() {
   return (
     <main>
       <Suspense fallback={<MatchSkeleton />}>
-        <TodayMatches />
+        <MatchView />
       </Suspense>
     </main>
+  );
+}
+
+async function MatchView() {
+  const state = await getMyMatchState();
+  if (state !== "active") return <MatchIntro loggedIn={state === "inactive"} />;
+  return <TodayMatches />;
+}
+
+/** 다음 매칭이 도착하는 때: 오후 6시 전이면 "오늘", 지났으면 "내일" (한국 시간) */
+function nextMatchDay() {
+  const hourKST = new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCHours();
+  return hourKST < MATCH_HOUR_KST ? "오늘" : "내일";
+}
+
+/** 매칭을 켜지 않은 사람(로그인 안 한 사람 포함)에게 보이는 소개 */
+function MatchIntro({ loggedIn }: { loggedIn: boolean }) {
+  return (
+    <div className="px-4 pt-6 pb-10">
+      <h1 className="text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
+      <p className="mt-2 text-sm leading-relaxed break-keep text-zinc-600 dark:text-zinc-400">
+        매일 오후 6시, 같은 작품을 본 사람을 한 명씩 이어 드려요.
+        <br />
+        AI가 두 분이 나눌 만한 이야깃거리도 함께 알려 드려요.
+      </p>
+
+      <Link
+        href="/match/start"
+        className="mt-6 block rounded-lg bg-foreground py-3 text-center text-sm font-semibold text-background"
+      >
+        매칭 시작하기
+      </Link>
+      <p className="mt-2 text-center text-xs text-zinc-500">
+        {loggedIn ? "본 작품 몇 개만 고르면 바로 시작돼요." : "로그인하고 본 작품 몇 개만 고르면 시작돼요."}
+      </p>
+    </div>
   );
 }
 
@@ -53,13 +91,18 @@ async function TodayMatches() {
         </div>
       ) : (
         <div className="px-4 py-16 text-center">
-          <p className="text-sm font-semibold">오늘의 매칭을 준비 중이에요</p>
-          <p className="mt-1 text-xs text-zinc-500">매일 오후 6시에 도착해요.</p>
+          <p className="text-sm font-semibold">매칭을 준비 중이에요</p>
+          <p className="mt-1 text-xs text-zinc-500">{nextMatchDay()} 오후 6시에 도착해요.</p>
           <p className="mt-3 text-xs font-semibold break-keep text-rose-800 dark:text-rose-300">
             감상한 작품을 많이 등록할수록 더 잘 맞는 분을 찾아 드려요.
           </p>
         </div>
       )}
+
+      {/* 매칭 중지: 다음 오후 6시 매칭부터 빠진다 */}
+      <div className="px-4 pb-8 text-center">
+        <StopMatchingButton />
+      </div>
     </>
   );
 }

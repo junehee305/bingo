@@ -2,11 +2,13 @@
 // 구글 로그인 버튼 (처음 만든 사람: 하연, 구현: 준희) — 로그인 화면(app/login/page.tsx)에 끼워져 있다.
 // 누르면 구글 로그인 화면으로 갔다가 /auth/callback(app/auth/callback/route.ts)으로 돌아온다.
 // 구글 로그인이 실패하면 콜백이 /login?error=google 로 보내고, 이 버튼 위에 안내를 띄운다.
+// (준희 12/28) 로그인 팝업(components/LoginSheet.tsx)에도 들어간다. 그때는 돌아올 화면을 next로 직접 받는다.
 import { useState, useSyncExternalStore } from "react";
 import { NEXT_COOKIE, NEXT_PARAM, safeNextPath } from "@/lib/nextPath";
 import { createClient } from "@/lib/supabase/client";
 
-export default function GoogleLoginButton() {
+/** next: 로그인 후 돌아올 화면. 안 주면 주소의 ?next= (로그인 화면) */
+export default function GoogleLoginButton({ next }: { next?: string | null } = {}) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [retried, setRetried] = useState(false);
@@ -24,7 +26,7 @@ export default function GoogleLoginButton() {
     setLoading(true);
     setError(null);
     setRetried(true);
-    rememberNext();
+    rememberNext(next);
     const { error } = await createClient().auth.signInWithOAuth({
       provider: "google",
       options: {
@@ -69,8 +71,8 @@ function GoogleLogo() {
 
 /** 로그인 후 갈 화면(/login?next=...)을 10분짜리 쿠키에 담는다. 없으면 전에 담아 둔 것을 지운다.
  *  구글에 다녀온 뒤 app/auth/callback/route.ts가 읽는다 */
-function rememberNext() {
-  const next = safeNextPath(new URLSearchParams(window.location.search).get(NEXT_PARAM));
+function rememberNext(given?: string | null) {
+  const next = safeNextPath(given !== undefined ? given : new URLSearchParams(window.location.search).get(NEXT_PARAM));
   document.cookie = `${NEXT_COOKIE}=${encodeURIComponent(next ?? "")}; path=/; max-age=${next ? 600 : 0}; samesite=lax`;
 }
 
