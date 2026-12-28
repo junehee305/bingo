@@ -2,6 +2,7 @@
 // 매칭 중지 버튼 (담당: 준희, 12/28). 오늘의 매칭 화면 맨 아래 작은 글씨 → 확인 창 → 중지
 // 중지하면 다음 오후 6시 매칭부터 빠지고 매칭 소개 화면으로 바뀐다. 이미 받은 매칭 · 채팅방은 그대로.
 import { useState, useTransition } from "react";
+import { sendEvent } from "@/lib/events";
 import { stopMatching } from "./actions";
 
 export default function StopMatchingButton() {
@@ -14,7 +15,10 @@ export default function StopMatchingButton() {
     startTransition(async () => {
       const result = await stopMatching();
       if (!result.ok) setError(result.error ?? "매칭을 중지하지 못했어요.");
-      else setOpen(false);
+      else {
+        void sendEvent("match_stopped", {});
+        setOpen(false);
+      }
     });
   }
 

@@ -28,7 +28,7 @@ export default function LikeButton({ postId, liked, count, size = "sm", likers =
   const [, startTransition] = useTransition();
 
   async function handleClick() {
-    if (!(await ensureMember())) return;
+    if (!(await ensureMember("like"))) return;
     const next = !state.liked;
     startTransition(async () => {
       setState({ liked: next, count: Math.max(0, state.count + (next ? 1 : -1)) });

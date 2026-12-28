@@ -2,11 +2,13 @@
 // - 전체 개수: 가입자 · 게시글 · 댓글(삭제된 것 포함) · 채팅 메시지 · 매칭(AI 매칭만)
 // - 일별 개수: 최근 DAYS일, 한국 시간 자정 기준
 // - 가입자 목록: 가입 이메일 · 닉네임 · 가입 시각 · 온보딩 여부 · 마지막 접속 (최신순)
+// - 핵심 지표(NSM · Activation): northStar.ts
 // - 재방문: 접속 기록(events의 app_visit, 사람당 1시간에 한 번)으로 계산. 정의는 docs/METRICS.md "재방문 · 리텐션"과 같다
 // 채팅은 개수만 센다. 메시지 내용은 읽지 않는다.
 import { requireAdmin } from "@/lib/admin";
 import { AI_MATCH_TYPES } from "@/lib/match/daily";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { computeNorthStar } from "./northStar";
 
 /** 그래프에 보여 줄 기간 (오늘 포함) */
 export const DAYS = 14;
@@ -210,6 +212,9 @@ export async function getDashboard() {
 
   const team = new Set(admins.data.map((a) => a.user_id as string));
   const retention = computeRetention(members, team, visits, days);
+  const dummyIds = new Set(members.filter((m) => (m.email ?? "").endsWith("@example.com")).map((m) => m.id));
+  const testerIds = new Set(members.filter((m) => !team.has(m.id) && !dummyIds.has(m.id)).map((m) => m.id));
+  const northStar = await computeNorthStar(db, testerIds, dummyIds, new Map(members.map((m) => [m.id, m.created_at])), visits);
 
   const metrics: Metric[] = [
     { key: "members", label: "가입자", unit: "명", total: members.length, daily: bucket(days, members.map((m) => m.created_at)) },
@@ -218,5 +223,5 @@ export async function getDashboard() {
     { key: "messages", label: "채팅 메시지", unit: "개", note: "주고받은 메시지 하나 = 1턴", total: messages.total, daily: bucket(days, messages.createdAts) },
     { key: "matches", label: "AI 매칭", unit: "쌍", note: "오후 6시 자동 매칭만 (직접 대화하기 제외)", total: matches.total, daily: bucket(days, matches.createdAts) },
   ];
-  return { metrics, members, retention };
+  return { metrics, members, retention, northStar };
 }
