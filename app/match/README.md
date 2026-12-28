@@ -6,7 +6,8 @@
 ## 화면/파일 구성 (주소 → 파일)
 | 주소 | 파일 | 설명 |
 |---|---|---|
-| `/match` | `app/match/page.tsx` | 오늘의 매칭 카드 (보통 1개, 사람 수가 홀수인 날은 한 사람이 2개) |
+| `/match` | `app/match/page.tsx` | 오늘의 매칭 카드 (보통 1개, 사람 수가 홀수인 날은 한 사람이 2개). 로그인 없이 열림: 매칭을 안 켰으면 소개 + "매칭 시작하기" |
+| `/match/start` | `app/match/start/page.tsx`, `MatchSetupFlow.tsx` | 매칭 시작하기: 본 작품(목록) → 더 추가할 작품 → 취향 소개 → 매칭 켜기. 모두 건너뛸 수 있음 (12/28) |
 | (준희 계정 전용) | `app/admin/matches/OwnerMatchTools.tsx`, `ownerActions.ts` | 테스트 도구: "다음 날 오후 6시로 넘기기", "전체 매칭 기록 삭제" (관리자 매칭 화면으로 옮김) |
 
 매칭을 만드는 쪽은 [app/api/match/README.md](../api/match/README.md) 참고.
@@ -28,6 +29,11 @@
   - 다음 날 오후 6시로 넘기기: 모든 AI 매칭의 만든 시각을 하루 앞당기고 전체 매칭을 바로 돌린다
   - 전체 매칭 기록 삭제: 모든 사람의 AI 매칭과 그 채팅을 지운다 (프로필에서 연 대화는 남김)
 - [x] 하단 탭(`components/BottomTab`)의 "매칭"과 연결
+- [x] **매칭 참여 (12/28)**: `profiles.match_active`가 true인 사람만 오후 6시 매칭 대상 (`lib/match/daily.ts` loadPeople)
+  - 로그인 안 함 · 매칭 안 켬 → 소개 + 예시 카드 + "매칭 시작하기" → (로그인 · 닉네임) → `/match/start`
+  - 켠 직후 첫 매칭은 다음 오후 6시 ("오늘/내일 오후 6시에 도착해요")
+  - 매칭 화면 맨 아래 "매칭 중지" → 확인 창 → `stopMatching` (`app/match/actions.ts`). 받은 매칭 · 채팅방은 그대로
+  - 12/28 전에 온보딩을 끝낸 사람은 켜진 상태로 시작 (migration에서 일괄)
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:

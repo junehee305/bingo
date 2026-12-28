@@ -66,3 +66,17 @@ export async function getTodayMatches(): Promise<TodayMatch[]> {
     };
   });
 }
+
+/** (12/28) 내 매칭 상태: 로그인 안 함 / 매칭 안 켬 / 매칭 중. "매칭 시작하기"를 누른 사람만 오후 6시 매칭에 들어간다 (profiles.match_active) */
+export type MatchState = "guest" | "inactive" | "active";
+
+export async function getMyMatchState(): Promise<MatchState> {
+  await connection();
+  const supabase = await createSupabase();
+  const { data: claims } = await supabase.auth.getClaims();
+  const myId = claims?.claims?.sub;
+  if (!myId) return "guest";
+  const { data, error } = await supabase.from("profiles").select("match_active").eq("id", myId).maybeSingle();
+  if (error) throw error;
+  return data?.match_active ? "active" : "inactive";
+}

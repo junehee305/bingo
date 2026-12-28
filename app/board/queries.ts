@@ -1,7 +1,9 @@
 // 게시판 조회 함수 (담당: 남길). 서버(page.tsx)에서만 쓴다.
 // lib/dummy.ts의 getDummy… 함수를 대신하는 Supabase 조회. 돌려주는 모양은 더미 함수와 같다.
 // 로그인 쿠키를 읽으므로, 부르는 화면 쪽은 반드시 <Suspense> 안에 둔다 (cacheComponents 규칙).
-// 보안 규칙상 로그인한 사람만 조회된다. 로그인 안 했으면 빈 목록 / null이 나온다.
+// (준희 12/28) 글 · 댓글 · 작품 · 좋아요는 로그인 안 한 사람도 조회된다 (홈 피드 · 게시판 공개).
+//   단 로그인 안 한 사람은 profiles에서 id · 닉네임 · 프사 칸만, user_works는 그 작품에 글을 쓴 사람의 평가만 읽을 수 있다
+//   (supabase/migrations/20261228_junehee_public_feed_match_active.sql). 다른 칸을 고르면 조회 전체가 실패하니 주의.
 import { connection } from "next/server";
 import { createClient as createSupabase } from "@/lib/supabase/server";
 import type { Comment, PostWithRelations, Profile, Rating, Work } from "@/lib/types";
@@ -14,7 +16,8 @@ async function createClient() {
 }
 
 const WORK_COLUMNS = "id, title, creator, type, cover_url";
-const AUTHOR_COLUMNS = "id, nickname, avatar_url, preference, openchat_url, onboarded";
+// 글쓴이 칸: 로그인 안 한 사람도 읽을 수 있는 칸만 (위 설명). 취향 소개 등을 더하면 로그인 안 한 사람의 피드가 깨진다
+const AUTHOR_COLUMNS = "id, nickname, avatar_url";
 const POST_SELECT = `id, author_id, work_id, content, created_at, has_spoiler,
   author:profiles(${AUTHOR_COLUMNS}),
   work:works(${WORK_COLUMNS}),

@@ -2,12 +2,13 @@
 // 온보딩 완료 화면 (담당: 준희, 12/12). 저장이 끝난 뒤 보여 주고, 그동안 환영 메일을 보낸다 (POST /api/welcome).
 // 보내는 중에는 시작하기 버튼을 막는다 (메일 결과를 보고 넘어가게).
 // 메일 결과에 따라 안내만 바꾼다: 보내는 중 / 보냄(스팸함 확인 부탁) / 실패(메일 얘기는 빼고 시작하기만)
+// (준희 12/28) 글쓰기 · 댓글 · 매칭 시작하기 등을 하려다 온 사람은 버튼을 누르면 그 화면(next)으로 돌아간다
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type MailStatus = "sending" | "sent" | "failed";
 
-export default function Done({ nickname }: { nickname: string }) {
+export default function Done({ nickname, next }: { nickname: string; next: string | null }) {
   const router = useRouter();
   const [mail, setMail] = useState<MailStatus>("sending");
 
@@ -27,7 +28,9 @@ export default function Done({ nickname }: { nickname: string }) {
       <div className="flex-1 pt-16 text-center">
         <p className="text-4xl">🎉</p>
         <h1 className="mt-4 text-xl font-bold break-keep">{nickname}님, 준비가 끝났어요!</h1>
-        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">매일 오후 6시에 잘 맞는 대화 상대를 이어 드려요.</p>
+        <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+          {next ? "하던 걸 이어서 해 보세요." : "같은 작품을 본 사람들의 감상을 둘러보세요."}
+        </p>
 
         {mail !== "failed" && (
           <div className="mx-auto mt-8 max-w-xs rounded-xl bg-zinc-50 px-4 py-4 text-center text-sm leading-relaxed break-keep dark:bg-zinc-900">
@@ -41,7 +44,7 @@ export default function Done({ nickname }: { nickname: string }) {
                   <br />
                   &apos;스팸 아님&apos;을 눌러 주세요.
                 </p>
-                <p className="mt-1 text-zinc-600 dark:text-zinc-400">매칭 알림을 놓치지 않을 수 있어요.</p>
+                <p className="mt-1 text-zinc-600 dark:text-zinc-400">댓글 · 매칭 알림을 놓치지 않을 수 있어요.</p>
               </>
             )}
           </div>
@@ -53,12 +56,12 @@ export default function Done({ nickname }: { nickname: string }) {
           type="button"
           disabled={mail === "sending"}
           onClick={() => {
-            router.replace("/");
+            router.replace(next ?? "/");
             router.refresh();
           }}
           className="w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
         >
-          BINGO 시작하기
+          {next ? "이어서 하기" : "BINGO 시작하기"}
         </button>
       </div>
     </div>

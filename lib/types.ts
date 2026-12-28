@@ -17,7 +17,8 @@ export type Profile = {
   avatar_url: string | null;
   preference: string | null; // 취향 소개글
   openchat_url: string | null; // 카카오 오픈채팅 링크
-  onboarded: boolean;
+  onboarded: boolean; // 닉네임까지 정함 (12/28부터 온보딩 = 닉네임만)
+  match_active?: boolean; // "매칭 시작하기"를 눌러 오후 6시 매칭에 들어가 있는지 (12/28)
 };
 
 export type Rating = 1 | 3 | 5; // 별로예요 1 / 그저 그래요 3 / 좋아요 5

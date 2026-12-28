@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import WorkCover from "@/components/WorkCover";
 import { RatingIcon } from "@/app/profile/RatingBadge";
+import { ensureMember } from "@/lib/loginGate";
 import type { Rating, WorkType } from "@/lib/types";
 import { setWorkBookmark } from "./actions";
 import type { WorkBookmark, WorkWithPostStats } from "./queries";
@@ -74,6 +75,7 @@ export default function WorkGrid({
 
   // 누르자마자 화면부터 바꾸고 저장. 실패하면 되돌린다
   async function toggle(workId: string, field: "is_favorite" | "is_pinned") {
+    if (!(await ensureMember())) return; // (준희 12/28) 로그인 안 했으면 로그인 화면으로
     const before = markOf(workId);
     const value = !before[field];
     const after: WorkBookmark =

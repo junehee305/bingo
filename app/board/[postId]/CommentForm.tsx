@@ -3,8 +3,11 @@
 // 하단 탭(components/BottomTab, 준희)은 건드리지 않고, 탭 높이(약 45px)만큼 띄워서 붙인다.
 // → 하단 탭 높이가 바뀌면 아래 TAB_HEIGHT도 같이 바꿔야 한다.
 // (하연 추가) 입력을 시작하면 입력칸 위에 "스포일러 포함" 체크가 나온다 → comments.has_spoiler
+// (준희 12/28) 로그인 안 한 사람이 등록을 누르면 쓰던 내용을 이 브라우저에 잠깐 저장하고 로그인 화면으로 (lib/loginGate.ts).
+//   로그인하고 이 글로 돌아오면 쓰던 내용을 다시 채운다 (등록은 한 번 더 눌러야 한다)
 // (남길 추가) 댓글의 "답글 달기"를 누르면 답글 모드: 입력칸 위에 "○○님에게 답글 남기는 중 ✕", 입력칸에 바로 커서가 간다
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { ensureMember } from "@/lib/loginGate";
 import { createComment } from "../actions";
 import { COMMENT_MAX } from "../limits";
 import SpoilerCheckbox, { SPOILER_HINT } from "../SpoilerCheckbox";
@@ -12,6 +15,23 @@ import { useReply } from "./ReplyContext";
 
 const TAB_HEIGHT = 45; // px
 const MAX_HEIGHT = 96; // 입력칸이 늘어나는 최대 높이 (약 4줄)
+const DRAFT_KEY = "bingo_comment_draft"; // 로그인하러 가기 전에 쓰던 댓글 { postId, content, hasSpoiler }
+
+type Draft = { postId: string; content: string; hasSpoiler: boolean };
+
+/** 이 글에 쓰다 만 댓글이 있으면 꺼내고 지운다 (저장소를 못 쓰는 브라우저면 null) */
+function takeDraft(postId: string): Draft | null {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const draft = JSON.parse(raw) as Draft;
+    if (draft.postId !== postId) return null;
+    sessionStorage.removeItem(DRAFT_KEY);
+    return draft;
+  } catch {
+    return null;
+  }
+}
 
 export default function CommentForm({ postId }: { postId: string }) {
   const [content, setContent] = useState("");
@@ -20,6 +40,16 @@ export default function CommentForm({ postId }: { postId: string }) {
   const [submitting, startSubmit] = useTransition();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { target, setTarget } = useReply();
+
+  // 로그인하고 돌아왔으면 쓰던 댓글 다시 채우기
+  useEffect(() => {
+    const draft = takeDraft(postId);
+    if (!draft) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 브라우저 저장소는 화면이 뜬 뒤에만 읽을 수 있다
+    setContent(draft.content);
+    setHasSpoiler(draft.hasSpoiler);
+    requestAnimationFrame(resize);
+  }, [postId]);
 
   // 답글 달기를 누르면 바로 입력할 수 있게 입력칸으로 (휴대폰은 키보드가 올라온다)
   useEffect(() => {
@@ -37,10 +67,17 @@ export default function CommentForm({ postId }: { postId: string }) {
     el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
   }
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!canSubmit) return;
     setError(null);
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ postId, content, hasSpoiler } satisfies Draft));
+    } catch {}
+    if (!(await ensureMember())) return; // 로그인 화면으로 간다 (돌아오면 위에서 다시 채움)
+    try {
+      sessionStorage.removeItem(DRAFT_KEY);
+    } catch {}
     startSubmit(async () => {
       const result = await createComment(postId, content, hasSpoiler, target?.commentId ?? null);
       if (!result.ok) {
@@ -56,7 +93,7 @@ export default function CommentForm({ postId }: { postId: string }) {
 
   return (
     <form
-      onSubmit={handleSubmit}
+      onSubmit={(e) => void handleSubmit(e)}
       className="fixed inset-x-0 z-10 border-t border-zinc-200 bg-background/95 backdrop-blur dark:border-zinc-800"
       style={{ bottom: TAB_HEIGHT }}
     >

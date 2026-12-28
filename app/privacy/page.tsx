@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "개인정보처리방침 · BINGO" }
 
 // 개인정보처리방침 (담당: 준희) — 로그인 없이 열린다 (lib/supabase/proxy.ts의 isPublicPath)
 // 구글 OAuth 앱 게시에 필요한 공개 페이지이기도 하다. 수집 항목·외부 서비스가 바뀌면 이 페이지도 같이 고친다.
-const UPDATED_AT = "2026년 12월 27일";
+const UPDATED_AT = "2026년 12월 28일";
 const CONTACT_EMAIL = "nmon.global@gmail.com";
 
 export default function PrivacyPage() {
@@ -85,7 +85,8 @@ export default function PrivacyPage() {
 
       <Section title="5. 다른 사용자에게 보이는 정보">
         <p>
-          닉네임, 프로필 사진, 취향 소개글, 본 작품과 평가, 게시글, 댓글은 로그인한 다른 사용자에게 보입니다. 채팅
+          게시글과 댓글, 그리고 글쓴이의 닉네임 · 프로필 사진 · 그 작품에 남긴 평가는 로그인하지 않은 방문자를 포함해
+          누구에게나 보입니다. 취향 소개글, 본 작품과 평가 목록(프로필)은 로그인한 다른 사용자에게만 보입니다. 채팅
           메시지는 그 대화방의 두 사람에게만 보입니다. 이메일 주소와 휴대폰 번호는 다른 사용자에게 보이지 않습니다.
         </p>
       </Section>
