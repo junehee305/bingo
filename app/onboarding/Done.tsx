@@ -35,7 +35,14 @@ export default function Done({ nickname, next }: { nickname: string; next: strin
         {mail !== "failed" && (
           <div className="mx-auto mt-8 max-w-xs rounded-xl bg-zinc-50 px-4 py-4 text-center text-sm leading-relaxed break-keep dark:bg-zinc-900">
             {mail === "sending" ? (
-              <p className="text-zinc-500">환영 메일을 보내는 중…</p>
+              <p className="flex items-center justify-center gap-2 text-zinc-500" role="status">
+                {/* 도는 원: 메일을 보내는 동안 (1~3초) */}
+                <span
+                  aria-hidden
+                  className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-zinc-300 border-t-zinc-600 dark:border-zinc-700 dark:border-t-zinc-300"
+                />
+                환영 메일을 보내는 중…
+              </p>
             ) : (
               <>
                 <p className="font-semibold">📮 가입한 이메일로 환영 메일을 보냈어요</p>
