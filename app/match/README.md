@@ -7,7 +7,7 @@
 | 주소 | 파일 | 설명 |
 |---|---|---|
 | `/match` | `app/match/page.tsx` | 오늘의 매칭 카드 (보통 1개, 사람 수가 홀수인 날은 한 사람이 2개). 로그인 없이 열림: 매칭을 안 켰으면 소개 + "매칭 시작하기" |
-| `/match/start` | `app/match/start/page.tsx`, `MatchSetupFlow.tsx` | 매칭 시작하기: 본 작품(목록) → 더 추가할 작품 → 취향 소개 → 매칭 켜기. 모두 건너뛸 수 있음 (12/28) |
+| `/match/start` | `app/match/start/page.tsx`, `MatchSetupFlow.tsx` | 매칭 시작하기: 본 작품(목록) → 더 추가할 작품 → 취향 소개 → 휴대폰 인증 → 매칭 켜기. 앞의 세 단계는 건너뛸 수 있고, 인증은 필수(이미 했으면 없음) (12/28) |
 | (준희 계정 전용) | `app/admin/matches/OwnerMatchTools.tsx`, `ownerActions.ts` | 테스트 도구: "다음 날 오후 6시로 넘기기", "전체 매칭 기록 삭제" (관리자 매칭 화면으로 옮김) |
 
 매칭을 만드는 쪽은 [app/api/match/README.md](../api/match/README.md) 참고.
@@ -33,7 +33,8 @@
   - 로그인 안 함 · 매칭 안 켬 → 소개 + 예시 카드 + "매칭 시작하기" → (로그인 · 닉네임) → `/match/start`
   - 켠 직후 첫 매칭은 다음 오후 6시 ("오늘/내일 오후 6시에 도착해요")
   - 매칭 화면 맨 아래 "매칭 중지" → 확인 창 → `stopMatching` (`app/match/actions.ts`). 받은 매칭 · 채팅방은 그대로
-  - 12/28 전에 온보딩을 끝낸 사람은 켜진 상태로 시작 (migration에서 일괄)
+  - 12/28 전에 온보딩을 끝낸 사람은 켜진 상태로 시작 (migration에서 일괄). 이 사람들은 인증 없이 켜져 있어서, 대화하기를 누를 때 채팅 인증 화면에서 인증한다
+  - 휴대폰 인증 화면은 채팅 것(`app/chat/PhoneVerify.tsx`)을 `embedded` · `onVerified`로 가져다 쓴다. 게시판(글 · 댓글 · 좋아요)은 인증 없음
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:

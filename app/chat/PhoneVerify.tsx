@@ -3,6 +3,8 @@
 // 번호 입력 → 문자로 받은 6자리 입력 → 성공하면 서버가 화면을 새로 그려서 원래 보려던 채팅이 나온다.
 // 사용: <PhoneVerify key={myId} />  (key: 이 브라우저에서 계정을 바꾸면 앞사람이 입력한 번호가 남지 않게)
 // 다른 화면에 다녀와도 입력한 내용은 일부러 남겨 둔다 (문자를 기다리며 둘러보다 돌아와 이어서 입력할 수 있게)
+// (준희 12/28) 매칭 시작하기 마지막 단계(app/match/start/MatchSetupFlow.tsx)에도 들어간다:
+//   embedded = 그 화면 안에 끼워 넣기(제목은 바깥에서, 바깥 여백 없음), onVerified = 인증이 끝나면 부를 함수
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import TrackEvent from "@/components/TrackEvent";
@@ -17,7 +19,14 @@ const textButton = "text-xs text-zinc-500 underline underline-offset-2 disabled:
 
 const NETWORK_ERROR = "연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
 
-export default function PhoneVerify() {
+type Props = {
+  /** 다른 화면 안에 끼워 넣을 때: 제목 · 바깥 여백 없이 입력칸만 */
+  embedded?: boolean;
+  /** 인증이 끝나면 (이미 인증한 계정이었던 경우 포함) */
+  onVerified?: () => void;
+};
+
+export default function PhoneVerify({ embedded = false, onVerified }: Props = {}) {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"phone" | "code">("phone");
@@ -47,7 +56,8 @@ export default function PhoneVerify() {
     try {
       const result = await sendPhoneCode(phone);
       if (!result.ok) setError(result.error);
-      else if (!result.verified) {
+      else if (result.verified) onVerified?.();
+      else {
         setNotice(step === "code" ? "인증번호를 다시 보냈어요." : null);
         setCode("");
         setStep("code");
@@ -69,8 +79,10 @@ export default function PhoneVerify() {
     setNotice(null);
     try {
       const result = await confirmPhoneCode(phone, code);
-      if (result.ok) void sendEvent("phone_verify_completed", {});
-      else setError(result.error);
+      if (result.ok) {
+        void sendEvent("phone_verify_completed", {});
+        onVerified?.();
+      } else setError(result.error);
     } catch {
       setError(NETWORK_ERROR);
     } finally {
@@ -79,10 +91,10 @@ export default function PhoneVerify() {
   }
 
   return (
-    <section className="px-4 py-10">
+    <section className={embedded ? "" : "px-4 py-10"}>
       <TrackEvent name="phone_verify_viewed" properties={{}} />
-      <h2 className="text-lg font-bold">채팅하려면 휴대폰 인증이 필요해요</h2>
-      <p className="mt-2 text-sm text-zinc-500 break-keep">
+      {!embedded && <h2 className="text-lg font-bold">채팅하려면 휴대폰 인증이 필요해요</h2>}
+      <p className={`${embedded ? "" : "mt-2 "}text-sm text-zinc-500 break-keep`}>
         안전한 대화를 위해 처음 한 번만 확인해요. 번호는 다른 사용자에게 보이지 않아요.
       </p>
 
