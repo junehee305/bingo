@@ -33,6 +33,15 @@ export function loginPath(next: string | null): string {
   return next ? `/login?${NEXT_PARAM}=${encodeURIComponent(next)}` : "/login";
 }
 
+/** 홈 피드 위에 로그인 팝업을 띄우는 주소 이름: /?login=돌아올 화면 (components/LoginSheet.tsx가 읽는다) */
+export const LOGIN_POPUP_PARAM = "login";
+
+/** 로그인이 필요한 화면에 로그인 안 하고 들어왔을 때 보낼 곳: 홈 피드 + 로그인 팝업 (12/28).
+ *  전체 로그인 화면(/login)은 카톡 안 브라우저 · 구글 로그인 실패 때만 쓴다 */
+export function loginPopupPath(next: string | null): string {
+  return `/?${LOGIN_POPUP_PARAM}=${encodeURIComponent(next ?? "/")}`;
+}
+
 /** 온보딩 화면 주소 (끝나고 돌아갈 곳이 있으면 ?next=를 붙인다) */
 export function onboardingPath(next: string | null): string {
   return next ? `/onboarding?${NEXT_PARAM}=${encodeURIComponent(next)}` : "/onboarding";

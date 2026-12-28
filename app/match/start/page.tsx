@@ -1,6 +1,7 @@
 // 매칭 시작하기 (담당: 준희, 12/28). /match의 "매칭 시작하기" → (로그인 · 닉네임) → 여기
-// 본 작품 고르기(다들 봤을 법한 작품 목록) → 더 추가할 작품 → 취향 소개 → 매칭 켜짐(profiles.match_active)
-// 모든 단계는 건너뛸 수 있다. 이미 평가한 목록 작품 · 써 둔 취향 소개는 미리 채운다.
+// 본 작품 고르기(다들 봤을 법한 작품 목록) → 더 추가할 작품 → 취향 소개 → 휴대폰 인증 → 매칭 켜짐(profiles.match_active)
+// 앞의 세 단계는 건너뛸 수 있다. 이미 평가한 목록 작품 · 써 둔 취향 소개는 미리 채운다.
+// 휴대폰 인증은 건너뛸 수 없다 (모르는 사람과 대화하는 기능이라). 이미 인증한 사람은 인증 단계가 없다.
 // 로그인 · 온보딩은 proxy가 먼저 확인한다 (lib/supabase/proxy.ts). 이미 매칭 중이면 /match로
 import type { Metadata } from "next";
 import { Suspense } from "react";
@@ -55,6 +56,7 @@ async function MatchStartGate() {
       starterGroups={starterGroups}
       initialStarterRatings={Object.fromEntries((rated ?? []).map((r) => [r.work_id, r.rating]))}
       initialPreference={profile?.preference ?? ""}
+      phoneVerified={!!user.phone && !!user.phone_confirmed_at}
     />
   );
 }

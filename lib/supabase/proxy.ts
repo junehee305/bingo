@@ -1,13 +1,13 @@
 // proxy.ts(프로젝트 루트)에서 부르는 함수: 요청마다 로그인 세션을 확인하고, 만료가 가까우면 갱신해서 쿠키에 다시 써 준다.
 // 그리고 로그인 여부에 따라 화면을 보낸다. (app/login/README.md)
-// - 로그인 안 함 + 보호된 화면 → /login?next=원래 주소 (API는 401)
+// - 로그인 안 함 + 보호된 화면 → /?login=원래 주소 (홈 피드 위에 로그인 팝업, API는 401)
 //   홈 피드 · 게시판 · 글 상세 · 매칭 소개는 로그인 없이 보인다 (isPublicPath). 글쓰기 · 댓글 · 좋아요 등을 누르면 그때 로그인
 // - 로그인 함 + 온보딩 안 함 + 보호된 화면 → /onboarding?next=원래 주소
 // - 로그인 함 + /login → onboarded면 next(없으면 /), 아니면 /onboarding?next=
 //   (계정이 지워져 프로필이 없으면 남은 로그인을 지우고 로그인 화면)
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { afterLoginPath, loginPath, NEXT_PARAM, onboardingPath, safeNextPath } from "@/lib/nextPath";
+import { afterLoginPath, loginPopupPath, NEXT_PARAM, onboardingPath, safeNextPath } from "@/lib/nextPath";
 import { isPublicPath } from "@/lib/publicPaths"; // 로그인 없이 열리는 주소 목록
 
 /** 마지막 접속 시각을 1시간 안에 이미 저장했는지 표시하는 쿠키 */
@@ -60,7 +60,8 @@ export async function updateSession(request: NextRequest) {
     if (pathname.startsWith("/api/")) {
       return NextResponse.json({ error: "로그인이 필요해요" }, { status: 401 });
     }
-    return redirectWithCookies(request, response, loginPath(safeNextPath(pathname + request.nextUrl.search)));
+    // 홈 피드 위에 로그인 팝업 (전체 로그인 화면 대신, 12/28)
+    return redirectWithCookies(request, response, loginPopupPath(safeNextPath(pathname + request.nextUrl.search)));
   }
 
   // 온보딩(닉네임 정하기)을 안 끝낸 사람이 보호된 화면에 오면 온보딩부터. 끝나면 원래 화면으로

@@ -1,5 +1,5 @@
 "use client";
-// 회원 탈퇴 (담당: 하연): 프로필 관리 맨 아래 작은 글씨 버튼 → '탈퇴' 입력 확인 창 → 계정 삭제 → /login
+// 회원 탈퇴 (담당: 하연): 프로필 관리 맨 아래 작은 글씨 버튼 → '탈퇴' 입력 확인 창 → 계정 삭제 → /(홈 피드, 로그인 없이 보임 · 준희 12/28)
 import { useLayoutEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { deleteAccount } from "../actions";
@@ -41,7 +41,7 @@ export default function DeleteAccount() {
         setError(result.error);
         return;
       }
-      router.replace("/login");
+      router.replace("/");
       router.refresh();
     });
   }

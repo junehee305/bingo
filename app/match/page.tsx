@@ -49,9 +49,7 @@ function MatchIntro({ loggedIn }: { loggedIn: boolean }) {
     <div className="px-4 pt-6 pb-10">
       <h1 className="text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
       <p className="mt-2 text-sm leading-relaxed break-keep text-zinc-600 dark:text-zinc-400">
-        매일 오후 6시, 같은 작품을 본 사람을 한 명씩 이어 드려요.
-        <br />
-        AI가 두 분이 나눌 만한 이야깃거리도 함께 알려 드려요.
+        <b className="font-semibold text-foreground">매일 오후 6시</b>, 작품 취향이 비슷한 분을 한 명씩 이어 드려요. AI가 두 분이 나눌 만한 이야깃거리도 함께 알려 드려요.
       </p>
 
       <Link
