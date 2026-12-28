@@ -45,7 +45,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <RouteMemory />
         </Suspense>
         {/* 로그인 팝업: 로그인 안 한 사람이 좋아요 · 댓글 · 글쓰기 등을 누르면 화면 위에 뜬다 (components/LoginSheet.tsx) */}
-        <LoginSheet />
+        <Suspense fallback={null}>
+          <LoginSheet />
+        </Suspense>
         {/* 개발 중 배지: npm run dev에서만 보인다 (components/DevPresence.tsx) */}
         {process.env.NODE_ENV === "development" && <DevPresence />}
       </body>

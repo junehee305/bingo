@@ -3,46 +3,49 @@
 // 홈 피드 · 게시판은 로그인 없이 보이므로, 로그인이 필요한 걸 누르면 화면 전체를 바꾸지 않고 그 위에 작은 팝업을 띄운다.
 // - 좋아요 · 댓글 · 즐겨찾기: lib/loginGate.ts의 ensureMember → openLogin이 신호를 보낸다
 // - 로그인이 필요한 화면으로 가는 링크(글쓰기, 프로필 · 채팅 탭, 매칭 시작하기 등): 여기서 링크 누름을 가로챈다
+// - 주소를 직접 열었거나 새로고침 등으로 proxy를 거치면 홈 피드 /?login=원래 주소 로 와서 여기서 팝업을 띄운다
 // 구글 로그인 후 돌아올 화면(next)을 넘겨서, 로그인하면 하려던 화면으로 간다 (닉네임을 안 정했으면 온보딩을 거쳐서)
-import { useEffect, useRef, useState } from "react";
+// 주소의 login을 읽으므로 layout에서 <Suspense>로 감싼다 (cacheComponents 규칙)
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import GoogleLoginButton from "@/components/GoogleLoginButton";
-import { LOGIN_EVENT, openLogin } from "@/lib/loginGate";
-import { safeNextPath } from "@/lib/nextPath";
+import { openLogin, registerLoginPopup } from "@/lib/loginGate";
+import { LOGIN_POPUP_PARAM, safeNextPath } from "@/lib/nextPath";
 import { isPublicPath } from "@/lib/publicPaths";
-import { createClient } from "@/lib/supabase/client";
+
+/** 우리 Supabase 프로젝트의 로그인 쿠키 이름: sb-프로젝트id-auth-token (길면 .0 .1로 나뉨).
+ *  localhost에서는 다른 프로젝트의 sb-… 쿠키가 같이 있을 수 있어서 프로젝트 id까지 맞춰 본다 */
+const AUTH_COOKIE = `sb-${new URL(process.env.NEXT_PUBLIC_SUPABASE_URL!).hostname.split(".")[0]}-auth-token`;
+
+/** 로그인 쿠키가 있는지. 링크 누름은 바로 판단해야 해서 쿠키를 직접 본다 (로그아웃 · 탈퇴하면 쿠키가 지워진다) */
+function hasLoginCookie() {
+  return document.cookie.split(";").some((c) => {
+    const name = c.trim().split("=")[0];
+    return name === AUTH_COOKIE || name.startsWith(`${AUTH_COOKIE}.`);
+  });
+}
 
 export default function LoginSheet() {
   const [next, setNext] = useState<string | null | undefined>(undefined); // undefined = 닫힘
-  // 로그인 여부. 확인 전(null)에는 링크를 가로채지 않는다 (proxy가 대신 로그인 화면으로 보낸다)
-  const loggedIn = useRef<boolean | null>(null);
+  const router = useRouter();
+  const loginParam = useSearchParams().get(LOGIN_POPUP_PARAM);
 
-  // 로그인 여부 알아 두기 (링크 누름은 바로 판단해야 해서 미리 확인)
-  useEffect(() => {
-    const supabase = createClient();
-    void supabase.auth.getSession().then(({ data }) => {
-      loggedIn.current = !!data.session;
-    });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      loggedIn.current = !!session;
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
+  // 팝업 열기 함수 등록 (lib/loginGate.ts의 openLogin이 부른다)
+  useEffect(() => registerLoginPopup((value) => setNext(value)), []);
 
-  // 팝업 열기 신호
+  // proxy가 /?login=원래 주소 로 보냈으면 팝업 열기 + 주소에서 login 지우기 (새로고침해도 또 뜨지 않게)
   useEffect(() => {
-    function onOpen(e: Event) {
-      setNext((e as CustomEvent<{ next: string | null }>).detail?.next ?? null);
-    }
-    window.addEventListener(LOGIN_EVENT, onOpen);
-    return () => window.removeEventListener(LOGIN_EVENT, onOpen);
-  }, []);
+    if (loginParam === null) return;
+    if (!hasLoginCookie()) openLogin(safeNextPath(loginParam));
+    router.replace("/", { scroll: false });
+  }, [loginParam, router]);
 
   // 로그인이 필요한 화면으로 가는 링크를 누르면 이동 대신 팝업
   // (캡처 단계에서 먼저 받아서 Next.js Link가 이동하기 전에 멈춘다)
   useEffect(() => {
     function onClick(e: MouseEvent) {
-      if (loggedIn.current !== false) return;
+      if (hasLoginCookie()) return;
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const anchor = (e.target as Element | null)?.closest?.("a[href]");
       if (!(anchor instanceof HTMLAnchorElement) || anchor.target === "_blank") return;

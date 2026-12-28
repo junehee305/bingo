@@ -7,8 +7,22 @@
 import { createClient } from "@/lib/supabase/client";
 import { loginPath, onboardingPath, safeNextPath } from "@/lib/nextPath";
 
-/** 로그인 팝업을 여는 신호 이름 (LoginSheet가 듣는다) */
-export const LOGIN_EVENT = "bingo:login";
+/** 로그인 팝업(LoginSheet)이 등록한 "팝업 열기" 함수. 아직 화면에 안 붙었으면 null */
+let showPopup: ((next: string | null) => void) | null = null;
+/** 팝업이 붙기 전에 열어 달라고 한 것 (화면을 처음 열자마자 띄우는 경우: 자식 화면이 레이아웃보다 먼저 준비된다) */
+let pending: { next: string | null } | null = null;
+
+/** LoginSheet가 화면에 붙을 때 부른다. 기다리던 요청이 있으면 바로 연다. 돌려준 함수로 해제 */
+export function registerLoginPopup(show: (next: string | null) => void) {
+  showPopup = show;
+  if (pending) {
+    show(pending.next);
+    pending = null;
+  }
+  return () => {
+    if (showPopup === show) showPopup = null;
+  };
+}
 
 /** 로그인 팝업 열기. next: 로그인 후 돌아올 화면.
  *  카톡 안에서는 구글 로그인이 막혀서, 기본 브라우저로 다시 여는 안내가 있는 로그인 화면으로 보낸다 */
@@ -17,7 +31,8 @@ export function openLogin(next: string | null) {
     window.location.assign(loginPath(next));
     return;
   }
-  window.dispatchEvent(new CustomEvent(LOGIN_EVENT, { detail: { next } }));
+  if (showPopup) showPopup(next);
+  else pending = { next };
 }
 
 /** 온보딩을 끝낸 것으로 확인한 계정 id (같은 계정이면 다시 묻지 않는다) */
