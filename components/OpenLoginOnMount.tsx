@@ -7,7 +7,7 @@ import { openLogin } from "@/lib/loginGate";
 
 export default function OpenLoginOnMount({ next }: { next: string }) {
   useEffect(() => {
-    openLogin(next);
+    openLogin(next, "page");
   }, [next]);
   return null;
 }

@@ -74,7 +74,7 @@ export default function CommentForm({ postId }: { postId: string }) {
     try {
       sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ postId, content, hasSpoiler } satisfies Draft));
     } catch {}
-    if (!(await ensureMember())) return; // 로그인 화면으로 간다 (돌아오면 위에서 다시 채움)
+    if (!(await ensureMember("comment"))) return; // 로그인 화면으로 간다 (돌아오면 위에서 다시 채움)
     try {
       sessionStorage.removeItem(DRAFT_KEY);
     } catch {}

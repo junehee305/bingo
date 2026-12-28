@@ -7,6 +7,7 @@
 // - /auth/...: 구글 로그인 콜백
 // - /privacy: 개인정보처리방침 (구글 OAuth 앱 게시에 공개 페이지가 필요)
 // - /api/match: Vercel Cron이 부름 (CRON_SECRET으로 따로 보호)
+// - /api/events: 행동 로그. 로그인 안 한 방문자의 방문 · 로그인 팝업도 남긴다 (받는 이벤트는 route.ts가 거른다)
 // - /api/dev-activity: 개발 중 배지 (개발 모드에서만 동작, 배포 사이트에서는 404)
 // - /api/notify-digest: 하루 1번 알림 메일, Vercel Cron이 부름 (CRON_SECRET으로 따로 보호, 하연 추가)
 export function isPublicPath(pathname: string) {
@@ -23,6 +24,7 @@ export function isPublicPath(pathname: string) {
     pathname === "/api/match" ||
     pathname.startsWith("/api/match/") ||
     pathname === "/api/notify-digest" ||
-    pathname === "/api/dev-activity"
+    pathname === "/api/dev-activity" ||
+    pathname === "/api/events"
   );
 }

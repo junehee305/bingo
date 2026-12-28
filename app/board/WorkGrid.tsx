@@ -75,7 +75,7 @@ export default function WorkGrid({
 
   // 누르자마자 화면부터 바꾸고 저장. 실패하면 되돌린다
   async function toggle(workId: string, field: "is_favorite" | "is_pinned") {
-    if (!(await ensureMember())) return; // (준희 12/28) 로그인 안 했으면 로그인 화면으로
+    if (!(await ensureMember("bookmark"))) return; // (준희 12/28) 로그인 안 했으면 로그인 화면으로
     const before = markOf(workId);
     const value = !before[field];
     const after: WorkBookmark =

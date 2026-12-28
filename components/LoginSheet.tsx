@@ -37,7 +37,7 @@ export default function LoginSheet() {
   // proxy가 /?login=원래 주소 로 보냈으면 팝업 열기 + 주소에서 login 지우기 (새로고침해도 또 뜨지 않게)
   useEffect(() => {
     if (loginParam === null) return;
-    if (!hasLoginCookie()) openLogin(safeNextPath(loginParam));
+    if (!hasLoginCookie()) openLogin(safeNextPath(loginParam), "redirect");
     router.replace("/", { scroll: false });
   }, [loginParam, router]);
 
@@ -53,7 +53,7 @@ export default function LoginSheet() {
       if (url.origin !== window.location.origin || isPublicPath(url.pathname)) return;
       e.preventDefault();
       e.stopPropagation();
-      openLogin(safeNextPath(url.pathname + url.search));
+      openLogin(safeNextPath(url.pathname + url.search), "link");
     }
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);

@@ -5,6 +5,7 @@
 // 저장이 끝나면 완료 화면(Done.tsx)을 보여 주고 환영 메일을 보낸다 (준희 12/12). 완료 화면에서 원래 가려던 화면(next)으로 간다.
 import { useLayoutEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { sendEvent } from "@/lib/events";
 import StepNickname from "./StepNickname";
 import Done from "./Done";
 import { nicknameProblem } from "./nickname";
@@ -67,6 +68,7 @@ export default function OnboardingFlow({ userId, initialNickname, next }: Props)
       else setSaveError("저장하지 못했어요. 다시 시도해 주세요");
       return;
     }
+    void sendEvent("onboarding_completed", {}); // (준희 12/28) 가입 완료 로그
     setDone(true);
   }
 

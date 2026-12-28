@@ -6,6 +6,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { sendEvent } from "@/lib/events";
 import StarterWorks from "@/app/onboarding/StarterWorks";
 import StepPreference from "@/app/onboarding/StepPreference";
 import WorkPicker, { type PickedWork } from "@/app/onboarding/WorkPicker";
@@ -104,6 +105,7 @@ export default function MatchSetupFlow({
     }
 
     if (phoneVerified) {
+      void sendEvent("match_started", {});
       router.replace("/match");
       router.refresh();
     } else {
@@ -126,6 +128,7 @@ export default function MatchSetupFlow({
       setBusy(false);
       return;
     }
+    void sendEvent("match_started", {});
     router.replace("/match");
     router.refresh();
   }

@@ -4,13 +4,14 @@ import Link from "next/link";
 import BackHeader from "@/components/BackHeader";
 import { requireAdmin } from "@/lib/admin";
 import DailyBars from "./DailyBars";
+import NorthStarSection from "./NorthStarSection";
 import { DAYS, getDashboard, type Member, type Metric, type Rate, type Retention } from "./queries";
 
 export const metadata: Metadata = { title: "관리자 · BINGO", robots: { index: false } };
 
 // 관리자 대시보드 (담당: 준희). 기능 명세: app/admin/README.md
 // 재방문율(재방문 · D1 · D3 · D5) + 하루 접속자 그래프, 숫자(전체 · 오늘) + 최근 14일 일별 그래프,
-// 가입자 목록(최신순, 마지막 접속). 매칭 관리는 /admin/matches
+// 가입자 목록(최신순, 마지막 접속), 맨 아래 핵심 지표(NSM · Activation · 새 로그). 매칭 관리는 /admin/matches
 const joinedFormat = new Intl.DateTimeFormat("ko-KR", {
   year: "2-digit",
   month: "numeric",
@@ -33,7 +34,7 @@ export default function AdminPage() {
 
 async function Dashboard() {
   await requireAdmin();
-  const { metrics, members, retention } = await getDashboard();
+  const { metrics, members, retention, northStar } = await getDashboard();
 
   return (
     <>
@@ -69,6 +70,8 @@ async function Dashboard() {
           ))}
         </ul>
       </section>
+
+      <NorthStarSection northStar={northStar} />
     </>
   );
 }

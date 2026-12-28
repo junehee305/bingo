@@ -5,6 +5,7 @@
 // 화면 이동(링크)으로 가는 곳(새 글 쓰기, 프로필 등)은 LoginSheet가 링크 누름을 가로채서 같은 팝업을 띄운다.
 // (주소를 직접 쳐서 들어오면 proxy가 /login 화면으로 보낸다)
 import { createClient } from "@/lib/supabase/client";
+import { sendEvent, type LoginTrigger } from "@/lib/events";
 import { loginPath, onboardingPath, safeNextPath } from "@/lib/nextPath";
 
 /** 로그인 팝업(LoginSheet)이 등록한 "팝업 열기" 함수. 아직 화면에 안 붙었으면 null */
@@ -24,9 +25,10 @@ export function registerLoginPopup(show: (next: string | null) => void) {
   };
 }
 
-/** 로그인 팝업 열기. next: 로그인 후 돌아올 화면.
+/** 로그인 팝업 열기. next: 로그인 후 돌아올 화면, trigger: 무엇을 하려다 떴는지 (로그 login_prompt_shown)
  *  카톡 안에서는 구글 로그인이 막혀서, 기본 브라우저로 다시 여는 안내가 있는 로그인 화면으로 보낸다 */
-export function openLogin(next: string | null) {
+export function openLogin(next: string | null, trigger: LoginTrigger) {
+  void sendEvent("login_prompt_shown", { trigger, next: next ?? "/" });
   if (/KAKAOTALK/i.test(navigator.userAgent)) {
     window.location.assign(loginPath(next));
     return;
@@ -38,15 +40,16 @@ export function openLogin(next: string | null) {
 /** 온보딩을 끝낸 것으로 확인한 계정 id (같은 계정이면 다시 묻지 않는다) */
 let onboardedUserId: string | null = null;
 
-/** 행동해도 되면 true. 아니면 로그인 · 온보딩 화면으로 보내고 false (부른 쪽은 그냥 멈추면 된다) */
-export async function ensureMember(): Promise<boolean> {
+/** 행동해도 되면 true. 아니면 로그인 · 온보딩 화면으로 보내고 false (부른 쪽은 그냥 멈추면 된다)
+ *  trigger: 무엇을 하려고 눌렀는지 (로그인 팝업 로그용) */
+export async function ensureMember(trigger: LoginTrigger): Promise<boolean> {
   const here = safeNextPath(window.location.pathname + window.location.search);
   const supabase = createClient();
   const {
     data: { session },
   } = await supabase.auth.getSession();
   if (!session) {
-    openLogin(here);
+    openLogin(here, trigger);
     return false;
   }
   if (onboardedUserId === session.user.id) return true;
