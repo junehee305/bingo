@@ -1,23 +1,29 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
 import NotificationBell from "@/components/NotificationBell";
 import PostCard from "@/components/PostCard";
 import { getFeed, getHotFeed, getRecommendedFeed } from "@/app/board/queries";
 import PullToRefresh from "@/app/board/PullToRefresh";
+import { ReplyProvider } from "@/app/board/[postId]/ReplyContext";
+import { getPastQuestions, getToday } from "@/app/question/queries";
+import QuestionThread, { PastQuestionList } from "@/app/question/QuestionThread";
+import { QuestionNewDot } from "@/app/question/QuestionTabDot";
 
 // 홈 피드 (담당: 준희). 실제 DB 글을 추천 · 최신순 · HOT 순으로 보여 준다.
 // - (하연 12/31) 추천(기본, /): getRecommendedFeed — 팔로우한 사람의 안 읽은 글 → 내가 본 작품의 안 읽은 글
 //   → 최근 댓글 달린 글 → 최신순 (규칙: app/board/queries.ts rankPosts)
 // - 최신순(/?sort=latest): app/board/queries.ts의 getFeed (최신순 20개)
 // - HOT(/?sort=hot): getHotFeed (최근 글 100개 중 좋아요 · 댓글 · 최신을 반영한 점수 높은 순 20개)
+// - (하연 12/31) 오늘의 질문(/?sort=question, 정렬 줄 왼쪽): 피드 대신 오늘 질문 + 댓글 + 아래 고정 입력창, 그 밑에 지난 질문 (app/question)
 // 로그인 쿠키 · 주소의 sort를 읽으므로 <Suspense> 안에서 조회한다 (cacheComponents 규칙).
 // 글을 눌렀다 뒤로 오면 브라우저 뒤로 가기라서 고른 정렬이 그대로 남는다.
-type Sort = "recommended" | "latest" | "hot";
+type Sort = "question" | "recommended" | "latest" | "hot";
 type HomeSearchParams = PageProps<"/">["searchParams"];
 
 async function readSort(searchParams: HomeSearchParams): Promise<Sort> {
   const { sort } = await searchParams;
-  return sort === "hot" ? "hot" : sort === "latest" ? "latest" : "recommended";
+  if (sort === "question" || sort === "hot" || sort === "latest") return sort;
+  return "recommended";
 }
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -40,7 +46,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
         </div>
       </header>
 
-      {/* 정렬 고르기: 오른쪽 끝 */}
+      {/* 왼쪽: 오늘의 질문 / 오른쪽 끝: 정렬 고르기 */}
       <Suspense fallback={<SortTabs sort="recommended" />}>
         <SortTabsFromUrl searchParams={searchParams} />
       </Suspense>
@@ -60,7 +66,7 @@ async function SortTabsFromUrl({ searchParams }: { searchParams: HomeSearchParam
 }
 
 function SortTabs({ sort }: { sort: Sort }) {
-  const tab = (value: Sort, label: string, href: string) => (
+  const tab = (value: Sort, label: ReactNode, href: string) => (
     <Link
       href={href}
       replace
@@ -73,6 +79,17 @@ function SortTabs({ sort }: { sort: Sort }) {
   );
   return (
     <nav aria-label="정렬" className="flex justify-end gap-1 px-4 py-2 text-xs">
+      {/* (하연 추가) 오늘의 질문: 정렬 탭 바로 왼쪽, 안 본 새 질문이 있으면 빨간 점 */}
+      {tab(
+        "question",
+        <span className="relative">
+          오늘의 질문
+          <QuestionNewDot />
+        </span>,
+        "/?sort=question",
+      )}
+      {/* 오늘의 질문과 정렬 탭 사이 구분선 (점이 어느 탭 것인지 헷갈리지 않게) */}
+      <span className="mx-1 my-1.5 w-px bg-zinc-200 dark:bg-zinc-800" aria-hidden />
       {tab("recommended", "추천", "/")}
       {tab("latest", "최신순", "/?sort=latest")}
       {tab("hot", "HOT", "/?sort=hot")}
@@ -82,6 +99,7 @@ function SortTabs({ sort }: { sort: Sort }) {
 
 async function Feed({ searchParams }: { searchParams: HomeSearchParams }) {
   const sort = await readSort(searchParams);
+  if (sort === "question") return <TodayQuestion />;
   const posts =
     sort === "hot" ? await getHotFeed() : sort === "latest" ? await getFeed() : await getRecommendedFeed();
 
@@ -99,6 +117,27 @@ async function Feed({ searchParams }: { searchParams: HomeSearchParams }) {
         <PostCard key={post.id} post={post} from="home" />
       ))}
     </section>
+  );
+}
+
+/** (하연 추가) 오늘의 질문 탭: 오늘 질문 + 댓글 + 아래 고정 입력창, 그 밑에 지난 질문 (최대 6개) */
+async function TodayQuestion() {
+  const [question, past] = await Promise.all([getToday(), getPastQuestions()]);
+  return (
+    <div className="pb-24">
+      {question ? (
+        <ReplyProvider>
+          <QuestionThread question={question} isToday />
+        </ReplyProvider>
+      ) : (
+        <p className="px-4 py-16 text-center text-sm text-zinc-500">
+          오늘의 질문을 불러오지 못했어요.
+          <br />
+          잠시 후 다시 들어와 주세요.
+        </p>
+      )}
+      <PastQuestionList questions={past} />
+    </div>
   );
 }
 

@@ -8,7 +8,9 @@
 // (남길 추가) 댓글의 "답글 달기"를 누르면 답글 모드: 입력칸 위에 "○○님에게 답글 남기는 중 ✕", 입력칸에 바로 커서가 간다
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { ensureMember } from "@/lib/loginGate";
+import { createQuestionComment } from "@/app/question/actions";
 import { createComment } from "../actions";
+import type { CommentKind } from "../commentKind";
 import { COMMENT_MAX } from "../limits";
 import SpoilerCheckbox, { SPOILER_HINT } from "../SpoilerCheckbox";
 import { useReply } from "./ReplyContext";
@@ -33,7 +35,8 @@ function takeDraft(postId: string): Draft | null {
   }
 }
 
-export default function CommentForm({ postId }: { postId: string }) {
+// (하연 추가 12/31) kind="question": 오늘의 질문 댓글 입력창으로도 쓴다 (postId 자리에 질문 id, 저장은 createQuestionComment)
+export default function CommentForm({ postId, kind = "post" }: { postId: string; kind?: CommentKind }) {
   const [content, setContent] = useState("");
   const [hasSpoiler, setHasSpoiler] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +82,8 @@ export default function CommentForm({ postId }: { postId: string }) {
       sessionStorage.removeItem(DRAFT_KEY);
     } catch {}
     startSubmit(async () => {
-      const result = await createComment(postId, content, hasSpoiler, target?.commentId ?? null);
+      const save = kind === "question" ? createQuestionComment : createComment;
+      const result = await save(postId, content, hasSpoiler, target?.commentId ?? null);
       if (!result.ok) {
         setError(result.error);
         return;

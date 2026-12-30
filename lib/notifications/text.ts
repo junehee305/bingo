@@ -6,6 +6,7 @@ export type NotificationView = {
   type: NotificationType;
   post_id: string | null;
   match_id: string | null;
+  question_id?: string | null; // (하연 추가) 오늘의 질문 답글 알림
   actor_nickname: string | null;
   work_title: string | null;
 };
@@ -17,6 +18,8 @@ export function notificationText(n: NotificationView): string {
       return `${name}님이 회원님의 글에 댓글을 남겼어요`;
     case "reply": // (남길 추가) 내 댓글에 답글
       return `${name}님이 회원님의 댓글에 답글을 남겼어요`;
+    case "question_reply": // (하연 추가) 오늘의 질문 내 댓글에 답글
+      return `${name}님이 오늘의 질문에 남긴 회원님의 댓글에 답글을 달았어요`;
     case "favorite_post":
       return n.work_title
         ? `즐겨찾기한 '${n.work_title}'에 ${name}님의 새 글이 올라왔어요`
@@ -29,12 +32,14 @@ export function notificationText(n: NotificationView): string {
 }
 
 /** 알림을 누르면 갈 주소 */
-export function notificationHref(n: Pick<NotificationView, "type" | "post_id" | "match_id">): string {
+export function notificationHref(n: Pick<NotificationView, "type" | "post_id" | "match_id" | "question_id">): string {
   switch (n.type) {
     case "comment":
     case "reply":
     case "favorite_post":
       return n.post_id ? `/board/${n.post_id}` : "/board";
+    case "question_reply":
+      return n.question_id ? `/question/${n.question_id}` : "/?sort=question";
     case "match":
       return "/match";
     case "chat":

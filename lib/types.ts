@@ -90,7 +90,7 @@ export type UserBlock = {
 
 /** (하연 추가) 앱 안 알림. DB 트리거가 만들고, 조회 · 읽음 표시는 받는 본인만 (supabase/migrations/20261211_hayeon_notifications.sql)
  *  comment: 내 글에 댓글 / favorite_post: 즐겨찾기한 작품에 새 글 / match: 오늘의 매칭 / chat: 대화방 첫 메시지 */
-export type NotificationType = "comment" | "favorite_post" | "match" | "chat" | "reply"; // reply: 내 댓글에 답글 (남길 추가)
+export type NotificationType = "comment" | "favorite_post" | "match" | "chat" | "reply" | "question_reply"; // reply: 내 댓글에 답글 (남길 추가) / question_reply: 오늘의 질문 내 댓글에 답글 (하연 추가)
 
 export type Notification = {
   id: string;
@@ -99,6 +99,7 @@ export type Notification = {
   actor_id: string | null;
   post_id: string | null;
   match_id: string | null;
+  question_id?: string | null; // (하연 추가) 오늘의 질문 답글 알림이면 그 질문
   read_at: string | null;
   emailed_at: string | null;
   created_at: string;

@@ -1,6 +1,7 @@
 // 로그인 없이 열리는 주소 (담당: 준희). proxy(lib/supabase/proxy.ts)와 로그인 팝업(components/LoginSheet.tsx)이 같이 쓴다.
 // - / · /board · /board/work/작품id · /board/글id: 홈 피드 · 게시판 · 작품별 게시판 · 글 상세 (읽기만, 쓰기는 누를 때 로그인)
 //   새 글 쓰기(/board/new) · 글 수정(/board/글id/edit) · 좋아요 누른 사람(/board/글id/likes)은 로그인 필요
+// - /question/질문id: 오늘의 질문 · 지난 질문 + 댓글 (읽기만, 댓글 쓰기는 누를 때 로그인, 하연 추가 12/31)
 // - /match: 매칭 소개 + "매칭 시작하기" (누르면 로그인 → /match/start)
 // - /chat: 채팅 목록. 로그인 안 했으면 "아직 채팅이 없어요" 위에 로그인 팝업 (채팅방 /chat/방id는 로그인 필요)
 // - /login: 로그인 화면
@@ -16,6 +17,7 @@ export function isPublicPath(pathname: string) {
     pathname === "/board" ||
     /^\/board\/work\/[^/]+$/.test(pathname) ||
     (/^\/board\/[^/]+$/.test(pathname) && pathname !== "/board/new") ||
+    /^\/question\/[^/]+$/.test(pathname) ||
     pathname === "/match" ||
     pathname === "/chat" ||
     pathname === "/login" ||
