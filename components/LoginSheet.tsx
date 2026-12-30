@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import GoogleLoginButton from "@/components/GoogleLoginButton";
 import { openLogin, registerLoginPopup } from "@/lib/loginGate";
+import { createClient } from "@/lib/supabase/client";
 import { LOGIN_POPUP_PARAM, safeNextPath } from "@/lib/nextPath";
 import { isPublicPath } from "@/lib/publicPaths";
 
@@ -35,10 +36,18 @@ export default function LoginSheet() {
   useEffect(() => registerLoginPopup((value) => setNext(value)), []);
 
   // proxy가 /?login=원래 주소 로 보냈으면 팝업 열기 + 주소에서 login 지우기 (새로고침해도 또 뜨지 않게)
+  // (하연 12/31) 쿠키가 있는지만 보지 않고 로그인이 살아 있는지 proxy와 같은 방법(getClaims)으로 확인한다.
+  //   만료된 로그인 쿠키가 남아 있으면 링크 가로채기는 로그인한 걸로 보고 이동 → proxy가 여기로 보냄 →
+  //   쿠키만 보면 또 로그인한 걸로 보여 팝업 없이 홈으로 튕겼다. getClaims가 만료된 로그인을 지워 주므로 다음부터는 바로 팝업
   useEffect(() => {
     if (loginParam === null) return;
-    if (!hasLoginCookie()) openLogin(safeNextPath(loginParam), "redirect");
+    const next = safeNextPath(loginParam);
     router.replace("/", { scroll: false });
+    void createClient()
+      .auth.getClaims()
+      .then(({ data }) => {
+        if (!data?.claims?.sub) openLogin(next, "redirect");
+      });
   }, [loginParam, router]);
 
   // 로그인이 필요한 화면으로 가는 링크를 누르면 이동 대신 팝업
