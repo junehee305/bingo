@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "개인정보처리방침 · BINGO" }
 
 // 개인정보처리방침 (담당: 준희) — 로그인 없이 열린다 (lib/supabase/proxy.ts의 isPublicPath)
 // 구글 OAuth 앱 게시에 필요한 공개 페이지이기도 하다. 수집 항목·외부 서비스가 바뀌면 이 페이지도 같이 고친다.
-const UPDATED_AT = "2026년 12월 28일";
+const UPDATED_AT = "2026년 12월 30일";
 const CONTACT_EMAIL = "nmon.global@gmail.com";
 
 export default function PrivacyPage() {
@@ -34,6 +34,9 @@ export default function PrivacyPage() {
             <b>직접 입력한 정보:</b> 닉네임, 취향 소개글, 본 작품과 평가, 게시글, 댓글, 채팅 메시지, 즐겨찾기한 작품
           </li>
           <li>
+            <b>문의 내용:</b> 문의하기로 보낸 내용. 답변을 위해 닉네임, 이메일 주소와 함께 서비스 메일함으로 받습니다.
+          </li>
+          <li>
             <b>서비스 이용 기록:</b> 매칭 기록, 접속·화면 이용 기록(서비스 개선을 위한 통계용)
           </li>
         </ul>
@@ -47,6 +50,7 @@ export default function PrivacyPage() {
           <li>휴대폰 번호 확인을 통한 채팅 이용자 관리, 안전한 대화 환경 유지</li>
           <li>비슷하거나 다른 관점을 가진 사람과의 매칭, 매칭 소개 문장 만들기</li>
           <li>새 메시지·매칭 알림 이메일 보내기</li>
+          <li>문의 확인과 답변</li>
           <li>오류 확인과 서비스 개선을 위한 통계</li>
         </ul>
       </Section>
@@ -75,7 +79,7 @@ export default function PrivacyPage() {
             <b>Anthropic:</b> AI 매칭과 소개 문장 (위 3번)
           </li>
           <li>
-            <b>Google:</b> 구글 로그인, 알림 이메일 발송(Gmail)
+            <b>Google:</b> 구글 로그인, 알림 이메일 발송과 문의 접수(Gmail)
           </li>
           <li>
             <b>카카오, TMDB:</b> 작품 검색 (검색어만 전송되고 개인정보는 보내지 않음)
