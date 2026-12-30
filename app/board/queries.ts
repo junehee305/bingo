@@ -226,18 +226,149 @@ export async function getWork(id: string): Promise<Work | null> {
   return data;
 }
 
-/** 이 작품의 글 최신순 */
-export async function getPostsByWork(workId: string): Promise<PostWithRelations[]> {
+// ─────────────────────────────────────────────────────────────
+// (하연 추가 12/31) 추천 정렬 — 홈 "추천" 탭 · 작품별 게시판
+//   1. 팔로우한 사람의 글 중 안 읽은 것 (최신 글 먼저)
+//   2. 내가 본 작품(user_works에 있는 작품, 평가 없어도 포함)의 글 중 안 읽은 것 (최신 글 먼저) — 홈만
+//   3. 댓글이 달린 글: 마지막 댓글이 최근인 순 ("삭제된 댓글"은 안 셈)
+//   4. 그 외: 글 작성 최신순
+//   - 읽음 = 글 상세를 연 적 있음 (post_reads, MarkRead.tsx가 기록). 내 글은 항상 읽은 글로 본다
+//   - 로그인 안 했으면 팔로우 · 읽음이 없으니 3 → 4만 적용된다
+// ─────────────────────────────────────────────────────────────
+
+/** 홈 추천 탭에서 순서를 매길 최근 글 수. 이 안에서 앞 20개를 보여 준다 */
+const RECOMMEND_POOL = 300;
+
+/** 순서를 정하는 데 필요한 칸만 (글 내용 · 작성자 정보 없이 가볍게) */
+const RANK_SELECT = "id, author_id, work_id, created_at, comments(created_at)";
+type RankRow = {
+  id: string;
+  author_id: string;
+  work_id: string | null;
+  created_at: string;
+  comments: { created_at: string }[];
+};
+
+type RankContext = {
+  myId: string | null;
+  followIds: Set<string>; // 내가 팔로우한 사람
+  seenWorkIds: Set<string>; // 내가 본 작품 (작품별 게시판에서는 빈 값 → 2번 묶음 없음)
+  readIds: Set<string>; // 내가 읽은 글
+};
+
+/** 글 id들을 추천 순서로 늘어놓는다 (위 1~4 규칙) */
+export function rankPosts(rows: RankRow[], ctx: RankContext): string[] {
+  const ranked = rows.map((row) => {
+    const unread = row.author_id !== ctx.myId && !ctx.readIds.has(row.id);
+    const lastComment = row.comments.reduce<string | null>(
+      (latest, c) => (latest === null || c.created_at > latest ? c.created_at : latest),
+      null,
+    );
+    let group: number;
+    let time: string;
+    if (unread && ctx.followIds.has(row.author_id)) [group, time] = [1, row.created_at];
+    else if (unread && row.work_id && ctx.seenWorkIds.has(row.work_id)) [group, time] = [2, row.created_at];
+    else if (lastComment) [group, time] = [3, lastComment];
+    else [group, time] = [4, row.created_at];
+    return { id: row.id, group, time };
+  });
+  // 묶음 번호 작은 순 → 같은 묶음 안에서는 시각이 최근인 순
+  ranked.sort((a, b) => a.group - b.group || b.time.localeCompare(a.time));
+  return ranked.map((r) => r.id);
+}
+
+/** 순서 정하기에 쓰는 내 정보: 팔로우한 사람 · 내가 본 작품 · 읽은 글.
+ *  부가 정보라 하나가 실패하면 그것만 빈 값으로 본다 (화면은 3 → 4 순서로라도 열리게) */
+async function getRankContext(supabase: SupabaseClient, withSeenWorks: boolean): Promise<RankContext> {
+  const { data: claims } = await supabase.auth.getClaims();
+  const myId = claims?.claims?.sub ?? null;
+  if (!myId) return { myId: null, followIds: new Set(), seenWorkIds: new Set(), readIds: new Set() };
+
+  const [follows, works, reads] = await Promise.all([
+    supabase
+      .from("follows")
+      .select("following_id")
+      .eq("follower_id", myId)
+      .overrideTypes<{ following_id: string }[], { merge: false }>(),
+    withSeenWorks
+      ? supabase
+          .from("user_works")
+          .select("work_id")
+          .eq("user_id", myId)
+          .overrideTypes<{ work_id: string }[], { merge: false }>()
+      : null,
+    supabase
+      .from("post_reads")
+      .select("post_id")
+      .eq("user_id", myId)
+      .overrideTypes<{ post_id: string }[], { merge: false }>(),
+  ]);
+  return {
+    myId,
+    followIds: new Set(follows.error ? [] : follows.data.map((f) => f.following_id)),
+    seenWorkIds: new Set(!works || works.error ? [] : works.data.map((w) => w.work_id)),
+    readIds: new Set(reads.error ? [] : reads.data.map((r) => r.post_id)),
+  };
+}
+
+/** 받은 글들을 정해 둔 id 순서대로 다시 늘어놓는다 */
+function inOrder(posts: PostWithRelations[], ids: string[]): PostWithRelations[] {
+  const byId = new Map(posts.map((p) => [p.id, p]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
+/** (하연 추가) 홈 "추천" 탭: 최근 글 300개를 추천 순서로 정렬해 앞 20개 */
+export async function getRecommendedFeed(): Promise<PostWithRelations[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const [{ data: rows, error }, ctx] = await Promise.all([
+    supabase
+      .from("posts")
+      .select(RANK_SELECT)
+      .is("comments.deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(RECOMMEND_POOL)
+      .overrideTypes<RankRow[], { merge: false }>(),
+    getRankContext(supabase, true),
+  ]);
+  if (error) throw error;
+
+  const ids = rankPosts(rows, ctx).slice(0, FEED_LIMIT);
+  if (ids.length === 0) return [];
+  const { data, error: postError } = await supabase
     .from("posts")
     .select(POST_SELECT)
     .is("comments.deleted_at", null) // 댓글 수에서 "삭제된 댓글"(답글이 남아 줄만 남은 댓글)은 빼기
-    .eq("work_id", workId)
-    .order("created_at", { ascending: false })
+    .in("id", ids)
     .overrideTypes<PostRow[], { merge: false }>();
+  if (postError) throw postError;
+  return attachExtras(supabase, inOrder(data.map(toPost), ids));
+}
+
+/** 이 작품의 글 전부, 추천 순서 (하연 12/31: 최신순 → 1 팔로우 안 읽은 글 · 3 최근 댓글 · 4 최신순) */
+export async function getPostsByWork(workId: string): Promise<PostWithRelations[]> {
+  const supabase = await createClient();
+  const [{ data, error }, { data: rows, error: rankError }, ctx] = await Promise.all([
+    supabase
+      .from("posts")
+      .select(POST_SELECT)
+      .is("comments.deleted_at", null) // 댓글 수에서 "삭제된 댓글"(답글이 남아 줄만 남은 댓글)은 빼기
+      .eq("work_id", workId)
+      .order("created_at", { ascending: false })
+      .overrideTypes<PostRow[], { merge: false }>(),
+    // 마지막 댓글 시각을 알려고 댓글 시각만 따로 받는다
+    supabase
+      .from("posts")
+      .select(RANK_SELECT)
+      .is("comments.deleted_at", null)
+      .eq("work_id", workId)
+      .overrideTypes<RankRow[], { merge: false }>(),
+    getRankContext(supabase, false),
+  ]);
   if (error) throw error;
-  return attachExtras(supabase, data.map(toPost));
+  const posts = data.map(toPost);
+  // 순서 정보 조회가 실패하면 최신순 그대로
+  const ordered = rankError ? posts : inOrder(posts, rankPosts(rows, ctx));
+  return attachExtras(supabase, ordered);
 }
 
 export type Rater = { id: string; nickname: string | null; avatar_url: string | null; rating: Rating };

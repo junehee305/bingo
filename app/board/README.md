@@ -96,6 +96,13 @@
   - [x] 누르면 바로 바뀌고 저장 후 실제 숫자로 맞춤, 실패하면 원래대로 (`setCommentLike`). 로그인 안 했으면 로그인 팝업
   - [ ] 브라우저에서 직접 눌러 보기
 
+- [ ] (하연 추가) **홈 추천 정렬 · 작품별 게시판 정렬 (12/31)** — `post_reads` 테이블 (`supabase/migrations/20261231_hayeon_create_post_reads.sql`)
+  - [x] 읽음 기록: 로그인한 사람이 남의 글 상세를 열면 `post_reads`에 기록 (`[postId]/MarkRead.tsx` → `markPostRead`). 내 글은 항상 읽은 글
+  - [x] 홈 정렬 탭 "추천(기본) / 최신순 / HOT". 추천(`getRecommendedFeed`, 최근 글 300개 중 앞 20개): ① 팔로우한 사람의 안 읽은 글 ② 내가 본 작품(`user_works`)의 안 읽은 글 ③ 마지막 댓글이 최근인 글 ④ 그 외 최신순. ①②는 최신 글 먼저
+  - [x] 작품별 게시판 글: ① 팔로우한 사람의 안 읽은 글 ③ 마지막 댓글이 최근인 글 ④ 그 외 최신순 (`getPostsByWork`, 규칙은 `queries.ts` `rankPosts`)
+  - [x] 로그인 안 했거나 팔로우 · 읽음 조회가 실패하면 ③ → ④ 순서만
+  - [ ] 브라우저에서 직접 확인 (팔로우한 사람 새 글 · 읽은 뒤 내려가는지 · 댓글 달면 올라오는지)
+
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:
   - `posts.id`, `posts.author_id`, `posts.work_id`, `posts.content`, `posts.created_at`
@@ -105,11 +112,13 @@
   - `post_likes.post_id`, `post_likes.user_id` (좋아요 수 · 내가 눌렀는지)
   - `comments.id`, `comments.post_id`, `comments.author_id`, `comments.content`, `comments.created_at`
   - `comment_likes.comment_id`, `comment_likes.user_id` (댓글 좋아요 수 · 내가 눌렀는지)
+  - `follows.following_id`, `user_works.work_id`, `post_reads.post_id` (추천 정렬: 팔로우 · 내가 본 작품 · 읽은 글, 모두 내 것만)
 - 쓰기:
   - `posts.author_id`, `posts.work_id`, `posts.content`, `posts.has_spoiler`, `posts.question`
   - `comments.post_id`, `comments.author_id`, `comments.content`
   - `comments` 삭제 (본인 것만, DB 보안 규칙이 막아 줌)
   - `post_likes`, `comment_likes` 추가 · 삭제 (본인 좋아요만, DB 보안 규칙이 막아 줌)
+  - `post_reads` 추가 · 갱신 (본인 기록만, 조회도 본인만)
 - Supabase 조회 예시 (글 + 작성자 + 작품을 한 번에): `.from('posts').select('*, author:profiles(id, nickname, avatar_url), work:works(id, title, creator, type, cover_url)')`
 
 ## 가져다 쓰는 것 (components/, lib/)

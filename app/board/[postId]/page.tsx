@@ -11,6 +11,7 @@ import { PostAuthorHeader, PostQuestion, PostWorkLine } from "../PostMeta";
 import PullToRefresh from "../PullToRefresh";
 import CommentForm from "./CommentForm";
 import CommentItem from "./CommentItem";
+import MarkRead from "./MarkRead";
 import PostBody from "./PostBody";
 import { ReplyProvider } from "./ReplyContext";
 
@@ -76,6 +77,9 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
 
         {/* 행동 로그: 남의 글을 열었을 때만 (lib/events.ts) */}
         {post.author_id !== myId && <TrackEvent name="post_viewed" properties={{ post_id: post.id }} />}
+
+        {/* (하연 추가) 읽음 기록: 로그인한 사람이 남의 글을 열면 → 홈 추천 · 작품별 게시판에서 "안 읽은 글"에서 빠짐 */}
+        {myId && post.author_id !== myId && <MarkRead postId={post.id} />}
 
         {/* 작품 정보 박스 → 작품 게시판 */}
         {work && (
