@@ -228,7 +228,7 @@ export async function getWork(id: string): Promise<Work | null> {
 
 // ─────────────────────────────────────────────────────────────
 // (하연 추가 12/31) 추천 정렬 — 홈 "추천" 탭 · 작품별 게시판
-//   1. 팔로우한 사람의 글 중 안 읽은 것 (최신 글 먼저)
+//   1. 팔로우한 사람의 글 중 안 읽은 것 — 그 안에서 내가 본 작품의 글 먼저, 각각 최신 글 먼저 (홈만 해당, 12/31)
 //   2. 내가 본 작품(user_works에 있는 작품, 평가 없어도 포함)의 글 중 안 읽은 것 (최신 글 먼저) — 홈만
 //   3. 댓글이 달린 글: 마지막 댓글이 최근인 순 ("삭제된 댓글"은 안 셈)
 //   4. 그 외: 글 작성 최신순
@@ -264,10 +264,12 @@ export function rankPosts(rows: RankRow[], ctx: RankContext): string[] {
       (latest, c) => (latest === null || c.created_at > latest ? c.created_at : latest),
       null,
     );
+    const seenWork = !!row.work_id && ctx.seenWorkIds.has(row.work_id);
     let group: number;
     let time: string;
-    if (unread && ctx.followIds.has(row.author_id)) [group, time] = [1, row.created_at];
-    else if (unread && row.work_id && ctx.seenWorkIds.has(row.work_id)) [group, time] = [2, row.created_at];
+    // 1번 묶음 안에서도 내가 본 작품의 글이 먼저 (1.0 → 1.5)
+    if (unread && ctx.followIds.has(row.author_id)) [group, time] = [seenWork ? 1 : 1.5, row.created_at];
+    else if (unread && seenWork) [group, time] = [2, row.created_at];
     else if (lastComment) [group, time] = [3, lastComment];
     else [group, time] = [4, row.created_at];
     return { id: row.id, group, time };
