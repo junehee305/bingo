@@ -13,10 +13,10 @@ export default function BoardPage() {
   return (
     <main>
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200 bg-background/95 px-4 py-3 backdrop-blur dark:border-zinc-800">
-        <h1 className="text-lg font-bold">게시판</h1>
+        <h1 className="text-lg font-semibold">게시판</h1>
         <Link
           href="/board/new"
-          className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background"
+          className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
         >
           글쓰기
         </Link>

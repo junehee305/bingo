@@ -101,7 +101,7 @@ export default function DeleteAccount() {
                 type="button"
                 onClick={remove}
                 disabled={!canDelete}
-                className="flex-1 rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white disabled:opacity-40"
+                className="flex-1 rounded-lg bg-destructive-fill py-2.5 text-sm font-semibold text-destructive-foreground disabled:opacity-40"
               >
                 {deleting ? "탈퇴하는 중…" : "탈퇴하기"}
               </button>

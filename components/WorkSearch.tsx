@@ -120,7 +120,7 @@ export default function WorkSearch({ onSelect, type }: Props) {
               aria-selected={tab === t.value}
               onClick={() => setTab(t.value)}
               className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-                tab === t.value ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600"
+                tab === t.value ? "bg-foreground text-background" : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
               }`}
             >
               {t.label}
@@ -134,20 +134,20 @@ export default function WorkSearch({ onSelect, type }: Props) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={activeTab === "book" ? "책 제목이나 저자로 검색" : "영화·드라마 제목으로 검색"}
-        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-gray-900"
+        className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-foreground dark:border-zinc-700"
       />
 
       {trimmed !== "" && (loading || !isCurrent) && (
-        <p className="text-sm text-gray-500">검색하는 중…</p>
+        <p className="text-sm text-zinc-500">검색하는 중…</p>
       )}
       {showResults && error && <p className="text-sm text-red-600">{error}</p>}
       {showResults && !error && results.length === 0 && (
-        <p className="text-sm text-gray-500">검색 결과가 없어요</p>
+        <p className="text-sm text-zinc-500">검색 결과가 없어요</p>
       )}
       {saveError && <p className="text-sm text-red-600">{saveError}</p>}
 
       {showResults && results.length > 0 && (
-        <ul className="flex flex-col divide-y divide-gray-100">
+        <ul className="flex flex-col divide-y divide-zinc-100 dark:divide-zinc-800">
           {results.map((r) => {
             const key = `${r.source}:${r.external_id}`;
             return (
@@ -164,12 +164,12 @@ export default function WorkSearch({ onSelect, type }: Props) {
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{r.title}</span>
-                    <span className="block truncate text-xs text-gray-500">
+                    <span className="block truncate text-xs text-zinc-500">
                       {WORK_TYPE_LABEL[r.type]}
                       {r.creator ? ` · ${r.creator}` : ""}
                     </span>
                   </span>
-                  {savingId === key && <span className="text-xs text-gray-500">저장 중…</span>}
+                  {savingId === key && <span className="text-xs text-zinc-500">저장 중…</span>}
                 </button>
               </li>
             );
@@ -179,11 +179,11 @@ export default function WorkSearch({ onSelect, type }: Props) {
 
       {hasMovieResults && (
         // TMDB 이용 조건: 영화·드라마 정보 출처 표시 (정식 영어 문구 + 로고는 내 프로필 "앱 정보"에 있음)
-        <p className="text-[11px] text-gray-400">영화 정보 제공: TMDB</p>
+        <p className="text-xs text-zinc-400">영화 정보 제공: TMDB</p>
       )}
       {hasBookResults && (
         // 책 정보 출처 표시 (카카오 책 검색 API). 내 프로필 "앱 정보"에도 같은 표기가 있음
-        <p className="text-[11px] text-gray-400">책 정보 제공: Kakao</p>
+        <p className="text-xs text-zinc-400">책 정보 제공: Kakao</p>
       )}
     </div>
   );

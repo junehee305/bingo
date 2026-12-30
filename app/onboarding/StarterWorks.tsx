@@ -41,7 +41,7 @@ export default function StarterWorks({ groups, ratings, onChange }: Props) {
                 <WorkCover work={work} size="sm" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{work.title}</p>
-                  {note && <p className="text-[11px] text-zinc-500">{note}</p>}
+                  {note && <p className="text-xs text-zinc-500">{note}</p>}
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {RATINGS.map((r) => (
                       <button

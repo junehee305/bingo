@@ -19,11 +19,11 @@ export default function TmdbAttribution() {
         {/* eslint-disable-next-line @next/next/no-img-element -- 작은 SVG 로고라 일반 img 사용 */}
         <img src={tmdbLogo.src} alt="TMDB" className="h-3 w-auto shrink-0" />
       </a>
-      <p className="mt-2 text-[11px] leading-relaxed break-words text-zinc-500">
+      <p className="mt-2 text-xs leading-relaxed break-words text-zinc-500">
         This product uses the TMDB API but is not endorsed or certified by TMDB.
       </p>
       {/* 책 정보 출처 (카카오 책 검색 API). 카카오 로고는 브랜드 사용 규칙이 따로 있어 글자로만 표기 */}
-      <p className="mt-4 text-[11px] text-zinc-500">책 정보 제공: Kakao</p>
+      <p className="mt-4 text-xs text-zinc-500">책 정보 제공: Kakao</p>
     </section>
   );
 }

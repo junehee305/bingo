@@ -153,11 +153,11 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
             취소
           </button>
         )}
-        <h1 className="text-base font-semibold">{isEdit ? "글 수정" : "새 글 쓰기"}</h1>
+        <h1 className="text-lg font-semibold">{isEdit ? "글 수정" : "새 글 쓰기"}</h1>
         <button
           type="submit"
           disabled={!canSubmit}
-          className="rounded-full bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-30"
+          className="rounded-lg bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-30"
         >
           {isEdit ? (locked ? "저장 중" : "저장") : locked ? "등록 중" : "등록"}
         </button>
@@ -247,7 +247,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
             ))}
           </div>
           {work.id in myRatings && (
-            <p className="mt-2 text-[11px] text-zinc-400">전에 남긴 평가예요. 바꾸면 내 프로필 평가도 같이 바뀌어요.</p>
+            <p className="mt-2 text-xs text-zinc-400">전에 남긴 평가예요. 바꾸면 내 프로필 평가도 같이 바뀌어요.</p>
           )}
         </section>
       )}

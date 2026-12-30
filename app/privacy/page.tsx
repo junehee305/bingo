@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <Link href="/login" className="text-xs text-zinc-500">
         ← BINGO
       </Link>
-      <h1 className="mt-3 text-2xl font-extrabold tracking-tight">개인정보처리방침</h1>
+      <h1 className="mt-3 text-2xl font-semibold tracking-tight">개인정보처리방침</h1>
       <p className="mt-1 text-xs text-zinc-500">최종 수정일: {UPDATED_AT}</p>
 
       <p className="mt-6">

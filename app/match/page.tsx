@@ -47,7 +47,7 @@ function nextMatchDay() {
 function MatchIntro({ loggedIn }: { loggedIn: boolean }) {
   return (
     <div className="px-4 pt-6 pb-10">
-      <h1 className="text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">오늘의 매칭</h1>
       <p className="mt-2 text-sm leading-relaxed break-keep text-zinc-600 dark:text-zinc-400">
         <b className="font-semibold text-foreground">매일 오후 6시</b>, 작품 취향이 비슷한 분을 한 명씩 이어 드려요. AI가 두 분이 나눌 만한 이야깃거리도 함께 알려 드려요.
       </p>
@@ -77,7 +77,7 @@ async function TodayMatches() {
       <header className="px-4 pt-6 pb-4">
         {/* 매칭이 시작된 날(가장 최근 오후 6시)의 날짜. 다음날 오전에 봐도 어제 저녁 매칭이면 어제 날짜 */}
         <p className="text-xs text-zinc-500">{dateFormat.format(new Date(startOfMatchDayKST()))}</p>
-        <h1 className="mt-0.5 text-2xl font-extrabold tracking-tight">오늘의 매칭</h1>
+        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">오늘의 매칭</h1>
         <p className="mt-1 text-sm text-zinc-500">오늘 이야기 나눠 보면 좋을 분이에요.</p>
       </header>
 
@@ -150,8 +150,8 @@ function MatchCard({ match }: { match: MatchItem }) {
 
       {/* AI 대화거리 */}
       {match.ai_summary && (
-        <div className="px-4 pt-3">
-          <p className="text-[11px] font-semibold text-zinc-500">이런 얘기 해 보세요</p>
+        <div className="mx-4 mt-4 rounded-lg bg-brand-soft px-4 py-3">
+          <p className="text-sm font-semibold">이런 얘기 해 보세요</p>
           <p className="mt-1 text-sm leading-relaxed">{match.ai_summary}</p>
         </div>
       )}

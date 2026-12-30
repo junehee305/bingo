@@ -67,7 +67,9 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
     const el = textareaRef.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, MAX_HEIGHT)}px`;
+    // scrollHeight에는 테두리가 빠져 있어서 더한다 (안 더하면 쓰기 시작할 때 2px 줄어든다)
+    const border = el.offsetHeight - el.clientHeight;
+    el.style.height = `${Math.min(el.scrollHeight + border, MAX_HEIGHT)}px`;
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -138,6 +140,7 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
             {hasSpoiler && <span className="text-xs text-zinc-500">{SPOILER_HINT}</span>}
           </div>
         )}
+        {/* 한 줄일 때 입력칸과 등록 버튼 높이가 같다: 36px */}
         <div className="flex items-end gap-2">
           <textarea
             ref={textareaRef}
@@ -150,13 +153,13 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
             disabled={submitting}
             placeholder={target ? "답글을 남겨 보세요" : "생각을 남겨 보세요"}
             aria-label={target ? "답글 입력" : "댓글 입력"}
-            className="min-w-0 flex-1 resize-none rounded-2xl border border-zinc-300 bg-transparent px-3 py-2 text-sm leading-5 outline-none focus:border-foreground dark:border-zinc-700"
+            className="min-w-0 flex-1 resize-none rounded-lg border border-zinc-300 bg-transparent px-3 py-[7px] text-sm leading-5 outline-none focus:border-foreground dark:border-zinc-700"
             style={{ maxHeight: MAX_HEIGHT }}
           />
           <button
             type="submit"
             disabled={!canSubmit}
-            className="h-9 shrink-0 rounded-full bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-30"
+            className="h-9 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-30"
           >
             {submitting ? "등록 중" : "등록"}
           </button>

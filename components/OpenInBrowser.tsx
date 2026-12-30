@@ -5,6 +5,7 @@
 // - 자동으로 안 열리면(카톡 버전 차이) 버튼과 직접 여는 방법이 보인다. 카톡이 아니면 아무것도 그리지 않는다
 import { useEffect, useSyncExternalStore } from "react";
 import { NEXT_PARAM, safeNextPath } from "@/lib/nextPath";
+import Logo from "./Logo";
 
 /** 화면을 다시 그려도 자동으로 여는 건 한 번만 */
 let opened = false;
@@ -39,7 +40,7 @@ export default function OpenInBrowser() {
       aria-labelledby="open-in-browser-title"
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background px-6 text-center"
     >
-      <p className="text-3xl font-extrabold tracking-tight">BINGO</p>
+      <p className="text-3xl"><Logo /></p>
       <h1 id="open-in-browser-title" className="mt-8 text-lg font-bold break-keep">
         브라우저에서 열어 주세요
       </h1>

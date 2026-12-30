@@ -21,7 +21,7 @@ export default function ChatListPage() {
   return (
     <main>
       <header className="flex items-center justify-between border-b border-zinc-200 py-3 pr-2 pl-4 dark:border-zinc-800">
-        <h1 className="text-lg font-bold">채팅</h1>
+        <h1 className="text-lg font-semibold">채팅</h1>
         <div className="-my-1.5">
           <MoreMenu label="채팅 메뉴" items={[{ label: "차단한 채팅방", href: "/chat/blocked" }]} />
         </div>
@@ -55,7 +55,7 @@ function EmptyChats({ loginPopup = false }: { loginPopup?: boolean }) {
       </p>
       <Link
         href="/match"
-        className="mt-4 inline-block rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background"
+        className="mt-4 inline-block rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
       >
         오늘의 매칭 보기
       </Link>

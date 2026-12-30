@@ -16,12 +16,13 @@ const SIZE = {
   fill: "w-full text-sm",
 };
 
+// 책은 무채색: 노란색이면 매칭의 AI 대화거리 상자(brand-soft)와 같은 색으로 보인다
 const COLOR: Record<Work["type"], string> = {
-  book: "bg-amber-100 text-amber-900",
+  book: "bg-cover-empty text-cover-empty-foreground",
   movie: "bg-slate-800 text-slate-100",
   drama: "bg-indigo-100 text-indigo-900",
   musical: "bg-rose-100 text-rose-900",
-  etc: "bg-zinc-200 text-zinc-700",
+  etc: "bg-cover-empty text-cover-empty-foreground",
 };
 
 export default function WorkCover({ work, size = "md", href }: Props) {

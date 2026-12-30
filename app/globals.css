@@ -1,22 +1,156 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* 디자인 값은 모두 여기서 정한다 (설명 · 쓰는 곳: DESIGN.md).
+   화면 코드에는 색 번호(#...)를 쓰지 않고 bg-brand, text-muted-foreground 같은 이름만 쓴다.
+   순서: 1) 팔레트(색 재료) → 2) 역할(모드마다 팔레트에서 고름) → 3) Tailwind 이름으로 연결 */
+
+/* 다크 모드 기준: 아래 역할 색과 화면의 dark: 가 모두 이걸 따른다.
+   - 프로필의 스위치로 고른 적이 있으면 그 모드 (<html data-theme>, components/ThemeSwitch.tsx)
+   - 없으면 휴대폰 설정 */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
 }
 
+/* 1) 버터 팔레트: 노랑은 이 11단계 안에서만 고른다. 400이 기준색 */
+@theme {
+  --color-butter-50: #fffbee;
+  --color-butter-100: #fff3cf;
+  --color-butter-200: #ffeaab;
+  --color-butter-300: #ffdf7b;
+  --color-butter-400: #f9d251;
+  --color-butter-500: #dcb943;
+  --color-butter-600: #b49630;
+  --color-butter-700: #8b7422;
+  --color-butter-800: #6b591f;
+  --color-butter-900: #4f431a;
+  --color-butter-950: #322a11;
+
+  /* DESIGN.md에서 고른 값 그대로 (Tailwind 4 기본 빨강은 더 쨍해서 고정한다) */
+  --color-stone-400: #a8a29e;
+  --color-stone-500: #78716c;
+  --color-stone-600: #57534e;
+  --color-stone-700: #44403c;
+  --color-red-400: #f87171;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-emerald-400: #34d399;
+  --color-emerald-700: #047857;
+  --color-rose-400: #fb7185;
+  --color-rose-700: #be123c;
+
+  /* 모서리: 버튼 · 입력칸 12px(rounded-lg), 카드 · 창 · 말풍선 20px(rounded-2xl) */
+  --radius-lg: 0.75rem;
+  --radius-2xl: 1.25rem;
+}
+
+/* 2) 역할 */
+:root {
+  --background: var(--color-white);
+  --foreground: var(--color-stone-900);
+  --surface: var(--color-stone-100);
+  --raised: var(--color-white);
+  --muted-foreground: var(--color-stone-600);
+  --border: var(--color-stone-200);
+  --input: var(--color-stone-500);
+  --primary: var(--color-stone-900);
+  --primary-foreground: var(--color-white);
+  --brand: var(--color-butter-400);
+  --brand-foreground: var(--color-stone-900);
+  --brand-soft: var(--color-butter-100);
+  --bubble-mine: var(--color-butter-200);
+  --bubble-mine-foreground: var(--color-stone-900);
+  --destructive: var(--color-red-700);
+  --destructive-fill: var(--color-red-700);
+  --destructive-foreground: var(--color-white);
+  --like: var(--color-red-700);
+  --positive: var(--color-emerald-700);
+  --negative: var(--color-rose-700);
+  --cover-empty: var(--color-stone-200);
+  --cover-empty-foreground: var(--color-stone-700);
+}
+
+:root {
+  @variant dark {
+    --background: var(--color-stone-900);
+    --foreground: var(--color-stone-50);
+    --surface: var(--color-stone-800);
+    --raised: var(--color-stone-800);
+    --muted-foreground: var(--color-stone-400);
+    --border: var(--color-stone-700);
+    --input: var(--color-stone-500);
+    --primary: var(--color-stone-50);
+    --primary-foreground: var(--color-stone-900);
+    --brand: var(--color-butter-400);
+    --brand-foreground: var(--color-stone-900);
+    --brand-soft: var(--color-butter-900);
+    --bubble-mine: var(--color-butter-800);
+    --bubble-mine-foreground: var(--color-stone-50);
+    --destructive: var(--color-red-400);
+    --destructive-fill: var(--color-red-600);
+    --destructive-foreground: var(--color-white);
+    --like: var(--color-red-400);
+    --positive: var(--color-emerald-400);
+    --negative: var(--color-rose-400);
+    --cover-empty: var(--color-stone-700);
+    --cover-empty-foreground: var(--color-stone-100);
+  }
+}
+
+/* 3) Tailwind 이름으로 연결: bg-brand, text-destructive, border-border ... */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-bubble-mine: var(--bubble-mine);
+  --color-bubble-mine-foreground: var(--bubble-mine-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-fill: var(--destructive-fill);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-like: var(--like);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-cover-empty: var(--cover-empty);
+  --color-cover-empty-foreground: var(--cover-empty-foreground);
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  /* 기존 화면의 zinc-* 이름을 새 색에 잇는 다리. 새 화면에서는 위의 역할 이름을 쓴다.
+     화면들을 역할 이름으로 다 바꾸면 이 아래는 지운다 */
+  --color-zinc-50: var(--color-stone-50);
+  --color-zinc-100: var(--color-stone-100);
+  --color-zinc-200: var(--color-stone-200);
+  --color-zinc-300: var(--color-stone-300);
+  --color-zinc-400: var(--color-stone-400);
+  --color-zinc-500: var(--color-stone-500);
+  --color-zinc-600: var(--color-stone-600);
+  --color-zinc-700: var(--color-stone-700);
+  --color-zinc-800: var(--color-stone-800);
+  --color-zinc-900: var(--color-stone-800); /* 다크 바탕이 stone-900이라 같은 색이면 안 보인다 */
+  /* 테두리만: 다크 바탕이 밝아진 만큼 한 단계 밝게 */
+  --border-color-zinc-700: var(--color-stone-600);
+  --border-color-zinc-800: var(--color-stone-700);
+  /* 글씨만: 흐린 회색 글씨는 모두 읽히는 진하기로, 빨간 글씨 · 하트는 모드에 맞게 */
+  --text-color-zinc-400: var(--muted-foreground);
+  --text-color-zinc-500: var(--muted-foreground);
+  --text-color-zinc-600: var(--muted-foreground);
+  --text-color-red-500: var(--like);
+  --text-color-red-600: var(--destructive);
 }
 
 /* 스크롤바 자리를 항상 비워 둔다: 글이 적어 스크롤바가 없어져도 화면 폭이 바뀌어 내용이 커지거나 밀리지 않게 */
@@ -27,5 +161,4 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }

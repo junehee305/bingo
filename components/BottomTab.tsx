@@ -35,9 +35,11 @@ export function TabBar({ pathname }: { pathname?: string }) {
             <li key={tab.href} className="flex-1">
               <Link
                 href={tab.href}
-                className={`block py-3 text-center text-sm ${active ? "font-bold text-foreground" : "text-zinc-500"}`}
+                className={`relative block py-3 text-center text-sm ${active ? "font-semibold text-foreground" : "text-zinc-500"}`}
                 aria-current={active ? "page" : undefined}
               >
+                {/* 지금 있는 탭 표시 */}
+                {active && <span className="absolute top-1 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand" aria-hidden />}
                 <span className="relative">
                   {tab.label}
                   {/* (하연 추가) 채팅 안 읽은 수. 대기 중 모양(pathname 없음)에서는 세지 않는다 */}
