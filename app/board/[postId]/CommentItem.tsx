@@ -1,4 +1,4 @@
-// 댓글 한 줄 (담당: 남길): 사진 · 닉네임 · (글쓴이면 "작성자") · 시간 · (내 댓글이면 같은 줄 오른쪽 끝에 삭제) · 내용 · 답글 달기
+// 댓글 한 줄 (담당: 남길): 사진 · 닉네임 · (글쓴이면 "작성자") · 시간 · (내 댓글이면 같은 줄 오른쪽 끝에 삭제) · 내용 · 좋아요 · 답글 달기
 // (하연 추가) 스포일러 포함 댓글(has_spoiler): 남의 댓글이면 흐리게 가리고 "⚠ 스포일러 확인하기"를 누르면 보이기,
 //            내 댓글이면 그대로 보이고 아래 작은 글씨로 안내 문구 (글 상세 PostBody와 같은 방식)
 // (남길 추가) 대댓글: 댓글 아래에 답글을 한 단계만 들여 써서 보인다 (사진 24px). 답글에 단 답글도 같은 원댓글 아래에 붙는다.
@@ -8,6 +8,7 @@ import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import type { CommentThread, CommentWithAuthor } from "../queries";
 import { formatDate, formatRelative } from "../format";
+import { CommentLikeButton } from "../LikeButton";
 import { SpoilerReveal } from "../SpoilerBlur";
 import DeleteCommentButton from "./DeleteCommentButton";
 import { ReplyButton } from "./ReplyContext";
@@ -42,7 +43,7 @@ function CommentRow({
 }: { comment: CommentWithAuthor; isReply?: boolean; hasReplies?: boolean } & Who) {
   const size = isReply ? 24 : 32;
 
-  // 지워진 댓글 (답글이 남아 있어서 줄만 남음): 사진 자리는 빈 동그라미, 내용 대신 안내 문구, 답글 달기 없음
+  // 지워진 댓글 (답글이 남아 있어서 줄만 남음): 사진 자리는 빈 동그라미, 내용 대신 안내 문구, 좋아요 · 답글 달기 없음
   if (comment.deleted_at) {
     return (
       <div className="flex items-center gap-2">
@@ -79,7 +80,10 @@ function CommentRow({
         {comment.has_spoiler && !isMine ? <SpoilerReveal size="sm">{body}</SpoilerReveal> : body}
         {comment.has_spoiler && isMine && <p className="mt-1 text-xs text-zinc-500">스포일러 포함으로 표시한 글이에요. 다른 사람에게는 흐리게 가려져요.</p>}
         {/* 답글은 한 단계만: 답글의 "답글 달기"도 같은 원댓글에 붙는다 (서버에서 맞춤). 입력창에는 누른 댓글의 닉네임이 보인다 */}
-        <ReplyButton commentId={comment.id} nickname={author.nickname ?? "이름 없음"} />
+        <div className="mt-1.5 flex items-center gap-3">
+          <CommentLikeButton commentId={comment.id} liked={comment.liked_by_me} count={comment.like_count} />
+          <ReplyButton commentId={comment.id} nickname={author.nickname ?? "이름 없음"} />
+        </div>
       </div>
     </div>
   );

@@ -126,6 +126,14 @@ export type PostLike = {
   created_at: string;
 };
 
+/** (남길 추가) 댓글 · 답글 좋아요. 규칙은 PostLike와 같다 (supabase/migrations/20261230_namgil_comment_likes.sql) */
+export type CommentLike = {
+  id: string;
+  comment_id: string;
+  user_id: string;
+  created_at: string;
+};
+
 /** (남길 추가) 팔로우. follower_id가 following_id를 팔로우한다. 언팔로우하면 행을 지운다
  *  조회는 로그인한 사람 누구나, 팔로우 · 언팔로우는 본인만 (같은 파일) */
 export type Follow = {

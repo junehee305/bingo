@@ -5,7 +5,7 @@
 ## 기록은 두 종류
 | 종류 | 무엇 | 어디에 남나 |
 |---|---|---|
-| 이미 남는 기록 | 가입, 평가, 글, 댓글, 좋아요, 팔로우, 매칭, 메시지, 차단, 알림 읽음 | 각 테이블 (`profiles`, `user_works`, `posts`, `comments`, `post_likes`, `follows`, `matches`, `messages`, `user_blocks`, `notifications.read_at`) |
+| 이미 남는 기록 | 가입, 평가, 글, 댓글, 좋아요, 팔로우, 매칭, 메시지, 차단, 알림 읽음 | 각 테이블 (`profiles`, `user_works`, `posts`, `comments`, `post_likes`, `comment_likes`, `follows`, `matches`, `messages`, `user_blocks`, `notifications.read_at`) |
 | 행동 로그 (이벤트) | 화면을 보거나 누르기만 해서 DB에 흔적이 안 남는 행동 | `events` 테이블 (아래 12개) |
 
 이미 테이블에 남는 행동은 이벤트로 또 남기지 않는다 (같은 숫자를 두 곳에서 세면 어긋난다).
@@ -21,7 +21,7 @@
 | `match_viewed` | 오늘의 매칭 화면을 봄 | `match_count` (그때 보인 매칭 수) | `app/match/page.tsx` |
 | `phone_verify_viewed` | 채팅을 열었는데 휴대폰 인증 화면이 나옴 | 없음 | `app/chat/PhoneVerify.tsx` |
 | `phone_verify_completed` | 휴대폰 인증을 마침 | 없음 | `app/chat/PhoneVerify.tsx` |
-| `login_prompt_shown` | 로그인 팝업이 뜸 (12/28~) | `trigger`: `like` / `comment` / `bookmark` / `link`(로그인 필요한 화면 링크) / `page`(로그인 안 하고 채팅 탭) / `redirect`(주소 직접 열기), `next`: 로그인 후 가려던 화면 | `lib/loginGate.ts` `openLogin` |
+| `login_prompt_shown` | 로그인 팝업이 뜸 (12/28~) | `trigger`: `like`(글 · 댓글 좋아요) / `comment` / `bookmark` / `link`(로그인 필요한 화면 링크) / `page`(로그인 안 하고 채팅 탭) / `redirect`(주소 직접 열기), `next`: 로그인 후 가려던 화면 | `lib/loginGate.ts` `openLogin` |
 | `onboarding_completed` | 첫 온보딩(닉네임)을 마침 = 가입 완료 (12/28~) | 없음 | `app/onboarding/OnboardingFlow.tsx` |
 | `match_started` | 매칭 시작하기를 끝까지 마쳐 매칭이 켜짐 (12/28~) | 없음 | `app/match/start/MatchSetupFlow.tsx` |
 | `match_stopped` | 매칭 중지 (12/28~) | 없음 | `app/match/StopMatchingButton.tsx` |

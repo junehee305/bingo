@@ -128,6 +128,23 @@ export async function setPostLike(postId: string, liked: boolean): Promise<Resul
   return { ok: true, data: null };
 }
 
+/** 댓글 · 답글 좋아요 누르기 · 취소 (남길 추가). 글 좋아요(setPostLike)와 같은 방식.
+ *  댓글 좋아요는 글 상세에만 보이지만, 숨겨 둔 다른 글 상세 화면도 맞추려고 똑같이 전체를 새로 받게 한다 */
+export async function setCommentLike(commentId: string, liked: boolean): Promise<Result> {
+  const { supabase, myId } = await getSupabaseAndMe();
+  if (!myId) return { ok: false, error: "로그인이 필요해요." };
+
+  const { error } = liked
+    ? await supabase
+        .from("comment_likes")
+        .upsert({ comment_id: commentId, user_id: myId }, { onConflict: "comment_id,user_id", ignoreDuplicates: true })
+    : await supabase.from("comment_likes").delete().eq("comment_id", commentId).eq("user_id", myId);
+  if (error) return { ok: false, error: "좋아요를 저장하지 못했어요. 잠시 후 다시 시도해 주세요." };
+  revalidateBoard();
+  refresh();
+  return { ok: true, data: null };
+}
+
 /** 작품 즐겨찾기 · 상단 고정 켜고 끄기 (담당: 하연). 내 것만 저장된다 (DB 보안 규칙).
  *  화면은 누르자마자 먼저 바뀌고, 실패하면 화면이 되돌린다. */
 export async function setWorkBookmark(
