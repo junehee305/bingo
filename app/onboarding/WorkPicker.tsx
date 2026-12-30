@@ -38,8 +38,8 @@ export default function WorkPicker({ picked, onChange }: Props) {
     <div className="flex flex-col gap-5">
       {picked.length > 0 && (
         <div>
-          <p className="mb-2 text-sm font-medium text-zinc-600 dark:text-zinc-400">
-            고른 작품 {picked.length}개 · 평가는 골라도 되고 안 골라도 돼요
+          <p className="mb-2 text-sm font-semibold text-zinc-600 dark:text-zinc-400">
+            고른 작품 {picked.length}개. 평가는 골라도 되고 안 골라도 돼요.
           </p>
           <ul className="flex flex-col gap-3">
             {picked.map(({ work, rating }) => (
@@ -47,11 +47,11 @@ export default function WorkPicker({ picked, onChange }: Props) {
                 <WorkCover work={work} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{work.title}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold">{work.title}</span>
                     <button
                       type="button"
                       onClick={() => remove(work.id)}
-                      className="shrink-0 text-xs text-zinc-500 underline"
+                      className="tap-text shrink-0 text-xs text-zinc-500 underline"
                     >
                       빼기
                     </button>
@@ -63,7 +63,7 @@ export default function WorkPicker({ picked, onChange }: Props) {
                         type="button"
                         aria-pressed={rating === r}
                         onClick={() => rate(work.id, r)}
-                        className={`rounded-full px-2.5 py-1 text-xs ${
+                        className={`tap rounded-full px-2.5 py-1 text-xs ${
                           rating === r
                             ? "bg-foreground text-background"
                             : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"

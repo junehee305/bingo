@@ -24,7 +24,7 @@ export default function StopMatchingButton() {
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="text-xs text-zinc-400 underline">
+      <button type="button" onClick={() => setOpen(true)} className="tap-text text-xs text-zinc-400 underline">
         매칭 중지
       </button>
 
@@ -37,10 +37,10 @@ export default function StopMatchingButton() {
           onClick={() => !pending && setOpen(false)}
         >
           <div
-            className="w-full max-w-xs rounded-2xl bg-background p-5 text-center"
+            className="w-full max-w-xs rounded-2xl bg-background p-6 text-center"
             onClick={(e) => e.stopPropagation()}
           >
-            <p id="stop-matching-title" className="font-bold">
+            <p id="stop-matching-title" className="font-semibold">
               매칭을 중지할까요?
             </p>
             <p className="mt-2 text-sm leading-relaxed break-keep text-zinc-600 dark:text-zinc-400">
@@ -54,7 +54,7 @@ export default function StopMatchingButton() {
                 type="button"
                 onClick={() => setOpen(false)}
                 disabled={pending}
-                className="flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold disabled:opacity-50 dark:border-zinc-700"
+                className="tap flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold disabled:opacity-40 dark:border-zinc-700"
               >
                 취소
               </button>
@@ -62,7 +62,7 @@ export default function StopMatchingButton() {
                 type="button"
                 onClick={confirm}
                 disabled={pending}
-                className="flex-1 rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background disabled:opacity-50"
+                className="tap-fill flex-1 rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background disabled:opacity-40"
               >
                 {pending ? "중지하는 중…" : "중지하기"}
               </button>

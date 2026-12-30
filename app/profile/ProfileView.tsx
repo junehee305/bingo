@@ -47,12 +47,12 @@ export default async function ProfileView({ userId, meId }: Props) {
             <ProfilePhoto src={profile.avatar_url} size={64} label={name} />
           )}
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-xl font-bold">{name}</h2>
+            <h2 className="truncate text-xl font-semibold">{name}</h2>
             {/* (남길 변경) 닉네임 아래는 팔로워 · 팔로잉 수 (누르면 목록), 작품 · 게시글 수는 오른쪽 숫자 칸으로 옮김 */}
             <p className="mt-0.5 text-xs text-zinc-500">
-              <Link href={`/profile/${profile.id}/followers`}>팔로워 {follow.followers}</Link>
+              <Link className="tap-text" href={`/profile/${profile.id}/followers`}>팔로워 {follow.followers}</Link>
               {" · "}
-              <Link href={`/profile/${profile.id}/following`}>팔로잉 {follow.following}</Link>
+              <Link className="tap-text" href={`/profile/${profile.id}/following`}>팔로잉 {follow.following}</Link>
             </p>
           </div>
           {/* (남길 추가) 오른쪽 빈 곳: 작품 · 게시글 수를 큰 숫자 + 작은 이름표로 (인스타 프로필 숫자 칸처럼).
@@ -60,11 +60,11 @@ export default async function ProfileView({ userId, meId }: Props) {
           <dl className="flex shrink-0 gap-5 text-center">
             <div className="flex min-w-10 flex-col-reverse">
               <dt className="text-xs text-zinc-500">작품평가</dt>
-              <dd className="text-lg leading-6 font-bold tabular-nums">{watched.length}</dd>
+              <dd className="text-lg leading-6 font-semibold tabular-nums">{watched.length}</dd>
             </div>
             <div className="flex min-w-10 flex-col-reverse">
               <dt className="text-xs text-zinc-500">게시글</dt>
-              <dd className="text-lg leading-6 font-bold tabular-nums">{posts.length}</dd>
+              <dd className="text-lg leading-6 font-semibold tabular-nums">{posts.length}</dd>
             </div>
           </dl>
         </div>
@@ -85,7 +85,7 @@ export default async function ProfileView({ userId, meId }: Props) {
           {isMe ? (
             <Link
               href="/profile/edit"
-              className="block w-full rounded-lg border border-zinc-300 py-2.5 text-center text-sm font-semibold dark:border-zinc-700"
+              className="tap block w-full rounded-lg border border-zinc-300 py-2.5 text-center text-sm font-semibold dark:border-zinc-700"
             >
               프로필 관리
             </Link>

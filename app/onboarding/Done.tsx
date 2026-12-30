@@ -51,7 +51,7 @@ export default function Done({ nickname, next }: { nickname: string; next: strin
                   <br />
                   &apos;스팸 아님&apos;을 눌러 주세요.
                 </p>
-                <p className="mt-1 text-zinc-600 dark:text-zinc-400">댓글 · 매칭 알림을 놓치지 않을 수 있어요.</p>
+                <p className="mt-1 text-zinc-600 dark:text-zinc-400">댓글, 매칭 알림을 놓치지 않을 수 있어요.</p>
               </>
             )}
           </div>
@@ -66,7 +66,7 @@ export default function Done({ nickname, next }: { nickname: string; next: strin
             router.replace(next ?? "/");
             router.refresh();
           }}
-          className="w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
+          className="tap-fill w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
         >
           {next ? "이어서 하기" : "BINGO 시작하기"}
         </button>

@@ -23,7 +23,7 @@ export default function MyProfilePage() {
             <AdminLink />
           </Suspense>
           {/* (남길 추가) 문의 · 불편사항 보내기 */}
-          <Link href="/contact" className="px-2 py-1 text-xs text-zinc-500">
+          <Link href="/contact" className="tap-text px-2 py-1 text-xs text-zinc-500">
             문의하기
           </Link>
           {/* (남길 추가) 라이트 / 다크 모드 스위치 */}

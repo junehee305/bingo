@@ -32,13 +32,13 @@ export default function BoardError({ error, retry }: { error: unknown; retry: ()
           <button
             type="button"
             onClick={() => retry()}
-            className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
+            className="tap-fill rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
           >
             다시 시도
           </button>
           <Link
             href={inFeed ? "/" : "/board"}
-            className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold dark:border-zinc-700"
+            className="tap rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold dark:border-zinc-700"
           >
             {inFeed ? "홈으로" : "게시판으로"}
           </Link>

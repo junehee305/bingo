@@ -59,19 +59,19 @@ function CommentRow({
 
   const { author } = comment;
   const isMine = comment.author_id === myId;
-  const body = <p className="mt-0.5 text-sm leading-relaxed break-words whitespace-pre-wrap">{comment.content}</p>;
+  const body = <p className="mt-1 text-sm leading-relaxed break-words whitespace-pre-wrap">{comment.content}</p>;
   return (
     <div className="flex gap-2">
       <Avatar src={author.avatar_url} href={`/profile/${author.id}`} size={size} label={author.nickname ?? undefined} />
       <div className="min-w-0 flex-1">
         {/* 한 줄 높이(20px) 안에서 닉네임 · "작성자" · 시간을 세로 가운데로 맞춘다 */}
         <p className="flex h-5 items-center gap-1.5">
-          <Link href={`/profile/${author.id}`} className="min-w-0 truncate text-sm leading-5 font-semibold">
+          <Link href={`/profile/${author.id}`} className="tap-text min-w-0 truncate text-sm leading-5 font-semibold">
             {author.nickname ?? "이름 없음"}
           </Link>
           {/* 글쓴이가 단 댓글: 색 없이 회색 테두리 글자로만 표시 */}
           {comment.author_id === postAuthorId && (
-            <span className="flex h-4 shrink-0 items-center rounded border border-zinc-300 px-1 text-[10px] leading-none font-medium text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+            <span className="flex h-4 shrink-0 items-center rounded border border-zinc-300 px-1 text-[10px] leading-none font-semibold text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
               작성자
             </span>
           )}
@@ -84,7 +84,7 @@ function CommentRow({
         {comment.has_spoiler && !isMine ? <SpoilerReveal size="sm">{body}</SpoilerReveal> : body}
         {comment.has_spoiler && isMine && <p className="mt-1 text-xs text-zinc-500">스포일러 포함으로 표시한 글이에요. 다른 사람에게는 흐리게 가려져요.</p>}
         {/* 답글은 한 단계만: 답글의 "답글 달기"도 같은 원댓글에 붙는다 (서버에서 맞춤). 입력창에는 누른 댓글의 닉네임이 보인다 */}
-        <div className="mt-1.5 flex items-center gap-3">
+        <div className="mt-2 flex items-center gap-3">
           <CommentLikeButton commentId={comment.id} liked={comment.liked_by_me} count={comment.like_count} kind={kind} />
           <ReplyButton commentId={comment.id} nickname={author.nickname ?? "이름 없음"} />
         </div>

@@ -88,21 +88,21 @@ export default function LoginSheet() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="login-sheet-title"
-        className="relative w-full max-w-xs rounded-2xl bg-background p-6 text-center shadow-xl"
+        className="relative w-full max-w-xs rounded-2xl bg-background p-6 text-center shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={() => setNext(undefined)}
           aria-label="닫기"
-          className="absolute top-3 right-3 rounded-full p-1.5 text-zinc-400 hover:text-foreground"
+          className="tap absolute top-3 right-3 rounded-full p-1.5 text-zinc-400"
         >
           <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
         <p className="text-sm"><Logo /></p>
-        <p id="login-sheet-title" className="mt-3 text-lg font-bold break-keep">
+        <p id="login-sheet-title" className="mt-3 text-lg font-semibold break-keep">
           로그인하고 이어서 하기
         </p>
         <div className="mt-5">
@@ -110,7 +110,7 @@ export default function LoginSheet() {
         </div>
         <p className="mt-4 text-xs text-zinc-400">
           가입하면{" "}
-          <Link href="/privacy" className="underline">
+          <Link href="/privacy" className="tap-text underline">
             개인정보처리방침
           </Link>
           에 동의하는 것으로 봐요.

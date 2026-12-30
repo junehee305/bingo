@@ -53,7 +53,7 @@ export default function ChatUnreadBadge({ pathname }: { pathname: string }) {
   if (count <= 0) return null;
   return (
     <span
-      className="absolute -top-1.5 left-full ml-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] leading-none font-bold text-white"
+      className="absolute top-1/2 left-full ml-1 flex -translate-y-1/2 h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] leading-none font-semibold text-white"
       aria-label={`안 읽은 메시지 ${count}개`}
     >
       {count > 99 ? "99+" : count}

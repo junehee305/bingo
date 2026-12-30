@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Link from "next/link";
+import WriteButton from "@/components/WriteButton";
 import PullToRefresh from "./PullToRefresh";
 import { getMyBookmarks, getMyRatings, getWorksWithPostCount } from "./queries";
 import WorkGrid from "./WorkGrid";
@@ -12,22 +12,21 @@ export const metadata: Metadata = { title: "게시판 · BINGO" };
 export default function BoardPage() {
   return (
     <main>
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200 bg-background/95 px-4 py-3 backdrop-blur dark:border-zinc-800">
+      <header className="sticky top-0 z-10 border-b border-zinc-200 bg-background/95 px-4 py-3 backdrop-blur dark:border-zinc-800">
         <h1 className="text-lg font-semibold">게시판</h1>
-        <Link
-          href="/board/new"
-          className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
-        >
-          글쓰기
-        </Link>
       </header>
 
       {/* 아래로 당겨서 새로고침 + 다른 화면 · 탭에 갔다 오면 새 글 수 · 작품 불러오기 */}
       <PullToRefresh>
-        <Suspense fallback={<BoardSkeleton />}>
-          <Board />
-        </Suspense>
+        <div className="pb-20">
+          <Suspense fallback={<BoardSkeleton />}>
+            <Board />
+          </Suspense>
+        </div>
       </PullToRefresh>
+
+      {/* 떠 있는 글쓰기 버튼 (홈과 같은 버튼) */}
+      <WriteButton />
     </main>
   );
 }

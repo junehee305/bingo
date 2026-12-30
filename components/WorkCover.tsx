@@ -42,7 +42,7 @@ export default function WorkCover({ work, size = "md", href }: Props) {
   );
 
   return href ? (
-    <Link href={href} aria-label={`${work.title} 게시판`} className="shrink-0">
+    <Link href={href} aria-label={`${work.title} 게시판`} className="tap-dim shrink-0">
       {cover}
     </Link>
   ) : (

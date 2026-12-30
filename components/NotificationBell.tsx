@@ -37,15 +37,15 @@ export default function NotificationBell() {
   return (
     <Link
       href="/notifications"
-      className="relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 dark:text-zinc-300"
+      className="tap relative flex h-9 w-9 items-center justify-center rounded-full text-zinc-700 dark:text-zinc-300"
       aria-label={count > 0 ? `알림, 안 읽은 알림 ${count}개` : "알림"}
     >
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden>
+      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
         <path d="M6 9a6 6 0 1 1 12 0c0 4.5 1.5 6.5 2.5 7.5h-17C4.5 15.5 6 13.5 6 9Z" strokeLinejoin="round" />
         <path d="M10 19.5a2 2 0 0 0 4 0" strokeLinecap="round" />
       </svg>
       {count > 0 && (
-        <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] leading-none font-bold text-white">
+        <span className="absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] leading-none font-semibold text-white">
           {count > 9 ? "9+" : count}
         </span>
       )}

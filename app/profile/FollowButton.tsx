@@ -26,8 +26,8 @@ export default function FollowButton({ userId, following }: { userId: string; fo
       aria-pressed={isFollowing}
       className={`w-full rounded-lg py-[9px] text-center text-sm font-semibold ${
         isFollowing
-          ? "border border-zinc-300 dark:border-zinc-700"
-          : "border border-foreground bg-foreground text-background"
+          ? "tap border border-zinc-300 dark:border-zinc-700"
+          : "tap-fill border border-foreground bg-foreground text-background"
       }`}
     >
       {isFollowing ? "팔로잉" : "팔로우"}

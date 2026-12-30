@@ -17,7 +17,7 @@ type Props = {
 
 const TABS: { value: SearchType; label: string }[] = [
   { value: "book", label: "책" },
-  { value: "movie", label: "영화·드라마" },
+  { value: "movie", label: "영화/드라마" },
 ];
 
 const DEBOUNCE_MS = 400; // 타자를 멈추고 이만큼 기다렸다가 검색
@@ -119,7 +119,7 @@ export default function WorkSearch({ onSelect, type }: Props) {
               role="tab"
               aria-selected={tab === t.value}
               onClick={() => setTab(t.value)}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              className={`tap rounded-full px-4 py-1.5 text-sm font-semibold ${
                 tab === t.value ? "bg-foreground text-background" : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
               }`}
             >
@@ -133,8 +133,8 @@ export default function WorkSearch({ onSelect, type }: Props) {
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder={activeTab === "book" ? "책 제목이나 저자로 검색" : "영화·드라마 제목으로 검색"}
-        className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-foreground dark:border-zinc-700"
+        placeholder={activeTab === "book" ? "책 제목이나 저자로 검색" : "영화/드라마 제목으로 검색"}
+        className="w-full rounded-lg border border-input px-4 py-3 text-base outline-none focus:border-foreground"
       />
 
       {trimmed !== "" && (loading || !isCurrent) && (
@@ -156,17 +156,17 @@ export default function WorkSearch({ onSelect, type }: Props) {
                   type="button"
                   onClick={() => handleSelect(r)}
                   disabled={savingId !== null}
-                  className="flex w-full items-center gap-3 py-2 text-left disabled:opacity-50"
+                  className="tap flex w-full items-center gap-3 py-2 text-left disabled:opacity-40"
                 >
                   <WorkCover
                     work={{ id: key, title: r.title, creator: r.creator, type: r.type, cover_url: r.cover_url }}
                     size="sm"
                   />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium">{r.title}</span>
+                    <span className="block truncate text-sm font-semibold">{r.title}</span>
                     <span className="block truncate text-xs text-zinc-500">
                       {WORK_TYPE_LABEL[r.type]}
-                      {r.creator ? ` · ${r.creator}` : ""}
+                      {r.creator && ` · ${r.creator}`}
                     </span>
                   </span>
                   {savingId === key && <span className="text-xs text-zinc-500">저장 중…</span>}

@@ -34,13 +34,13 @@ export default function StarterWorks({ groups, ratings, onChange }: Props) {
       </div>
       {groups.map((group) => (
         <section key={group.label}>
-          <h2 className="mb-2 text-sm font-bold">{group.label}</h2>
+          <h2 className="mb-2 text-sm font-semibold">{group.label}</h2>
           <ul className="flex flex-col gap-3">
             {group.items.map(({ work, note }) => (
               <li key={work.id} className="flex items-start gap-3">
                 <WorkCover work={work} size="sm" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">{work.title}</p>
+                  <p className="truncate text-sm font-semibold">{work.title}</p>
                   {note && <p className="text-xs text-zinc-500">{note}</p>}
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     {RATINGS.map((r) => (
@@ -49,7 +49,7 @@ export default function StarterWorks({ groups, ratings, onChange }: Props) {
                         type="button"
                         aria-pressed={ratings[work.id] === r}
                         onClick={() => rate(work.id, r)}
-                        className={`rounded-full px-2.5 py-1 text-xs ${
+                        className={`tap rounded-full px-2.5 py-1 text-xs ${
                           ratings[work.id] === r
                             ? "bg-foreground text-background"
                             : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"

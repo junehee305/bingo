@@ -28,7 +28,7 @@ export default function BackHeader({ title, right, backHref }: Props) {
 
   return (
     <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-zinc-200 bg-background/95 px-2 py-2 backdrop-blur dark:border-zinc-800">
-      <button type="button" onClick={goBack} className="rounded-full px-3 py-1.5 text-lg" aria-label="뒤로 가기">
+      <button type="button" onClick={goBack} className="tap rounded-full px-3 py-1.5 text-lg" aria-label="뒤로 가기">
         ←
       </button>
       {title && <h1 className="truncate text-lg font-semibold">{title}</h1>}

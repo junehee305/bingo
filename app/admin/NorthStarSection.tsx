@@ -119,7 +119,7 @@ export default function NorthStarSection({ northStar: ns }: { northStar: NorthSt
 
       {/* 정의 */}
       <details className="mt-4 text-[11px] leading-relaxed text-zinc-500">
-        <summary className="cursor-pointer font-semibold">지표 정의</summary>
+        <summary className="tap-text cursor-pointer font-semibold">지표 정의</summary>
         <ul className="mt-1 list-disc space-y-0.5 pl-4 break-keep">
           <li>NSM = WAU × 참여율 × 교류 성공률 = 그 주에 교류한 참여자 수</li>
           <li>WAU: 그 주에 로그인한 상태로 앱을 한 번이라도 연 사람</li>

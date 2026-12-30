@@ -26,7 +26,7 @@ export default function OwnerMatchTools() {
 
       <div className="mt-3 space-y-3">
         <div>
-          <button type="button" onClick={() => run(ownerNextDay)} disabled={pending} className="rounded-full bg-rose-500 px-3 py-1 font-semibold text-white disabled:opacity-50">
+          <button type="button" onClick={() => run(ownerNextDay)} disabled={pending} className="tap-fill rounded-full bg-rose-500 px-3 py-1 font-semibold text-white disabled:opacity-50">
             {pending && !confirming ? "매칭 중…" : "다음 날 오후 6시로 넘기기"}
           </button>
           <p className="mt-1 text-rose-800/80 break-keep dark:text-rose-200/70">
@@ -34,7 +34,7 @@ export default function OwnerMatchTools() {
           </p>
         </div>
         <div>
-          <button type="button" onClick={() => { setMessage(null); setConfirming(true); }} disabled={pending} className="rounded-full border border-rose-400 px-3 py-1 font-semibold disabled:opacity-50">
+          <button type="button" onClick={() => { setMessage(null); setConfirming(true); }} disabled={pending} className="tap rounded-full border border-rose-400 px-3 py-1 font-semibold disabled:opacity-50">
             전체 매칭 기록 삭제
           </button>
         </div>
@@ -50,10 +50,10 @@ export default function OwnerMatchTools() {
               모든 사람의 AI 매칭과 그 채팅방 · 메시지를 지워요. 되돌릴 수 없어요. (프로필에서 연 대화는 남아요)
             </p>
             <div className="mt-5 flex justify-end gap-2">
-              <button type="button" onClick={() => setConfirming(false)} disabled={pending} className="rounded-full border border-zinc-300 px-4 py-1.5 font-semibold disabled:opacity-50 dark:border-zinc-700">
+              <button type="button" onClick={() => setConfirming(false)} disabled={pending} className="tap rounded-full border border-zinc-300 px-4 py-1.5 font-semibold disabled:opacity-50 dark:border-zinc-700">
                 취소
               </button>
-              <button type="button" onClick={() => run(ownerClearAllMatches)} disabled={pending} className="rounded-full bg-rose-600 px-4 py-1.5 font-semibold text-white disabled:opacity-50">
+              <button type="button" onClick={() => run(ownerClearAllMatches)} disabled={pending} className="tap-fill rounded-full bg-rose-600 px-4 py-1.5 font-semibold text-white disabled:opacity-50">
                 {pending ? "지우는 중…" : "지우기"}
               </button>
             </div>

@@ -33,7 +33,7 @@ export default function LoginPage() {
       {/* 구글 로그인 버튼 (components/GoogleLoginButton.tsx) */}
       <GoogleLoginButton />
       <p className="mt-8 text-center text-xs text-zinc-400">
-        가입하면 <Link href="/privacy" className="underline">개인정보처리방침</Link>에 동의하는 것으로 봐요.
+        가입하면 <Link href="/privacy" className="tap-text underline">개인정보처리방침</Link>에 동의하는 것으로 봐요.
       </p>
     </main>
   );

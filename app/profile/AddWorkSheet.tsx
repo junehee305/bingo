@@ -71,7 +71,7 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1 rounded-full border border-zinc-300 px-3 py-1 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+        className="tap inline-flex items-center gap-1 rounded-full border border-zinc-300 px-3 py-1 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
         aria-label={`${label} 추가하기`}
       >
         <span className="text-sm leading-none">+</span>
@@ -81,11 +81,11 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
       {open && (
         // 창 윗부분을 화면 위에서 15% 지점에 고정: 결과가 생기면 아래로만 늘어나서 검색창이 움직이지 않는다
         <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[15vh]" role="dialog" aria-modal aria-label={`${label} 추가하기`}>
-          <button type="button" aria-label="닫기" onClick={close} className="absolute inset-0 bg-black/40" />
-          <div className="relative flex max-h-[75vh] w-full max-w-md flex-col rounded-2xl bg-background px-4 pt-4 pb-5 shadow-xl">
+          <button type="button" aria-label="닫기" onClick={close} className="cursor-default absolute inset-0 bg-black/40" />
+          <div className="relative flex max-h-[75vh] w-full max-w-md flex-col rounded-2xl bg-background px-4 pt-4 pb-5 shadow-lg">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold">{picked ? "어땠나요?" : `${label} 추가하기`}</h2>
-              <button type="button" onClick={close} aria-label="닫기" className="rounded-full px-2 py-1 text-lg text-zinc-500">
+              <button type="button" onClick={close} aria-label="닫기" className="tap rounded-full px-2 py-1 text-lg text-zinc-500">
                 ✕
               </button>
             </div>
@@ -96,7 +96,7 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
                   <div className="flex items-center gap-3">
                     <WorkCover work={picked} size="sm" />
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{picked.title}</p>
+                      <p className="truncate text-sm font-semibold">{picked.title}</p>
                       {picked.creator && <p className="truncate text-xs text-zinc-500">{picked.creator}</p>}
                     </div>
                   </div>
@@ -107,7 +107,7 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
                         type="button"
                         disabled={saving}
                         onClick={() => save(r)}
-                        className="flex justify-center rounded-lg border border-zinc-200 py-3 disabled:opacity-50 dark:border-zinc-800"
+                        className="tap flex justify-center rounded-lg border border-zinc-200 py-3 disabled:opacity-40 dark:border-zinc-800"
                       >
                         <RatingBadge rating={r} />
                       </button>
@@ -118,7 +118,7 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
                       type="button"
                       disabled={saving}
                       onClick={() => setPicked(null)}
-                      className="rounded-lg border border-zinc-300 px-4 py-2.5 text-sm dark:border-zinc-700"
+                      className="tap rounded-lg border border-zinc-300 px-4 py-2.5 text-sm dark:border-zinc-700"
                     >
                       다시 고르기
                     </button>
@@ -126,7 +126,7 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
                       type="button"
                       disabled={saving}
                       onClick={() => save(null)}
-                      className="flex-1 rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background disabled:opacity-50"
+                      className="tap-fill flex-1 rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background disabled:opacity-40"
                     >
                       {saving ? "추가하는 중…" : "평가 없이 추가"}
                     </button>

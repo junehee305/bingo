@@ -148,7 +148,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
       <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
         <Avatar src={partner.avatar_url} href={`/profile/${partner.id}`} size={36} label={partner.nickname ?? undefined} />
         <div className="min-w-0 flex-1">
-          <Link href={`/profile/${partner.id}`} className="block truncate text-sm font-semibold">
+          <Link href={`/profile/${partner.id}`} className="tap-text block truncate text-sm font-semibold">
             {partner.nickname ?? "이름 없음"}
           </Link>
           {(SUBLABEL[matchType] || work) && (
@@ -156,7 +156,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
               {SUBLABEL[matchType]}
               {SUBLABEL[matchType] && work && " · "}
               {work && (
-                <Link href={`/board/work/${work.id}`} className="font-medium text-zinc-700 dark:text-zinc-300">
+                <Link href={`/board/work/${work.id}`} className="tap-text font-semibold text-zinc-700 dark:text-zinc-300">
                   {work.title}
                 </Link>
               )}
@@ -190,7 +190,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
               )}
               <li className={`flex items-end gap-1.5 ${mine ? "flex-row-reverse" : ""}`}>
                 <p
-                  className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-[15px] leading-relaxed whitespace-pre-wrap break-words ${
+                  className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-base leading-relaxed whitespace-pre-wrap break-words ${
                     mine ? "rounded-br-sm bg-bubble-mine text-bubble-mine-foreground" : "rounded-bl-sm bg-zinc-100 dark:bg-zinc-800"
                   } ${msg.status === "sending" ? "opacity-50" : ""}`}
                 >
@@ -200,7 +200,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
                   <button
                     type="button"
                     onClick={() => deliver(msg)}
-                    className="shrink-0 text-xs font-semibold text-red-600"
+                    className="tap-text shrink-0 text-xs font-semibold text-red-600"
                   >
                     다시 보내기
                   </button>
@@ -234,13 +234,13 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
               onChange={(e) => setText(e.target.value)}
               placeholder="메시지 보내기"
               maxLength={MAX}
-              className="flex-1 rounded-lg border border-zinc-300 bg-transparent px-4 py-2.5 text-[15px] outline-none focus:border-foreground dark:border-zinc-700"
+              className="flex-1 rounded-lg border border-input bg-transparent px-4 py-2 text-base outline-none focus:border-foreground"
               aria-label="메시지"
             />
             <button
               type="submit"
               disabled={!text.trim()}
-              className="rounded-lg bg-foreground px-4 py-2.5 text-sm font-semibold text-background disabled:opacity-30"
+              className="tap-fill rounded-lg bg-foreground px-4 py-2.5 text-sm font-semibold text-background disabled:opacity-40"
             >
               보내기
             </button>

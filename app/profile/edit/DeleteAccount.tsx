@@ -51,7 +51,7 @@ export default function DeleteAccount() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-xs text-zinc-500 underline underline-offset-2"
+        className="tap-text text-xs text-zinc-500 underline underline-offset-2"
       >
         회원 탈퇴
       </button>
@@ -63,14 +63,14 @@ export default function DeleteAccount() {
             aria-modal="true"
             aria-labelledby="delete-account-title"
             aria-describedby="delete-account-desc"
-            className="w-full max-w-xs rounded-2xl bg-background p-5 shadow-xl"
+            className="w-full max-w-xs rounded-2xl bg-background p-6 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="delete-account-title" className="text-base font-semibold">
               정말 탈퇴할까요?
             </h2>
             <p id="delete-account-desc" className="mt-1.5 text-sm text-zinc-500 break-keep">
-              게시글 · 댓글 · 감상한 작품 · 채팅이 모두 지워지고 되돌릴 수 없어요.
+              게시글, 댓글, 감상한 작품, 채팅이 모두 지워지고 되돌릴 수 없어요.
             </p>
             <label htmlFor="delete-account-confirm" className="mt-4 block text-xs text-zinc-500">
               확인을 위해 &apos;{CONFIRM_WORD}&apos;를 입력해 주세요
@@ -85,7 +85,7 @@ export default function DeleteAccount() {
               autoComplete="off"
               disabled={deleting}
               placeholder={CONFIRM_WORD}
-              className="mt-1 w-full rounded-lg border border-zinc-300 bg-transparent px-3 py-2 text-sm outline-none focus:border-foreground dark:border-zinc-700"
+              className="mt-1 w-full rounded-lg border border-input bg-transparent px-4 py-3 text-base outline-none focus:border-foreground"
             />
             {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
             <div className="mt-5 flex gap-2">
@@ -93,7 +93,7 @@ export default function DeleteAccount() {
                 type="button"
                 onClick={close}
                 disabled={deleting}
-                className="flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
+                className="tap flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
               >
                 취소
               </button>
@@ -101,7 +101,7 @@ export default function DeleteAccount() {
                 type="button"
                 onClick={remove}
                 disabled={!canDelete}
-                className="flex-1 rounded-lg bg-destructive-fill py-2.5 text-sm font-semibold text-destructive-foreground disabled:opacity-40"
+                className="tap-fill flex-1 rounded-lg bg-destructive-fill py-2.5 text-sm font-semibold text-destructive-foreground disabled:opacity-40"
               >
                 {deleting ? "탈퇴하는 중…" : "탈퇴하기"}
               </button>

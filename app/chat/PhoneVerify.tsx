@@ -13,9 +13,9 @@ import { CODE_LENGTH, RESEND_SECONDS, toKoreanPhone } from "./phone";
 import { confirmPhoneCode, sendPhoneCode } from "./phoneActions";
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-transparent px-4 py-3 text-[15px] outline-none focus:border-foreground dark:border-zinc-700";
-const submitClass = "w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-50";
-const textButton = "text-xs text-zinc-500 underline underline-offset-2 disabled:no-underline disabled:opacity-50";
+  "w-full rounded-lg border border-input bg-transparent px-4 py-3 text-base outline-none focus:border-foreground";
+const submitClass = "tap-fill w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40";
+const textButton = "tap-text text-xs text-zinc-500 underline underline-offset-2 disabled:no-underline disabled:opacity-40";
 
 const NETWORK_ERROR = "연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
 
@@ -93,7 +93,7 @@ export default function PhoneVerify({ embedded = false, onVerified }: Props = {}
   return (
     <section className={embedded ? "" : "px-4 py-10"}>
       <TrackEvent name="phone_verify_viewed" properties={{}} />
-      {!embedded && <h2 className="text-lg font-bold">채팅하려면 휴대폰 인증이 필요해요</h2>}
+      {!embedded && <h2 className="text-lg font-semibold">채팅하려면 휴대폰 인증이 필요해요</h2>}
       <p className={`${embedded ? "" : "mt-2 "}text-sm text-zinc-500 break-keep`}>
         안전한 대화를 위해 처음 한 번만 확인해요. 번호는 다른 사용자에게 보이지 않아요.
       </p>
@@ -122,7 +122,7 @@ export default function PhoneVerify({ embedded = false, onVerified }: Props = {}
           </button>
           <p className="text-xs text-zinc-500 break-keep">
             인증번호를 받으면 본인 확인을 위한 휴대폰 번호 수집에 동의하는 것으로 봐요.{" "}
-            <Link href="/privacy" className="underline underline-offset-2">
+            <Link href="/privacy" className="tap-text underline underline-offset-2">
               개인정보처리방침
             </Link>
           </p>

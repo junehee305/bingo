@@ -156,7 +156,7 @@ export default function MatchSetupFlow({
     <div className="flex flex-1 flex-col">
       {/* 진행 표시 */}
       <div className="mb-8">
-        <p className="mb-2 text-xs font-medium text-zinc-500">
+        <p className="mb-2 text-xs font-semibold text-zinc-500">
           매칭 준비 {step}/{LAST_STEP}
         </p>
         <div
@@ -222,7 +222,7 @@ export default function MatchSetupFlow({
               type="button"
               onClick={() => setStep(step - 1)}
               disabled={busy}
-              className="rounded-lg border border-zinc-300 px-5 py-3 text-sm font-semibold disabled:opacity-50 dark:border-zinc-700"
+              className="tap rounded-lg border border-zinc-300 px-5 py-3 text-sm font-semibold disabled:opacity-40 dark:border-zinc-700"
             >
               이전
             </button>
@@ -231,7 +231,7 @@ export default function MatchSetupFlow({
             type="button"
             onClick={next}
             disabled={busy}
-            className="flex-1 rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-50"
+            className="tap-fill flex-1 rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
           >
             {busy
               ? "저장하는 중…"

@@ -18,7 +18,7 @@ export async function sendWelcomeMail({ to, nickname, siteUrl }: { to: string; n
       `${nickname}님, BINGO에 오신 걸 환영해요!`,
       "",
       "매일 오후 6시에 나와 잘 맞는 대화 상대를 이어 드려요.",
-      "매칭 · 채팅 알림은 이 주소로 보내 드릴게요.",
+      "매칭, 채팅 알림은 이 주소로 보내 드릴게요.",
       "",
       "이 메일이 스팸함에 있었다면 '스팸 아님'을 눌러 주세요. 그래야 알림을 놓치지 않아요.",
       "",
@@ -36,7 +36,7 @@ function welcomeHtml(nickname: string, siteUrl: string) {
     <tr><td>
       <p style="margin:0 0 4px;font-size:20px;font-weight:800;">BINGO</p>
       <p style="margin:0 0 16px;font-size:15px;"><b>${escapeHtml(nickname)}</b>님, 가입을 환영해요!</p>
-      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;">매일 오후 6시에 나와 잘 맞는 대화 상대를 이어 드려요.<br>매칭 · 채팅 알림은 이 주소로 보내 드릴게요.</p>
+      <p style="margin:0 0 8px;font-size:14px;line-height:1.6;">매일 오후 6시에 나와 잘 맞는 대화 상대를 이어 드려요.<br>매칭, 채팅 알림은 이 주소로 보내 드릴게요.</p>
       <p style="margin:0 0 20px;font-size:13px;line-height:1.6;color:#71717a;">이 메일이 스팸함에 있었다면 <b>'스팸 아님'</b>을 눌러 주세요. 그래야 알림을 놓치지 않아요.</p>
       <a href="${escapeHtml(siteUrl)}" style="display:block;text-align:center;background:#18181b;color:#ffffff;text-decoration:none;font-weight:600;font-size:14px;padding:12px;border-radius:10px;">BINGO 열기</a>
     </td></tr>

@@ -15,7 +15,7 @@ export default function ChatRows({ chats, myId }: { chats: ChatListItem[]; myId:
         <li key={chat.match_id}>
           <Link
             href={`/chat/${chat.match_id}`}
-            className="flex items-center gap-3 border-b border-zinc-100 px-4 py-3 active:bg-zinc-50 dark:border-zinc-900 dark:active:bg-zinc-900"
+            className="tap flex items-center gap-3 border-b border-zinc-100 px-4 py-3 dark:border-zinc-900"
           >
             <Avatar src={chat.partner.avatar_url} size={48} label={chat.partner.nickname ?? undefined} />
             {/* 두 줄: 이름 줄 오른쪽 끝에 시간, 메시지 줄 오른쪽 끝에 안 읽은 수 → 같은 줄끼리 높이가 항상 맞는다 */}
@@ -41,7 +41,7 @@ export default function ChatRows({ chats, myId }: { chats: ChatListItem[]; myId:
                 {/* (하연 추가) 안 읽은 메시지 수 */}
                 {chat.unread > 0 && (
                   <span
-                    className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] leading-none font-bold text-white"
+                    className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] leading-none font-semibold text-white"
                     aria-label={`안 읽은 메시지 ${chat.unread}개`}
                   >
                     {chat.unread > 99 ? "99+" : chat.unread}

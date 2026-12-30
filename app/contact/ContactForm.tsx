@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState, useTransition, type FormEvent } from
 import { sendContact } from "./actions";
 import { CONTACT_KIND_LABEL, CONTACT_KINDS, CONTACT_MAX, type ContactKind } from "./kinds";
 
-export default function ContactForm({ email }: { email: string | null }) {
+export default function ContactForm({ hasEmail }: { hasEmail: boolean }) {
   const [kind, setKind] = useState<ContactKind>(CONTACT_KINDS[0]);
   const [content, setContent] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -57,17 +57,17 @@ export default function ContactForm({ email }: { email: string | null }) {
       <div role="status" className="px-4 py-16 text-center">
         <p className="text-base font-semibold">문의를 보냈어요</p>
         <p className="mt-2 text-sm break-keep text-zinc-500">
-          {email ? "확인한 뒤 가입한 이메일로 답장을 드릴게요." : "소중한 의견 감사해요."}
+          {hasEmail ? "확인한 뒤 가입한 이메일로 답변을 드릴게요." : "소중한 의견 감사해요."}
         </p>
         <div className="mt-6 flex justify-center gap-2">
           <button
             type="button"
             onClick={reset}
-            className="rounded-lg border border-zinc-300 px-5 py-2.5 text-sm font-semibold dark:border-zinc-700"
+            className="tap rounded-lg border border-zinc-300 px-5 py-2.5 text-sm font-semibold dark:border-zinc-700"
           >
             더 보내기
           </button>
-          <Link href="/profile" className="rounded-lg bg-foreground px-5 py-2.5 text-sm font-semibold text-background">
+          <Link href="/profile" className="tap-fill rounded-lg bg-foreground px-5 py-2.5 text-sm font-semibold text-background">
             프로필로
           </Link>
         </div>
@@ -86,7 +86,7 @@ export default function ContactForm({ email }: { email: string | null }) {
             aria-pressed={kind === k}
             onClick={() => setKind(k)}
             disabled={sending}
-            className={`flex-1 rounded-full py-2 text-sm ${
+            className={`tap flex-1 rounded-full py-2 text-sm ${
               kind === k
                 ? "bg-foreground font-semibold text-background"
                 : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
@@ -107,13 +107,13 @@ export default function ContactForm({ email }: { email: string | null }) {
         disabled={sending}
         rows={8}
         placeholder="궁금한 점이나 불편했던 점을 적어 주세요. 오류라면 어느 화면에서 무엇을 했는지 알려 주시면 큰 도움이 돼요."
-        className="mt-2 w-full resize-none rounded-lg border border-zinc-300 bg-transparent p-3 text-[15px] leading-relaxed outline-none focus:border-foreground dark:border-zinc-700"
+        className="mt-2 w-full resize-none rounded-lg border border-input bg-transparent p-3 text-base leading-relaxed outline-none focus:border-foreground"
       />
       <p className={`mt-1 text-right text-xs tabular-nums ${content.length > CONTACT_MAX ? "text-red-600" : "text-zinc-500"}`}>
         {content.length.toLocaleString()} / {CONTACT_MAX.toLocaleString()}
       </p>
 
-      {email && <p className="mt-3 text-xs break-all text-zinc-500">답장은 {email}(으)로 보내 드려요.</p>}
+      {hasEmail && <p className="mt-3 text-xs text-zinc-500">답변은 메일로 보내 드려요.</p>}
       {error && (
         <p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-300">
           {error}
@@ -122,7 +122,7 @@ export default function ContactForm({ email }: { email: string | null }) {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="mt-4 w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-30"
+        className="tap-fill mt-4 w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
       >
         {sending ? "보내는 중…" : "보내기"}
       </button>

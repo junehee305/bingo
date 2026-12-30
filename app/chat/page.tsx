@@ -55,7 +55,7 @@ function EmptyChats({ loginPopup = false }: { loginPopup?: boolean }) {
       </p>
       <Link
         href="/match"
-        className="mt-4 inline-block rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
+        className="tap-fill mt-4 inline-block rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
       >
         오늘의 매칭 보기
       </Link>

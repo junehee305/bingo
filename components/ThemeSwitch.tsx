@@ -49,14 +49,14 @@ export default function ThemeSwitch() {
       aria-checked={dark}
       aria-label="다크 모드"
       onClick={toggle}
-      className="relative mr-2 ml-1 h-6 w-11 shrink-0 rounded-full border border-input bg-surface before:absolute before:-inset-x-1 before:-inset-y-2.5"
+      className="tap relative mr-2 ml-1 h-6 w-11 shrink-0 rounded-full border border-input bg-surface before:absolute before:-inset-x-1 before:-inset-y-2.5"
     >
       <span className="absolute top-0.5 left-0.5 flex size-4.5 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform dark:translate-x-5">
-        <svg viewBox="0 0 24 24" className="size-3 dark:hidden" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" aria-hidden>
+        <svg viewBox="0 0 24 24" className="size-3 dark:hidden" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
         </svg>
-        <svg viewBox="0 0 24 24" className="hidden size-3 dark:block" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinejoin="round" aria-hidden>
+        <svg viewBox="0 0 24 24" className="hidden size-3 dark:block" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden>
           <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
         </svg>
       </span>
