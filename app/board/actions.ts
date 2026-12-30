@@ -5,6 +5,7 @@ import { refresh, revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { Rating } from "@/lib/types";
 import { COMMENT_MAX, POST_MAX } from "./limits";
+import { isWriteQuestion } from "./questions";
 
 type Result<T = null> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -23,17 +24,20 @@ async function getSupabaseAndMe() {
 
 /** 새 글 저장 → 새 글 id를 돌려준다.
  *  평가는 필수이고 posts가 아니라 user_works에 저장한다 (온보딩 · 프로필 · AI 매칭과 같은 곳). 이미 있으면 새 평가로 바꾼다.
- *  hasSpoiler: 글쓴이가 켠 "스포일러 포함" 표시 → posts.has_spoiler (안 넘기면 false) */
+ *  hasSpoiler: 글쓴이가 켠 "스포일러 포함" 표시 → posts.has_spoiler (안 넘기면 false)
+ *  question: 글쓴이가 고른 질문 → posts.question (안 골랐으면 null). 질문 목록(questions.ts)에 있는 것만 받는다 */
 export async function createPost(
   workId: string,
   rating: Rating,
   content: string,
   hasSpoiler = false,
+  question: string | null = null,
 ): Promise<Result<{ id: string }>> {
   const text = content.trim();
   if (!workId) return { ok: false, error: "작품을 골라 주세요." };
   if (![1, 3, 5].includes(rating)) return { ok: false, error: "작품 평가를 골라 주세요." };
   if (text.length < 1 || text.length > POST_MAX) return { ok: false, error: `감상은 1-${POST_MAX}자로 적어 주세요.` };
+  if (question !== null && !isWriteQuestion(question)) return { ok: false, error: "질문을 다시 골라 주세요." };
 
   const { supabase, myId } = await getSupabaseAndMe();
   if (!myId) return { ok: false, error: "로그인이 필요해요." };
@@ -45,7 +49,7 @@ export async function createPost(
 
   const { data, error } = await supabase
     .from("posts")
-    .insert({ author_id: myId, work_id: workId, content: text, has_spoiler: hasSpoiler === true })
+    .insert({ author_id: myId, work_id: workId, content: text, has_spoiler: hasSpoiler === true, question })
     .select("id")
     .single();
   if (error || !data) return { ok: false, error: "등록하지 못했어요. 잠시 후 다시 시도해 주세요." };
@@ -144,16 +148,19 @@ export async function setWorkBookmark(
 
 /** 내 글 내용 고치기 (하연 추가). 남의 글은 DB 보안 규칙이 막아서 고쳐지지 않는다
  *  hasSpoiler(남길 추가): 넘기면 "스포일러 포함"도 함께 바꾼다. 안 넘기면 그대로 둔다
- *  rating(남길 추가): 글 수정 화면에서 평가를 바꿨으면 user_works에도 저장한다 (새 글 쓰기와 같은 곳). 안 넘기면 그대로 */
+ *  rating(남길 추가): 글 수정 화면에서 평가를 바꿨으면 user_works에도 저장한다 (새 글 쓰기와 같은 곳). 안 넘기면 그대로
+ *  question(남길 추가): 질문을 바꿨으면 새 질문, 뗐으면 null. 안 넘기면 그대로 (목록에서 빠진 예전 질문도 유지된다) */
 export async function updatePost(
   postId: string,
   content: string,
   hasSpoiler?: boolean,
   rating?: { workId: string; rating: Rating },
+  question?: string | null,
 ): Promise<Result> {
   const text = content.trim();
   if (text.length < 1 || text.length > POST_MAX) return { ok: false, error: `감상은 1-${POST_MAX}자로 적어 주세요.` };
   if (rating && ![1, 3, 5].includes(rating.rating)) return { ok: false, error: "작품 평가를 골라 주세요." };
+  if (question != null && !isWriteQuestion(question)) return { ok: false, error: "질문을 다시 골라 주세요." };
 
   const { supabase, myId } = await getSupabaseAndMe();
   if (!myId) return { ok: false, error: "로그인이 필요해요." };
@@ -161,7 +168,11 @@ export async function updatePost(
   const { error, count } = await supabase
     .from("posts")
     .update(
-      typeof hasSpoiler === "boolean" ? { content: text, has_spoiler: hasSpoiler } : { content: text },
+      {
+        content: text,
+        ...(typeof hasSpoiler === "boolean" && { has_spoiler: hasSpoiler }),
+        ...(question !== undefined && { question }),
+      },
       { count: "exact" },
     )
     .eq("id", postId)

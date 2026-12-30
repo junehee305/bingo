@@ -85,17 +85,23 @@
   - [x] 답글 알림: 원댓글 쓴 사람에게 "○○님이 회원님의 댓글에 답글을 남겼어요" (`notifications.type = 'reply'`). 원댓글 쓴 사람이 글쓴이면 댓글 알림 대신 답글 알림 하나만
   - [x] 댓글 시간도 글 카드처럼 "N분 전" (7일부터 날짜), 시간에 마우스를 올리면 정확한 날짜 · 시각
   - [ ] 브라우저에서 직접 눌러 보기 (답글 · 답글의 답글 · 삭제 3가지 · 알림)
+- [ ] (남길 추가) **글쓰기 질문 (12/30)** — `posts.question` (`supabase/migrations/20261230_namgil_post_question.sql`)
+  - [x] 새 글 쓰기: 평가를 고르면 그 평가에 맞는 질문 4개 (`QuestionPicker.tsx`). 하나 고르거나 안 골라도 됨, 고른 뒤 다른 질문으로 바꾸거나 ✕로 떼기, 평가를 바꾸면 떼어짐
+  - [x] 입력칸 안 예시 문구도 평가에 따라 바뀜. 질문 · 예시 문구는 `questions.ts`에 모아 둠
+  - [x] 글 카드 · 글 상세 본문 위에 질문 표시 (`PostMeta.tsx` `PostQuestion`)
+  - [x] 글 수정에서도 질문 고르기 · 바꾸기 · 떼기. 원래 평가로 되돌리면 원래 질문도 돌아옴
+  - [ ] 브라우저에서 직접 눌러 보기
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:
   - `posts.id`, `posts.author_id`, `posts.work_id`, `posts.content`, `posts.created_at`
   - `profiles.id`, `profiles.nickname`, `profiles.avatar_url` (작성자)
   - `works.id`, `works.title`, `works.creator`, `works.type`, `works.cover_url`
-  - `posts.has_spoiler`, `user_works.rating` (글쓴이 평가 표시)
+  - `posts.has_spoiler`, `posts.question`, `user_works.rating` (글쓴이 평가 표시)
   - `post_likes.post_id`, `post_likes.user_id` (좋아요 수 · 내가 눌렀는지)
   - `comments.id`, `comments.post_id`, `comments.author_id`, `comments.content`, `comments.created_at`
 - 쓰기:
-  - `posts.author_id`, `posts.work_id`, `posts.content`, `posts.has_spoiler`
+  - `posts.author_id`, `posts.work_id`, `posts.content`, `posts.has_spoiler`, `posts.question`
   - `comments.post_id`, `comments.author_id`, `comments.content`
   - `comments` 삭제 (본인 것만, DB 보안 규칙이 막아 줌)
   - `post_likes` 추가 · 삭제 (본인 좋아요만, DB 보안 규칙이 막아 줌)

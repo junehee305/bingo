@@ -18,7 +18,7 @@ async function createClient() {
 const WORK_COLUMNS = "id, title, creator, type, cover_url";
 // 글쓴이 칸: 로그인 안 한 사람도 읽을 수 있는 칸만 (위 설명). 취향 소개 등을 더하면 로그인 안 한 사람의 피드가 깨진다
 const AUTHOR_COLUMNS = "id, nickname, avatar_url";
-const POST_SELECT = `id, author_id, work_id, content, created_at, has_spoiler,
+const POST_SELECT = `id, author_id, work_id, content, created_at, has_spoiler, question,
   author:profiles(${AUTHOR_COLUMNS}),
   work:works(${WORK_COLUMNS}),
   comments(count),

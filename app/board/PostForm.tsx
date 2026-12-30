@@ -2,11 +2,13 @@
 // 새 글 쓰기 · 글 수정 폼 (담당: 남길). 두 화면이 같은 모양을 쓰도록 하나로 둔다.
 // - 새 글 쓰기 (/board/new): editPost 없이. createPost로 평가는 user_works, 글은 posts에 저장 → /board/[새 postId]로 이동
 //   작품 고르기: 내가 본 작품(평가한 작품) 바로 고르기 + 하연의 WorkSearch로 새 작품 검색
-// - 글 수정 (/board/[postId]/edit): editPost를 넘긴다. 작품은 고정(바꾸기 없음), 평가 · 감상 · 스포일러를 지금 값으로 채워 두고
+// - 글 수정 (/board/[postId]/edit): editPost를 넘긴다. 작품은 고정(바꾸기 없음), 평가 · 질문 · 감상 · 스포일러를 지금 값으로 채워 두고
 //   하나라도 바뀌면 저장 가능. updatePost로 저장 → 원래 글로 돌아간다
 // 평가는 필수. 이미 평가한 작품이면 그 평가를 미리 선택해 둔다.
+// 질문 고르기(선택): 평가를 고르면 그 평가에 맞는 질문이 입력칸 위에 나온다 (QuestionPicker, 문구는 questions.ts) → posts.question
+//   고른 뒤에도 다른 질문으로 바꾸거나 뗄 수 있다 (새 글 쓰기 · 글 수정 같음). 평가를 바꾸면 고른 질문은 떼어진다
 // 스포일러 포함 체크박스(선택): 체크하면 posts.has_spoiler = true로 저장 (게시판에서 내용을 가려 보여 줄 때 쓴다)
-import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import WorkCover from "@/components/WorkCover";
 import WorkSearch from "@/components/WorkSearch";
@@ -14,6 +16,8 @@ import RatingBadge from "@/app/profile/RatingBadge";
 import { RATING_LABEL, WORK_TYPE_LABEL, type Rating, type Work } from "@/lib/types";
 import { createPost, updatePost } from "./actions";
 import { POST_MAX as MAX } from "./limits";
+import QuestionPicker from "./QuestionPicker";
+import { contentPlaceholder, WRITE_QUESTIONS } from "./questions";
 import SpoilerCheckbox, { SPOILER_HINT } from "./SpoilerCheckbox";
 
 const RATINGS: Rating[] = [5, 3, 1]; // 좋아요 / 그저 그래요 / 별로예요 (온보딩과 같은 순서)
@@ -24,6 +28,7 @@ export type EditPost = {
   work: Work | null; // DB는 작품 없는 글도 허용하므로 null일 수 있다
   content: string;
   has_spoiler: boolean;
+  question: string | null;
 };
 
 type Props = {
@@ -50,11 +55,15 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
   const initialContent = editPost?.content ?? "";
   const initialSpoiler = editPost?.has_spoiler ?? false;
 
+  const initialQuestion = editPost?.question ?? null;
+
   const [work, setWork] = useState<Work | null>(initialWork);
   const [picking, setPicking] = useState(!isEdit && !initialWork);
   const [rating, setRating] = useState<Rating | null>(initialRating);
   const [content, setContent] = useState(initialContent);
   const [hasSpoiler, setHasSpoiler] = useState(initialSpoiler);
+  const [question, setQuestion] = useState<string | null>(initialQuestion);
+  const contentRef = useRef<HTMLTextAreaElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, startSubmit] = useTransition();
   // 성공 후 이동하는 동안에도 다시 못 누르게 잠가 둔다
@@ -67,7 +76,11 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
   // 작품이 있는 글이면 평가 필수 (수정 화면에서 작품 없는 옛 글은 평가 없이 저장)
   const ratingOk = isEdit && !work ? true : !!work && !!rating;
   const changed =
-    !isEdit || content.trim() !== initialContent.trim() || rating !== initialRating || hasSpoiler !== initialSpoiler;
+    !isEdit ||
+    content.trim() !== initialContent.trim() ||
+    rating !== initialRating ||
+    hasSpoiler !== initialSpoiler ||
+    question !== initialQuestion;
   const canSubmit = ratingOk && length >= 1 && content.length <= MAX && changed && !locked;
   const ratedWorks = works.filter((w) => w.id in myRatings);
   // 새 글 쓰기에서 아직 작품을 안 골랐거나 다시 고르는 중 (스포일러 체크박스를 흐리게)
@@ -76,8 +89,21 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
   /** 작품 고르기 (새 글 쓰기만): 이미 평가한 작품이면 그 평가를 미리 선택 */
   function pick(w: Work) {
     setWork(w);
-    setRating(myRatings[w.id] ?? null);
     setPicking(false);
+    changeRating(myRatings[w.id] ?? null);
+  }
+
+  /** 평가 바꾸기. 질문은 평가마다 달라서 평가가 바뀌면 고른 질문을 뗀다.
+   *  글 수정에서 원래 평가로 되돌리면 원래 질문도 돌아온다 (평가를 잘못 눌러도 질문을 잃지 않게) */
+  function changeRating(next: Rating | null) {
+    if (next !== rating) setQuestion(next === initialRating ? initialQuestion : null);
+    setRating(next);
+  }
+
+  /** 질문을 고르면 바로 쓸 수 있게 입력칸으로 커서를 옮긴다 (쓰던 내용은 그대로) */
+  function changeQuestion(next: string | null) {
+    setQuestion(next);
+    if (next) contentRef.current?.focus();
   }
 
   function handleSubmit(e: FormEvent) {
@@ -89,7 +115,9 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
       if (editPost) {
         // 평가는 바뀌었을 때만 보낸다 (안 보내면 user_works는 그대로)
         const newRating = work && rating && rating !== initialRating ? { workId: work.id, rating } : undefined;
-        const result = await updatePost(editPost.id, content, hasSpoiler, newRating);
+        // 질문도 바뀌었을 때만 (null이면 떼기)
+        const newQuestion = question !== initialQuestion ? question : undefined;
+        const result = await updatePost(editPost.id, content, hasSpoiler, newRating, newQuestion);
         if (!result.ok) {
           setError(result.error);
           return;
@@ -101,7 +129,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
       }
 
       if (!work || !rating) return;
-      const result = await createPost(work.id, rating, content, hasSpoiler);
+      const result = await createPost(work.id, rating, content, hasSpoiler, question);
       if (!result.ok) {
         setError(result.error);
         return;
@@ -206,7 +234,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
                 key={r}
                 type="button"
                 aria-pressed={rating === r}
-                onClick={() => setRating(r)}
+                onClick={() => changeRating(r)}
                 disabled={locked}
                 className={`flex-1 rounded-full py-2 text-sm ${
                   rating === r
@@ -234,13 +262,23 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
           <SpoilerCheckbox checked={hasSpoiler} onChange={setHasSpoiler} disabled={locked || noWorkYet} />
         </div>
         {hasSpoiler && !noWorkYet && <p className="mt-1 text-xs text-zinc-500">{SPOILER_HINT}</p>}
+        {/* 질문 (선택): 작품과 평가를 고른 뒤에 보인다 */}
+        {!noWorkYet && (rating || question) && (
+          <QuestionPicker
+            questions={rating ? WRITE_QUESTIONS[rating] : []}
+            value={question}
+            onChange={changeQuestion}
+            disabled={locked}
+          />
+        )}
         <textarea
+          ref={contentRef}
           id="content"
           value={content}
           onChange={(e) => setContent(e.target.value)}
           disabled={locked}
           rows={10}
-          placeholder={work ? `${work.title}, 어떻게 보셨나요? 좋았던 점도, 아쉬웠던 점도 솔직하게 적어 주세요.` : isEdit ? "" : "먼저 작품을 골라 주세요."}
+          placeholder={noWorkYet ? "먼저 작품을 골라 주세요." : contentPlaceholder(work?.title ?? null, rating, question)}
           className="mt-2 w-full resize-none rounded-lg border border-zinc-300 bg-transparent p-3 text-[15px] leading-relaxed outline-none focus:border-foreground dark:border-zinc-700"
         />
         <p className={`mt-1 text-right text-xs tabular-nums ${content.length > MAX ? "text-red-600" : "text-zinc-500"}`}>
