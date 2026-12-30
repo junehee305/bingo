@@ -9,8 +9,8 @@ import type { NotificationItem } from "./queries";
 
 type Item = NotificationItem & { time: string };
 
-/** 사람이 없는 알림(오늘의 매칭)에 쓰는 아이콘 */
-const TYPE_ICON = { comment: "💬", reply: "↪️", question_reply: "↪️", favorite_post: "⭐", match: "✨", chat: "💌" } as const; // reply: 남길 추가
+/** 프로필 사진 오른쪽 아래에 붙는 작은 표시. 매칭은 사람이 없어서 MatchIcon을 쓴다 */
+const TYPE_ICON = { comment: "💬", reply: "↪️", question_reply: "↪️", favorite_post: "⭐", chat: "💌" } as const; // reply: 남길 추가
 
 export default function NotificationList({ items }: { items: Item[] }) {
   const router = useRouter();
@@ -62,8 +62,8 @@ export default function NotificationList({ items }: { items: Item[] }) {
               >
                 <span className="relative shrink-0">
                   {n.type === "match" ? (
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-100 text-lg dark:bg-zinc-800" aria-hidden>
-                      {TYPE_ICON.match}
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-200 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-300" aria-hidden>
+                      <MatchIcon />
                     </span>
                   ) : (
                     <Avatar src={n.actor_avatar_url} size={40} label={n.actor_nickname ?? undefined} />
@@ -87,5 +87,15 @@ export default function NotificationList({ items }: { items: Item[] }) {
         })}
       </ul>
     </>
+  );
+}
+
+/** (남길 추가) 오늘의 매칭: 겹친 동그라미 두 개 = 같은 작품으로 이어진 두 사람. 반투명이라 겹친 가운데가 더 진하다 */
+function MatchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" fillOpacity={0.5} aria-hidden>
+      <circle cx="8.5" cy="12" r="7" />
+      <circle cx="15.5" cy="12" r="7" />
+    </svg>
   );
 }
