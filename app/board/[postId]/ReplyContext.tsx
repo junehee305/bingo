@@ -31,7 +31,7 @@ export function ReplyButton({ commentId, nickname }: ReplyTarget) {
       type="button"
       onClick={() => setTarget(active ? null : { commentId, nickname })}
       aria-pressed={active}
-      className={`mt-1 text-xs font-medium ${active ? "text-foreground" : "text-zinc-500"}`}
+      className={`text-xs font-medium ${active ? "text-foreground" : "text-zinc-500"}`}
     >
       답글 달기
     </button>

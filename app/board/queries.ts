@@ -286,25 +286,49 @@ export async function getPost(id: string): Promise<PostWithRelations | null> {
   return post;
 }
 
-export type CommentWithAuthor = Comment & { author: Profile };
+/** like_count: 좋아요 수 / liked_by_me: 내가 눌렀는지 (comment_likes) */
+export type CommentWithAuthor = Comment & { author: Profile; like_count: number; liked_by_me: boolean };
+type CommentRow = Comment & { author: Profile; comment_likes: { count: number }[] };
 /** 댓글 + 그 댓글에 달린 답글들 (답글은 한 단계만) */
 export type CommentThread = CommentWithAuthor & { replies: CommentWithAuthor[] };
 
 /** 이 글의 댓글 오래된 순. 답글(parent_id 있음)은 원댓글 아래 replies로 묶는다 (답글도 오래된 순).
- *  "삭제된 댓글"(deleted_at 있음)은 답글이 남아 있어서 줄만 남은 것이라 그대로 넣고, 화면에서 내용 대신 안내 문구를 보인다 */
+ *  "삭제된 댓글"(deleted_at 있음)은 답글이 남아 있어서 줄만 남은 것이라 그대로 넣고, 화면에서 내용 대신 안내 문구를 보인다.
+ *  내 좋아요는 부가 정보라 조회에 실패하면 안 누른 것으로 보여 준다 (숫자는 그대로, 글의 attachMyLikes와 같게) */
 export async function getComments(postId: string): Promise<CommentThread[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("comments")
-    .select(`id, post_id, author_id, content, created_at, has_spoiler, parent_id, deleted_at, author:profiles(${AUTHOR_COLUMNS})`)
-    .eq("post_id", postId)
-    .order("created_at", { ascending: true })
-    .overrideTypes<CommentWithAuthor[], { merge: false }>();
+  const myId = await getMyId();
+  const [{ data, error }, mine] = await Promise.all([
+    supabase
+      .from("comments")
+      .select(
+        `id, post_id, author_id, content, created_at, has_spoiler, parent_id, deleted_at, author:profiles(${AUTHOR_COLUMNS}), comment_likes(count)`,
+      )
+      .eq("post_id", postId)
+      .order("created_at", { ascending: true })
+      .overrideTypes<CommentRow[], { merge: false }>(),
+    // 이 글의 댓글 중 내가 좋아요한 것
+    myId
+      ? supabase
+          .from("comment_likes")
+          .select("comment_id, comments!inner(post_id)")
+          .eq("user_id", myId)
+          .eq("comments.post_id", postId)
+          .overrideTypes<{ comment_id: string }[], { merge: false }>()
+      : null,
+  ]);
   if (error) throw error;
 
+  const liked = new Set(mine?.data?.map((l) => l.comment_id));
+  const comments: CommentWithAuthor[] = data.map(({ comment_likes, ...c }) => ({
+    ...c,
+    like_count: comment_likes[0]?.count ?? 0,
+    liked_by_me: liked.has(c.id),
+  }));
+
   const threads = new Map<string, CommentThread>();
-  for (const c of data) if (!c.parent_id) threads.set(c.id, { ...c, replies: [] });
-  for (const c of data) if (c.parent_id) threads.get(c.parent_id)?.replies.push(c);
+  for (const c of comments) if (!c.parent_id) threads.set(c.id, { ...c, replies: [] });
+  for (const c of comments) if (c.parent_id) threads.get(c.parent_id)?.replies.push(c);
   return [...threads.values()];
 }
 

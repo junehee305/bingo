@@ -91,6 +91,10 @@
   - [x] 글 카드 · 글 상세 본문 위에 질문 표시 (`PostMeta.tsx` `PostQuestion`)
   - [x] 글 수정에서도 질문 고르기 · 바꾸기 · 떼기. 원래 평가로 되돌리면 원래 질문도 돌아옴
   - [ ] 브라우저에서 직접 눌러 보기
+- [ ] (남길 추가) **댓글 좋아요 (12/30)** — `comment_likes` 테이블 (`supabase/migrations/20261230_namgil_comment_likes.sql`)
+  - [x] 댓글 · 답글 아래 "답글 달기" 왼쪽에 하트 + 좋아요 수. 글 좋아요와 같은 버튼(`LikeButton.tsx` `LikeHeart`), 내가 누른 댓글은 빨간 하트, "삭제된 댓글"에는 없음
+  - [x] 누르면 바로 바뀌고 저장 후 실제 숫자로 맞춤, 실패하면 원래대로 (`setCommentLike`). 로그인 안 했으면 로그인 팝업
+  - [ ] 브라우저에서 직접 눌러 보기
 
 ## 쓰는 데이터 (읽기 / 쓰기: 테이블.칸)
 - 읽기:
@@ -100,11 +104,12 @@
   - `posts.has_spoiler`, `posts.question`, `user_works.rating` (글쓴이 평가 표시)
   - `post_likes.post_id`, `post_likes.user_id` (좋아요 수 · 내가 눌렀는지)
   - `comments.id`, `comments.post_id`, `comments.author_id`, `comments.content`, `comments.created_at`
+  - `comment_likes.comment_id`, `comment_likes.user_id` (댓글 좋아요 수 · 내가 눌렀는지)
 - 쓰기:
   - `posts.author_id`, `posts.work_id`, `posts.content`, `posts.has_spoiler`, `posts.question`
   - `comments.post_id`, `comments.author_id`, `comments.content`
   - `comments` 삭제 (본인 것만, DB 보안 규칙이 막아 줌)
-  - `post_likes` 추가 · 삭제 (본인 좋아요만, DB 보안 규칙이 막아 줌)
+  - `post_likes`, `comment_likes` 추가 · 삭제 (본인 좋아요만, DB 보안 규칙이 막아 줌)
 - Supabase 조회 예시 (글 + 작성자 + 작품을 한 번에): `.from('posts').select('*, author:profiles(id, nickname, avatar_url), work:works(id, title, creator, type, cover_url)')`
 
 ## 가져다 쓰는 것 (components/, lib/)
