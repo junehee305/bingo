@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import AdminLink from "./AdminLink";
@@ -15,10 +16,16 @@ export default function MyProfilePage() {
     <main>
       <header className="sticky top-0 z-10 flex items-center border-b border-zinc-200 bg-background/95 py-2 pr-2 pl-4 backdrop-blur dark:border-zinc-800">
         <h1 className="text-base font-semibold">내 프로필</h1>
-        {/* 관리자에게만 보인다 */}
-        <Suspense fallback={null}>
-          <AdminLink />
-        </Suspense>
+        <div className="ml-auto flex items-center">
+          {/* 관리자에게만 보인다 */}
+          <Suspense fallback={null}>
+            <AdminLink />
+          </Suspense>
+          {/* (남길 추가) 문의 · 불편사항 보내기 */}
+          <Link href="/contact" className="px-2 py-1 text-xs text-zinc-500">
+            문의하기
+          </Link>
+        </div>
       </header>
       <Suspense fallback={<ProfileSkeleton />}>
         <MyProfile />

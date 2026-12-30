@@ -33,6 +33,7 @@
 - 개발 서버(`npm run dev`)에서는 화면 조회가 두 번씩 남을 수 있다. 팀 계정은 아래 SQL에서 빼므로 지표에는 영향 없음.
 - 프로필의 "대화하기"는 아직 대화방이 없으면 `match_id`가 `direct-상대id` 모양이다.
 - 저장: `POST /api/events` (`app/api/events/route.ts`). 목록에 없는 이름은 거절하고, 목록에 없는 칸은 버린다. 기록에 실패해도 화면 동작에는 영향 없음.
+- 위 12개와 별도로 `contact_sent`(문의 보냄)를 서버(`app/contact/actions.ts`)가 직접 남긴다. `kind`: `question`(문의) / `problem`(불편/오류) / `suggestion`(제안). 문의 횟수 제한에도 쓰고, 문의 내용은 남기지 않는다.
 - 조회: `events`에는 조회 정책이 없어서 앱에서는 못 읽는다. **Supabase 대시보드 > SQL Editor**에서만 본다.
 - 탈퇴한 사람은 글 · 메시지 · 매칭이 함께 지워지고, 이벤트는 `user_id`만 비워진다 → 탈퇴자 기록 일부는 계산에서 빠진다.
 
