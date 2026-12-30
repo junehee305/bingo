@@ -29,7 +29,7 @@ export async function getMyNotifications(): Promise<NotificationItem[] | null> {
   const { data, error } = await supabase
     .from("notifications")
     .select(
-      `id, user_id, type, actor_id, post_id, match_id, read_at, emailed_at, created_at,
+      `id, user_id, type, actor_id, post_id, match_id, question_id, read_at, emailed_at, created_at,
       actor:profiles!notifications_actor_id_fkey(nickname, avatar_url),
       post:posts(work:works(title))`,
     )

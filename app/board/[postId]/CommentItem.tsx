@@ -12,20 +12,23 @@ import { CommentLikeButton } from "../LikeButton";
 import { SpoilerReveal } from "../SpoilerBlur";
 import DeleteCommentButton from "./DeleteCommentButton";
 import { ReplyButton } from "./ReplyContext";
+import type { CommentKind } from "../commentKind";
 
-type Who = { postAuthorId: string; myId: string | null };
+// (하연 추가 12/31) kind="question": 오늘의 질문 댓글(app/question)도 이 조각을 쓴다. 삭제 · 좋아요가 질문 댓글 함수로 간다.
+//   postAuthorId: 글쓴이 ("작성자" 표시용). 질문 댓글은 글쓴이가 없어서 null
+type Who = { postAuthorId: string | null; myId: string | null; kind?: CommentKind };
 
 /** 댓글 하나 + 그 아래 답글들 */
-export default function CommentItem({ thread, postAuthorId, myId }: { thread: CommentThread } & Who) {
+export default function CommentItem({ thread, postAuthorId, myId, kind = "post" }: { thread: CommentThread } & Who) {
   const hasReplies = thread.replies.length > 0;
   return (
     <li className="border-b border-zinc-100 px-4 py-3 dark:border-zinc-900">
-      <CommentRow comment={thread} postAuthorId={postAuthorId} myId={myId} hasReplies={hasReplies} />
+      <CommentRow comment={thread} postAuthorId={postAuthorId} myId={myId} kind={kind} hasReplies={hasReplies} />
       {hasReplies && (
         <ul className="mt-3 space-y-3 pl-10" aria-label="답글">
           {thread.replies.map((reply) => (
             <li key={reply.id}>
-              <CommentRow comment={reply} postAuthorId={postAuthorId} myId={myId} isReply />
+              <CommentRow comment={reply} postAuthorId={postAuthorId} myId={myId} kind={kind} isReply />
             </li>
           ))}
         </ul>
@@ -38,6 +41,7 @@ function CommentRow({
   comment,
   postAuthorId,
   myId,
+  kind = "post",
   isReply = false,
   hasReplies = false,
 }: { comment: CommentWithAuthor; isReply?: boolean; hasReplies?: boolean } & Who) {
@@ -75,13 +79,13 @@ function CommentRow({
             {formatRelative(comment.created_at)}
           </time>
           {/* 내 댓글이면 이 줄 오른쪽 끝에 휴지통 */}
-          {isMine && <DeleteCommentButton commentId={comment.id} hasReplies={hasReplies} />}
+          {isMine && <DeleteCommentButton commentId={comment.id} hasReplies={hasReplies} kind={kind} />}
         </p>
         {comment.has_spoiler && !isMine ? <SpoilerReveal size="sm">{body}</SpoilerReveal> : body}
         {comment.has_spoiler && isMine && <p className="mt-1 text-xs text-zinc-500">스포일러 포함으로 표시한 글이에요. 다른 사람에게는 흐리게 가려져요.</p>}
         {/* 답글은 한 단계만: 답글의 "답글 달기"도 같은 원댓글에 붙는다 (서버에서 맞춤). 입력창에는 누른 댓글의 닉네임이 보인다 */}
         <div className="mt-1.5 flex items-center gap-3">
-          <CommentLikeButton commentId={comment.id} liked={comment.liked_by_me} count={comment.like_count} />
+          <CommentLikeButton commentId={comment.id} liked={comment.liked_by_me} count={comment.like_count} kind={kind} />
           <ReplyButton commentId={comment.id} nickname={author.nickname ?? "이름 없음"} />
         </div>
       </div>

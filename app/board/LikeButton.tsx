@@ -12,7 +12,9 @@ import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import { ensureMember } from "@/lib/loginGate";
 import type { Profile } from "@/lib/types";
+import { setQuestionCommentLike } from "@/app/question/actions";
 import { setCommentLike, setPostLike } from "./actions";
+import type { CommentKind } from "./commentKind";
 
 type HeartProps = {
   liked: boolean;
@@ -72,8 +74,20 @@ function LikeHeart({ liked, count, size = "sm", save }: HeartProps & { save: (li
 }
 
 /** 댓글 · 답글 좋아요 */
-export function CommentLikeButton({ commentId, liked, count }: { commentId: string; liked: boolean; count: number }) {
-  return <LikeHeart liked={liked} count={count} save={(next) => setCommentLike(commentId, next)} />;
+// (하연 추가) kind="question": 오늘의 질문 댓글이면 setQuestionCommentLike
+export function CommentLikeButton({
+  commentId,
+  liked,
+  count,
+  kind = "post",
+}: {
+  commentId: string;
+  liked: boolean;
+  count: number;
+  kind?: CommentKind;
+}) {
+  const save = kind === "question" ? setQuestionCommentLike : setCommentLike;
+  return <LikeHeart liked={liked} count={count} save={(next) => save(commentId, next)} />;
 }
 
 /** 글 좋아요 (+ 최근에 누른 사람 아이콘) */

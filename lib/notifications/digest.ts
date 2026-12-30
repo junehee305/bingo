@@ -15,7 +15,7 @@ const MAX_LINES = 5;
 
 export type DigestResult = { users: number; sent: number; skipped: number; failed: number };
 
-type Row = Pick<Notification, "id" | "user_id" | "type" | "post_id" | "match_id" | "created_at"> & {
+type Row = Pick<Notification, "id" | "user_id" | "type" | "post_id" | "match_id" | "question_id" | "created_at"> & {
   actor: { nickname: string | null } | null;
   post: { work: { title: string } | null } | null;
 };
@@ -41,7 +41,7 @@ export async function sendDailyDigest(
   let query = supabase
     .from("notifications")
     .select(
-      `id, user_id, type, post_id, match_id, created_at,
+      `id, user_id, type, post_id, match_id, question_id, created_at,
       actor:profiles!notifications_actor_id_fkey(nickname),
       post:posts(work:works(title))`,
     )
@@ -132,6 +132,7 @@ function toView(r: Row): NotificationView {
     type: r.type,
     post_id: r.post_id,
     match_id: r.match_id,
+    question_id: r.question_id,
     actor_nickname: r.actor?.nickname ?? null,
     work_title: r.post?.work?.title ?? null,
   };
