@@ -3,7 +3,7 @@
 // 사용: <WorkSearch onSelect={(work) => ...} />  (type="book" 또는 "movie"를 주면 탭 고정)
 // - 검색은 서버 API(/api/search)가 한다. 이 파일에는 API 키가 없다.
 // - 고른 작품은 works에 저장하고(이미 있으면 기존 작품 사용), 저장된 Work를 onSelect로 넘긴다.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import WorkCover from "@/components/WorkCover";
 import { createClient } from "@/lib/supabase/client";
 import { WORK_TYPE_LABEL, type SearchResult, type Work } from "@/lib/types";
@@ -19,6 +19,9 @@ const TABS: { value: SearchType; label: string }[] = [
   { value: "book", label: "책" },
   { value: "movie", label: "영화/드라마" },
 ];
+
+// 검색칸의 지우기 ✕: 브라우저 기본 파란색 대신 앱의 회색으로 그린다
+const CLEAR_ICON = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E")`;
 
 const DEBOUNCE_MS = 400; // 타자를 멈추고 이만큼 기다렸다가 검색
 
@@ -119,7 +122,7 @@ export default function WorkSearch({ onSelect, type }: Props) {
               role="tab"
               aria-selected={tab === t.value}
               onClick={() => setTab(t.value)}
-              className={`tap rounded-full px-4 py-1.5 text-sm font-semibold ${
+              className={`tap relative flex h-8 items-center rounded-full px-4 text-sm font-semibold before:absolute before:inset-x-0 before:-inset-y-1.5 ${
                 tab === t.value ? "bg-foreground text-background" : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
               }`}
             >
@@ -134,7 +137,8 @@ export default function WorkSearch({ onSelect, type }: Props) {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={activeTab === "book" ? "책 제목이나 저자로 검색" : "영화/드라마 제목으로 검색"}
-        className="w-full rounded-lg border border-input px-4 py-3 text-base outline-none focus:border-foreground"
+        className="w-full rounded-lg border border-input px-4 py-3 text-base outline-none focus:border-foreground [&::-webkit-search-cancel-button]:h-4 [&::-webkit-search-cancel-button]:w-4 [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-cancel-button]:bg-zinc-500 [&::-webkit-search-cancel-button]:[mask:var(--icon-clear)_center/contain_no-repeat]"
+        style={{ "--icon-clear": CLEAR_ICON } as CSSProperties}
       />
 
       {trimmed !== "" && (loading || !isCurrent) && (

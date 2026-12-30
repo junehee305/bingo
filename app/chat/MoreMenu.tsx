@@ -40,7 +40,7 @@ export default function MoreMenu({ label, items }: { label: string; items: MoreM
     };
   }, [open]);
 
-  const itemClass = (danger?: boolean) => `tap block w-full px-4 py-2.5 text-left text-sm ${danger ? "text-red-600" : ""}`;
+  const itemClass = (danger?: boolean) => `tap block w-full px-4 py-3 text-left text-sm ${danger ? "text-red-600" : ""}`;
 
   return (
     <div ref={ref} className="relative">

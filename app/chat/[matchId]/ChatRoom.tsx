@@ -188,9 +188,9 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
                   <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
                 </li>
               )}
-              <li className={`flex items-end gap-1.5 ${mine ? "flex-row-reverse" : ""}`}>
+              <li className={`flex items-end gap-2 ${mine ? "flex-row-reverse" : ""}`}>
                 <p
-                  className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-base leading-relaxed whitespace-pre-wrap break-words ${
+                  className={`max-w-[75%] rounded-2xl px-4 py-2 text-base leading-relaxed whitespace-pre-wrap break-words ${
                     mine ? "rounded-br-sm bg-bubble-mine text-bubble-mine-foreground" : "rounded-bl-sm bg-zinc-100 dark:bg-zinc-800"
                   } ${msg.status === "sending" ? "opacity-50" : ""}`}
                 >
@@ -228,19 +228,19 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
           onSubmit={send}
           className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-background dark:border-zinc-800"
         >
-          <div className="mx-auto flex max-w-md items-center gap-2 px-3 py-2">
+          <div className="mx-auto flex max-w-md items-center gap-2 px-4 py-2">
             <input
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder="메시지 보내기"
               maxLength={MAX}
-              className="flex-1 rounded-lg border border-input bg-transparent px-4 py-2 text-base outline-none focus:border-foreground"
+              className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-transparent px-4 text-base outline-none focus:border-foreground"
               aria-label="메시지"
             />
             <button
               type="submit"
               disabled={!text.trim()}
-              className="tap-fill rounded-lg bg-foreground px-4 py-2.5 text-sm font-semibold text-background disabled:opacity-40"
+              className="tap-fill h-11 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40"
             >
               보내기
             </button>

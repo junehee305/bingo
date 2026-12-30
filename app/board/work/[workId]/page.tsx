@@ -39,11 +39,11 @@ async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">
   return (
     <>
       {/* 작품 정보 */}
-      <section className="flex gap-4 px-4 pt-5 pb-5">
+      <section className="flex gap-4 px-4 pt-4 pb-4">
         <WorkCover work={work} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="text-xs text-zinc-500">{WORK_TYPE_LABEL[work.type]}</p>
-          <h2 className="mt-0.5 text-xl font-semibold leading-snug break-keep">{work.title}</h2>
+          <h2 className="mt-1 text-xl font-semibold leading-snug break-keep">{work.title}</h2>
           {work.creator && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{work.creator}</p>}
 
           {/* 평가 분포: 같은 작품, 다른 관점 */}
@@ -71,7 +71,7 @@ async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">
       <div className="px-4 pb-4">
         <Link
           href={`/board/new?workId=${work.id}`}
-          className="tap-fill block w-full rounded-lg bg-foreground py-2.5 text-center text-sm font-semibold text-background"
+          className="tap-fill flex h-12 w-full items-center justify-center rounded-lg bg-foreground text-sm font-semibold text-background"
         >
           이 작품에 글쓰기
         </Link>
@@ -88,7 +88,7 @@ async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">
         {posts.length > 0 ? (
           posts.map((post) => <PostCard key={post.id} post={post} />)
         ) : (
-          <p className="px-4 py-10 text-center text-sm text-zinc-500">
+          <p className="px-4 py-8 text-center text-sm text-zinc-500">
             아직 게시글이 없어요.
             <br />첫 감상을 남겨 보세요!
           </p>
@@ -100,7 +100,7 @@ async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">
 
 function WorkSkeleton() {
   return (
-    <div className="flex animate-pulse gap-4 px-4 pt-5" aria-busy>
+    <div className="flex animate-pulse gap-4 px-4 pt-4" aria-busy>
       <div className="aspect-[2/3] w-32 rounded-md bg-zinc-200 dark:bg-zinc-800" />
       <div className="flex-1 space-y-2 pt-2">
         <div className="h-5 w-3/4 rounded bg-zinc-200 dark:bg-zinc-800" />

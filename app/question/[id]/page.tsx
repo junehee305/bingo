@@ -15,7 +15,7 @@ export default function QuestionPage({ params }: PageProps<"/question/[id]">) {
     <main>
       <BackHeader title="오늘의 질문" />
       <PullToRefresh>
-        <Suspense fallback={<p className="px-4 py-10 text-center text-sm text-zinc-500">불러오는 중…</p>}>
+        <Suspense fallback={<p className="px-4 py-8 text-center text-sm text-zinc-500">불러오는 중…</p>}>
           <ReplyProvider>
             <div className="pb-24">
               <Question params={params} />

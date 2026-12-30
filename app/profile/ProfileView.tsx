@@ -34,7 +34,7 @@ export default async function ProfileView({ userId, meId }: Props) {
       {!isMe && <TrackEvent name="profile_viewed" properties={{ profile_id: profile.id }} />}
 
       {/* 윗부분: 사진 · 닉네임 · 소개글 · 버튼 */}
-      <section className="px-4 pt-6 pb-5">
+      <section className="px-4 pt-6 pb-4">
         <div className="flex items-center gap-4">
           {isMe ? (
             <MyProfilePhoto
@@ -47,9 +47,9 @@ export default async function ProfileView({ userId, meId }: Props) {
             <ProfilePhoto src={profile.avatar_url} size={64} label={name} />
           )}
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-xl font-semibold">{name}</h2>
+            <h2 className="line-clamp-2 text-xl leading-snug font-semibold break-words">{name}</h2>
             {/* (남길 변경) 닉네임 아래는 팔로워 · 팔로잉 수 (누르면 목록), 작품 · 게시글 수는 오른쪽 숫자 칸으로 옮김 */}
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-zinc-500">
               <Link className="tap-text" href={`/profile/${profile.id}/followers`}>팔로워 {follow.followers}</Link>
               {" · "}
               <Link className="tap-text" href={`/profile/${profile.id}/following`}>팔로잉 {follow.following}</Link>
@@ -57,7 +57,7 @@ export default async function ProfileView({ userId, meId }: Props) {
           </div>
           {/* (남길 추가) 오른쪽 빈 곳: 작품 · 게시글 수를 큰 숫자 + 작은 이름표로 (인스타 프로필 숫자 칸처럼).
               dl 규칙상 이름표(dt)를 먼저 쓰고 flex-col-reverse로 숫자를 위에 보인다 */}
-          <dl className="flex shrink-0 gap-5 text-center">
+          <dl className="flex shrink-0 gap-4 text-center">
             <div className="flex min-w-10 flex-col-reverse">
               <dt className="text-xs text-zinc-500">작품평가</dt>
               <dd className="text-lg leading-6 font-semibold tabular-nums">{watched.length}</dd>
@@ -85,7 +85,7 @@ export default async function ProfileView({ userId, meId }: Props) {
           {isMe ? (
             <Link
               href="/profile/edit"
-              className="tap block w-full rounded-lg border border-zinc-300 py-2.5 text-center text-sm font-semibold dark:border-zinc-700"
+              className="tap relative flex h-9 w-full items-center justify-center rounded-lg border border-zinc-300 text-sm before:absolute before:inset-x-0 before:-inset-y-[5px] font-semibold dark:border-zinc-700"
             >
               프로필 관리
             </Link>
@@ -108,14 +108,14 @@ export default async function ProfileView({ userId, meId }: Props) {
       <WatchedWorks works={watched} myId={isMe ? meId : undefined} />
 
       {/* 작성한 게시글 */}
-      <section className="mt-2 border-t-8 border-zinc-100 dark:border-zinc-900" aria-label="작성한 게시글">
+      <section className="border-t-8 border-zinc-100 dark:border-zinc-900" aria-label="작성한 게시글">
         <h3 className="px-4 pt-4 pb-1 text-sm font-semibold">
           {isMe ? "내가 작성한 게시글" : "작성한 게시글"} <span className="text-zinc-500">{posts.length}</span>
         </h3>
         {posts.length > 0 ? (
           posts.map((post) => <PostCard key={post.id} post={post} />)
         ) : (
-          <p className="px-4 py-10 text-center text-sm text-zinc-500">아직 작성한 게시글이 없어요</p>
+          <p className="px-4 py-8 text-center text-sm text-zinc-500">아직 작성한 게시글이 없어요</p>
         )}
       </section>
 

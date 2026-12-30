@@ -11,7 +11,9 @@ const inputClass =
   "w-full rounded-lg border border-input bg-transparent px-4 py-3 text-base outline-none focus:border-foreground";
 
 /** "비밀번호 변경" 글씨 버튼 모양 (옆의 로그아웃도 같은 모양) */
-const TEXT_BUTTON = "tap-text text-xs text-zinc-500 underline underline-offset-2 disabled:opacity-40";
+// 누르는 영역 44px (before:)
+const TEXT_BUTTON =
+  "tap-text relative text-xs text-zinc-500 underline underline-offset-2 before:absolute before:inset-x-0 before:-inset-y-3.5 disabled:opacity-40";
 
 type Notice = { type: "error" | "info"; text: string } | null;
 
@@ -88,7 +90,7 @@ export default function PasswordForm({ email, hasPassword }: { email: string | n
 
   if (!open) {
     return (
-      <div className="mt-2">
+      <div className="mt-3">
         <div className="flex items-center gap-4">
           <button
             type="button"
@@ -158,14 +160,14 @@ export default function PasswordForm({ email, hasPassword }: { email: string | n
             setConfirm("");
             setNotice(null);
           }}
-          className="tap rounded-lg border border-zinc-300 px-5 py-3 text-sm font-semibold dark:border-zinc-700"
+          className="tap h-12 rounded-lg border border-zinc-300 px-4 text-sm font-semibold dark:border-zinc-700"
         >
           취소
         </button>
         <button
           type="submit"
           disabled={!canSubmit}
-          className="tap-fill flex-1 rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
+          className="tap-fill h-12 flex-1 rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
         >
           {saving ? "변경하는 중…" : "비밀번호 변경"}
         </button>

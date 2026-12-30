@@ -24,13 +24,13 @@ export default function ChatError({ error, retry }: { error: unknown; retry: () 
           <button
             type="button"
             onClick={() => retry()}
-            className="tap-fill rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
+            className="tap-fill h-9 rounded-lg bg-foreground px-4 text-sm font-semibold text-background"
           >
             다시 시도
           </button>
           <Link
             href={inList ? "/" : "/chat"}
-            className="tap rounded-lg border border-zinc-300 px-4 py-2 text-sm font-semibold dark:border-zinc-700"
+            className="tap flex h-9 items-center rounded-lg border border-zinc-300 px-4 text-sm font-semibold dark:border-zinc-700"
           >
             {inList ? "홈으로" : "채팅 목록으로"}
           </Link>

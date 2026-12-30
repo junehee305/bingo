@@ -1,6 +1,6 @@
 "use client";
 // 본 작품 탭 (담당: 하연): 책 / 영화·드라마 → 평가별 모아 보기 칩 → 옆으로 넘기는 표지 목록
-// 내 프로필(myId가 있을 때)이면 평가 자리를 눌러 평가하기 · 바꾸기, 아래 "+ 추가"로 작품 추가
+// 내 프로필(myId가 있을 때)이면 평가 자리를 눌러 평가하기 · 바꾸기, 아래 동그란 +로 작품 추가
 import { useState } from "react";
 import WorkCover from "@/components/WorkCover";
 import { RATING_LABEL, type Rating, type Work } from "@/lib/types";
@@ -58,8 +58,9 @@ export default function WatchedWorks({ works, myId }: Props) {
   const countOf = (f: Filter) => inTab.filter((w) => matchFilter(w, f)).length;
   const unratedCount = countOf("none");
 
+  // 보이는 높이 32px, 누르는 영역 44px (before:)
   const chipClass = (active: boolean, empty: boolean) =>
-    `tap inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${
+    `tap relative inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-3 text-xs before:absolute before:inset-x-0 before:-inset-y-[7px] ${
       active
         ? "border-foreground bg-zinc-50 font-semibold dark:bg-zinc-900"
         : "border-zinc-200 dark:border-zinc-800"
@@ -87,10 +88,11 @@ export default function WatchedWorks({ works, myId }: Props) {
         })}
       </div>
 
-      {/* 평가별 모아 보기 칩 (작품이 있는 탭에서만). 휴대폰에서는 옆으로 밀기 */}
+      {/* 평가별 모아 보기 칩 (작품이 있는 탭에서만). 휴대폰에서는 옆으로 밀기.
+          pb-2 -mb-2: 넓힌 누르는 영역이 잘리지 않게 (보이는 간격은 그대로) */}
       {inTab.length > 0 && (
         <div
-          className="flex gap-2 overflow-x-auto px-4 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex gap-2 overflow-x-auto px-4 pt-3 pb-2 -mb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           role="group"
           aria-label="평가별로 보기"
         >
@@ -133,13 +135,14 @@ export default function WatchedWorks({ works, myId }: Props) {
       {list.length > 0 ? (
         // 한 줄로 옆으로 넘겨 보기 (휴대폰은 손가락으로 밀기, 컴퓨터는 Shift+휠 · 터치패드)
         // 스크롤바는 숨긴다. 마지막 표지가 반쯤 잘려 보여서 옆에 더 있다는 걸 알 수 있다.
-        <ul className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pt-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        // scroll-pl-4: 표지가 멈추는 자리를 왼쪽 여백(16px)만큼 띄운다 (없으면 첫 표지가 화면 끝에 붙는다)
+        <ul className="flex snap-x snap-mandatory scroll-pl-4 gap-3 overflow-x-auto px-4 pt-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {list.map((work) => (
             <li key={work.id} className="w-24 shrink-0 snap-start">
               <WorkCover work={work} size="md" href={`/board/work/${work.id}`} />
-              <p className="mt-1.5 truncate text-xs font-semibold">{work.title}</p>
+              <p className="mt-2 truncate text-xs font-semibold">{work.title}</p>
               {/* 평가 자리: 모두 같은 높이(16px) 한 줄. 내 프로필이면 눌러서 평가하기 · 바꾸기 */}
-              <div className="mt-0.5 flex h-4 items-center whitespace-nowrap">
+              <div className="mt-1 flex h-4 items-center whitespace-nowrap">
                 {myId ? (
                   <RateWorkButton userId={myId} work={work} rating={work.rating} />
                 ) : (
@@ -155,13 +158,14 @@ export default function WatchedWorks({ works, myId }: Props) {
         </p>
       )}
 
-      {/* 내 프로필: 목록 아래 작은 추가 버튼 */}
+      {/* 내 프로필: 목록 아래 오른쪽 + 버튼 */}
       {myId && (
         <div className="flex justify-end px-4 pb-4">
           <AddWorkButton userId={myId} searchType={current.search} label={current.label} />
         </div>
       )}
-      {!myId && <div className="pb-2" />}
+      {/* 다른 사람 프로필: 목록 아래 여백 12px에 더해 16px */}
+      {!myId && list.length > 0 && <div className="pb-1" />}
     </section>
   );
 }

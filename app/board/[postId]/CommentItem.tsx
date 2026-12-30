@@ -65,7 +65,7 @@ function CommentRow({
       <Avatar src={author.avatar_url} href={`/profile/${author.id}`} size={size} label={author.nickname ?? undefined} />
       <div className="min-w-0 flex-1">
         {/* 한 줄 높이(20px) 안에서 닉네임 · "작성자" · 시간을 세로 가운데로 맞춘다 */}
-        <p className="flex h-5 items-center gap-1.5">
+        <p className="flex h-5 items-center gap-2">
           <Link href={`/profile/${author.id}`} className="tap-text min-w-0 truncate text-sm leading-5 font-semibold">
             {author.nickname ?? "이름 없음"}
           </Link>

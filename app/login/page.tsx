@@ -16,7 +16,7 @@ export default function LoginPage() {
     <main className="flex min-h-screen flex-col justify-center px-6 py-12">
       {/* 카톡 안에서 열었으면 기본 브라우저로 다시 열기 (components/OpenInBrowser.tsx) */}
       <OpenInBrowser />
-      <div className="mb-10 text-center">
+      <div className="mb-8 text-center">
         <h1 className="text-3xl"><Logo /></h1>
         <p className="mt-2 text-sm text-zinc-500">같은 작품, 다른 관점을 나누는 감상 공유</p>
       </div>

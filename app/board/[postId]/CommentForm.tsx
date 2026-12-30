@@ -16,7 +16,7 @@ import SpoilerCheckbox, { SPOILER_HINT } from "../SpoilerCheckbox";
 import { useReply } from "./ReplyContext";
 
 const TAB_HEIGHT = 45; // px
-const MAX_HEIGHT = 96; // 입력칸이 늘어나는 최대 높이 (약 4줄)
+const MAX_HEIGHT = 116; // 입력칸이 늘어나는 최대 높이 (약 4줄)
 const DRAFT_KEY = "bingo_comment_draft"; // 로그인하러 가기 전에 쓰던 댓글 { postId, content, hasSpoiler }
 
 type Draft = { postId: string; content: string; hasSpoiler: boolean };
@@ -105,18 +105,18 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
     >
       <div className="mx-auto max-w-md px-4 py-2">
         {error && (
-          <p role="alert" className="pb-1.5 text-xs text-red-600">
+          <p role="alert" className="pb-2 text-xs text-red-600">
             {error}
           </p>
         )}
         {content.length > COMMENT_MAX && (
-          <p className="pb-1.5 text-xs text-red-600">
+          <p className="pb-2 text-xs text-red-600">
             {content.length.toLocaleString()} / {COMMENT_MAX.toLocaleString()}자
           </p>
         )}
         {/* 답글 모드: 누구에게 답글 중인지 + ✕로 일반 댓글로 돌아가기 */}
         {target && (
-          <div className="flex items-center justify-between pb-1.5 text-xs text-zinc-500">
+          <div className="flex items-center justify-between pb-2 text-xs text-zinc-500">
             <span className="min-w-0 truncate">
               <span className="font-semibold text-foreground">{target.nickname}</span>님에게 답글 남기는 중
             </span>
@@ -135,12 +135,12 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
         )}
         {/* 입력을 시작했을 때만 보여서 평소에는 입력창이 크게 차지하지 않게 */}
         {(content.length > 0 || hasSpoiler) && (
-          <div className="flex items-center justify-between pb-1.5">
+          <div className="flex items-center justify-between pb-2">
             <SpoilerCheckbox checked={hasSpoiler} onChange={setHasSpoiler} disabled={submitting} />
             {hasSpoiler && <span className="text-xs text-zinc-500">{SPOILER_HINT}</span>}
           </div>
         )}
-        {/* 한 줄일 때 입력칸과 등록 버튼 높이가 같다: 36px */}
+        {/* 한 줄일 때 입력칸과 등록 버튼 높이가 같다: 44px (채팅 입력칸과 같게) */}
         <div className="flex items-end gap-2">
           <textarea
             ref={textareaRef}
@@ -153,13 +153,13 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
             disabled={submitting}
             placeholder={target ? "답글을 남겨 보세요" : "생각을 남겨 보세요"}
             aria-label={target ? "답글 입력" : "댓글 입력"}
-            className="min-w-0 flex-1 resize-none rounded-lg border border-input bg-transparent px-3 py-[7px] text-base leading-5 outline-none focus:border-foreground"
+            className="min-w-0 flex-1 resize-none rounded-lg border border-input bg-transparent px-4 py-[9px] text-base leading-6 outline-none focus:border-foreground"
             style={{ maxHeight: MAX_HEIGHT }}
           />
           <button
             type="submit"
             disabled={!canSubmit}
-            className="tap-fill h-9 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40"
+            className="tap-fill h-11 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40"
           >
             {submitting ? "등록 중" : "등록"}
           </button>

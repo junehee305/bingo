@@ -33,28 +33,28 @@ export default function StopMatchingButton() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="stop-matching-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-6"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-8"
           onClick={() => !pending && setOpen(false)}
         >
           <div
-            className="w-full max-w-xs rounded-2xl bg-background p-6 text-center"
+            className="w-full max-w-xs rounded-2xl bg-background p-6 text-left shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <p id="stop-matching-title" className="font-semibold">
+            <h2 id="stop-matching-title" className="text-base font-semibold">
               매칭을 중지할까요?
-            </p>
-            <p className="mt-2 text-sm leading-relaxed break-keep text-zinc-600 dark:text-zinc-400">
+            </h2>
+            <p className="mt-2 text-sm break-keep text-zinc-500">
               다음 오후 6시부터 새 매칭이 오지 않아요.
               <br />
               지금까지의 채팅방은 그대로 남아요.
             </p>
-            {error && <p className="mt-2 text-xs text-red-600">{error}</p>}
-            <div className="mt-5 flex gap-2">
+            {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+            <div className="mt-4 flex gap-2">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 disabled={pending}
-                className="tap flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold disabled:opacity-40 dark:border-zinc-700"
+                className="tap h-12 flex-1 rounded-lg border border-zinc-300 text-sm font-semibold disabled:opacity-40 dark:border-zinc-700"
               >
                 취소
               </button>
@@ -62,7 +62,7 @@ export default function StopMatchingButton() {
                 type="button"
                 onClick={confirm}
                 disabled={pending}
-                className="tap-fill flex-1 rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background disabled:opacity-40"
+                className="tap-fill h-12 flex-1 rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
               >
                 {pending ? "중지하는 중…" : "중지하기"}
               </button>

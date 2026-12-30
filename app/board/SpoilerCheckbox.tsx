@@ -14,7 +14,7 @@ export default function SpoilerCheckbox({ checked, onChange, disabled }: Props) 
   return (
     // disabled면 흐리게 (작품을 고르기 전처럼 아직 못 쓰는 상태)
     <label
-      className={`flex items-center gap-1.5 text-sm text-zinc-600 transition-opacity dark:text-zinc-300 ${
+      className={`flex items-center gap-2 text-sm text-zinc-600 transition-opacity dark:text-zinc-300 ${
         disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer"
       }`}
     >

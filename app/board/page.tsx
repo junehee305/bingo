@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "게시판 · BINGO" };
 export default function BoardPage() {
   return (
     <main>
-      <header className="sticky top-0 z-10 border-b border-zinc-200 bg-background/95 px-4 py-3 backdrop-blur dark:border-zinc-800">
+      <header className="sticky top-0 z-10 box-content flex h-14 items-center border-b border-zinc-200 bg-background/95 px-4 backdrop-blur dark:border-zinc-800">
         <h1 className="text-lg font-semibold">게시판</h1>
       </header>
 
@@ -61,14 +61,14 @@ function BoardSkeleton() {
       </div>
       <div className="flex gap-2 px-4 pt-3 pb-4">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-7 w-14 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+          <div key={i} className="h-8 w-14 rounded-full bg-zinc-200 dark:bg-zinc-800" />
         ))}
       </div>
-      <div className="grid grid-cols-3 gap-x-3 gap-y-5 px-4">
+      <div className="grid grid-cols-3 gap-x-3 gap-y-6 px-4">
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div key={i}>
             <div className="aspect-[2/3] w-full rounded-md bg-zinc-200 dark:bg-zinc-800" />
-            <div className="mt-1.5 h-3.5 w-3/4 rounded bg-zinc-200 dark:bg-zinc-800" />
+            <div className="mt-2 h-3.5 w-3/4 rounded bg-zinc-200 dark:bg-zinc-800" />
           </div>
         ))}
       </div>

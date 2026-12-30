@@ -46,7 +46,7 @@ function nextMatchDay() {
 /** 매칭을 켜지 않은 사람(로그인 안 한 사람 포함)에게 보이는 소개 */
 function MatchIntro({ loggedIn }: { loggedIn: boolean }) {
   return (
-    <div className="px-4 pt-6 pb-10">
+    <div className="px-4 pt-6 pb-8">
       <h1 className="text-2xl font-semibold tracking-tight">오늘의 매칭</h1>
       <p className="mt-2 text-sm leading-relaxed break-keep text-zinc-600 dark:text-zinc-400">
         <b className="font-semibold text-foreground">매일 오후 6시</b>, 작품 취향이 비슷한 분을 한 명씩 이어 드려요. AI가 두 분이 나눌 만한 이야깃거리도 함께 알려 드려요.
@@ -54,7 +54,7 @@ function MatchIntro({ loggedIn }: { loggedIn: boolean }) {
 
       <Link
         href="/match/start"
-        className="tap-fill mt-6 block rounded-lg bg-foreground py-3 text-center text-sm font-semibold text-background"
+        className="tap-fill mt-6 flex h-12 w-full items-center justify-center rounded-lg bg-foreground text-sm font-semibold text-background"
       >
         매칭 시작하기
       </Link>
@@ -77,7 +77,7 @@ async function TodayMatches() {
       <header className="px-4 pt-6 pb-4">
         {/* 매칭이 시작된 날(가장 최근 오후 6시)의 날짜. 다음날 오전에 봐도 어제 저녁 매칭이면 어제 날짜 */}
         <p className="text-xs text-zinc-500">{dateFormat.format(new Date(startOfMatchDayKST()))}</p>
-        <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">오늘의 매칭</h1>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">오늘의 매칭</h1>
       </header>
 
       {matches.length > 0 ? (
@@ -140,7 +140,7 @@ function MatchCard({ match }: { match: MatchItem }) {
             <Link href={`/board/work/${work.id}`} className="tap-text block truncate text-sm font-semibold">
               {work.title}
             </Link>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-1 text-xs text-zinc-500">
               나 <RatingText rating={match.my_rating} /> · 상대 <RatingText rating={match.partner_rating} />
             </p>
           </div>

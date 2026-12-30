@@ -1,6 +1,6 @@
 "use client";
 // 내 프로필에서 본 작품 추가 (담당: 하연)
-// "+ 추가" 버튼 → 화면 가운데 창: 작품 검색(WorkSearch) → 평가 고르기(선택) → user_works 저장
+// 동그란 + 버튼(보이는 크기 36px, 누르는 영역 44px) → 화면 가운데 창: 작품 검색(WorkSearch) → 평가 고르기(선택) → user_works 저장
 import { useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import WorkCover from "@/components/WorkCover";
@@ -71,21 +71,22 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="tap inline-flex items-center gap-1 rounded-full border border-zinc-300 px-3 py-1 text-xs text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+        className="tap-fill relative flex h-9 w-9 items-center justify-center rounded-full bg-foreground text-background before:absolute before:-inset-1"
         aria-label={`${label} 추가하기`}
       >
-        <span className="text-sm leading-none">+</span>
-        {label} 추가
+        <svg viewBox="0 0 24 24" width={20} height={20} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+          <path d="M12 5v14M5 12h14" />
+        </svg>
       </button>
 
       {open && (
         // 창 윗부분을 화면 위에서 15% 지점에 고정: 결과가 생기면 아래로만 늘어나서 검색창이 움직이지 않는다
         <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[15vh]" role="dialog" aria-modal aria-label={`${label} 추가하기`}>
           <button type="button" aria-label="닫기" onClick={close} className="cursor-default absolute inset-0 bg-black/40" />
-          <div className="relative flex max-h-[75vh] w-full max-w-md flex-col rounded-2xl bg-background px-4 pt-4 pb-5 shadow-lg">
+          <div className="relative flex max-h-[75vh] w-full max-w-md flex-col rounded-2xl bg-background p-4 shadow-lg">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold">{picked ? "어땠나요?" : `${label} 추가하기`}</h2>
-              <button type="button" onClick={close} aria-label="닫기" className="tap rounded-full px-2 py-1 text-lg text-zinc-500">
+              <button type="button" onClick={close} aria-label="닫기" className="tap -my-1 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg text-zinc-500">
                 ✕
               </button>
             </div>
@@ -107,7 +108,7 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
                         type="button"
                         disabled={saving}
                         onClick={() => save(r)}
-                        className="tap flex justify-center rounded-lg border border-zinc-200 py-3 disabled:opacity-40 dark:border-zinc-800"
+                        className="tap flex h-12 items-center justify-center rounded-lg border border-zinc-200 disabled:opacity-40 dark:border-zinc-800"
                       >
                         <RatingBadge rating={r} />
                       </button>
@@ -118,7 +119,7 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
                       type="button"
                       disabled={saving}
                       onClick={() => setPicked(null)}
-                      className="tap rounded-lg border border-zinc-300 px-4 py-2.5 text-sm dark:border-zinc-700"
+                      className="tap rounded-lg h-12 border border-zinc-300 px-4 text-sm dark:border-zinc-700"
                     >
                       다시 고르기
                     </button>
@@ -126,7 +127,7 @@ export default function AddWorkButton({ userId, searchType, label }: Props) {
                       type="button"
                       disabled={saving}
                       onClick={() => save(null)}
-                      className="tap-fill flex-1 rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background disabled:opacity-40"
+                      className="tap-fill h-12 flex-1 rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
                     >
                       {saving ? "추가하는 중…" : "평가 없이 추가"}
                     </button>

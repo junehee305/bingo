@@ -31,9 +31,9 @@ export default function RaterStrip({ raters }: { raters: Rater[] }) {
         <p className="px-4 pt-2 pb-4 text-xs text-zinc-500">아직 감상한 사람이 없어요</p>
       ) : (
         <>
-          {/* 평가별 필터 */}
+          {/* 평가별 필터. 보이는 높이 32px, 누르는 영역 44px (before:). pb-2 -mb-2는 그 영역이 잘리지 않게 */}
           <div
-            className="flex gap-1.5 overflow-x-auto px-4 pt-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex gap-2 overflow-x-auto px-4 pt-3 pb-2 -mb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             role="tablist"
           >
             {chips.map((c) => (
@@ -43,7 +43,7 @@ export default function RaterStrip({ raters }: { raters: Rater[] }) {
                 role="tab"
                 aria-selected={filter === c.key}
                 onClick={() => setFilter(c.key)}
-                className={`tap flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+                className={`tap relative flex h-8 shrink-0 items-center gap-1 rounded-full border px-3 text-xs before:absolute before:inset-x-0 before:-inset-y-[7px] font-semibold whitespace-nowrap ${
                   filter === c.key
                     ? "border-foreground bg-foreground text-background"
                     : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
@@ -69,7 +69,7 @@ export default function RaterStrip({ raters }: { raters: Rater[] }) {
                           <RatingIcon rating={r.rating} />
                         </span>
                       </span>
-                      <span className="mt-1.5 w-full truncate text-center text-[11px]">{name}</span>
+                      <span className="mt-2 w-full truncate text-center text-[11px]">{name}</span>
                     </Link>
                   </li>
                 );

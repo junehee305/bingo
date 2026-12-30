@@ -67,7 +67,7 @@ export default function BlockMenu({ partnerId, partnerName, blocked }: Props) {
                 {unblock ? `${partnerName}님의 차단을 해제할까요?` : `${partnerName}님을 차단할까요?`}
               </h2>
               {!unblock && (
-                <p className="mt-1.5 text-sm break-keep text-zinc-500">
+                <p className="mt-2 text-sm break-keep text-zinc-500">
                   차단하면 이 사람의 채팅이 보이지 않고 매칭에서도 제외돼요. 상대는 차단 여부를 알 수 없어요.
                 </p>
               )}
@@ -76,12 +76,12 @@ export default function BlockMenu({ partnerId, partnerName, blocked }: Props) {
                   {error}
                 </p>
               )}
-              <div className="mt-5 flex gap-2">
+              <div className="mt-4 flex gap-2">
                 <button
                   type="button"
                   onClick={() => setMode(null)}
                   disabled={pending}
-                  className="tap flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
+                  className="tap h-12 flex-1 rounded-lg border border-zinc-300 text-sm font-semibold dark:border-zinc-700"
                 >
                   취소
                 </button>
@@ -89,7 +89,7 @@ export default function BlockMenu({ partnerId, partnerName, blocked }: Props) {
                   type="button"
                   onClick={confirm}
                   disabled={pending}
-                  className={`tap-fill flex-1 rounded-lg py-2.5 text-sm font-semibold disabled:opacity-40 ${
+                  className={`tap-fill h-12 flex-1 rounded-lg text-sm font-semibold disabled:opacity-40 ${
                     unblock ? "bg-foreground text-background" : "bg-destructive-fill text-destructive-foreground"
                   }`}
                 >

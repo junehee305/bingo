@@ -34,7 +34,7 @@ async function EditProfile() {
   return (
     <>
       <EditProfileForm profile={profile} works={watched} />
-      <section className="border-t-8 border-zinc-100 px-4 py-6 dark:border-zinc-900">
+      <section className="border-t-8 border-zinc-100 px-4 pt-4 pb-4 dark:border-zinc-900">
         <h2 className="text-sm font-semibold">로그인 정보</h2>
         <dl className="mt-3 flex items-center gap-3 text-sm">
           <dt className="shrink-0 text-zinc-500">이메일</dt>

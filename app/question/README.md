@@ -11,7 +11,7 @@
 
 - `daily.ts`: 오늘 질문 가져오기 · 만들기 (서버 전용). 질문 지시문 · 관점 목록 · 예비 질문도 여기
 - `queries.ts`: 지난 질문 · 질문 하나 · 댓글 조회 / `actions.ts`: 댓글 저장 · 삭제 · 좋아요
-- `QuestionThread.tsx`: 질문 카드 + 댓글 + 입력창 (홈 탭과 질문 화면이 같이 씀), `PastQuestionList`
+- `QuestionThread.tsx`: 날짜 · 질문 + 댓글 + 입력창 (홈 탭과 질문 화면이 같이 씀), `PastQuestionList`
 - 댓글 조각은 게시판 것(`app/board/[postId]`의 `CommentItem` · `CommentForm` · `DeleteCommentButton`, `LikeButton`의 `CommentLikeButton`)을 `kind="question"`으로 그대로 쓴다
 
 ## 질문 만들기
