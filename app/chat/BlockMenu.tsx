@@ -90,7 +90,7 @@ export default function BlockMenu({ partnerId, partnerName, blocked }: Props) {
                   onClick={confirm}
                   disabled={pending}
                   className={`flex-1 rounded-lg py-2.5 text-sm font-semibold disabled:opacity-50 ${
-                    unblock ? "bg-foreground text-background" : "bg-red-600 text-white"
+                    unblock ? "bg-foreground text-background" : "bg-destructive-fill text-destructive-foreground"
                   }`}
                 >
                   {pending ? (unblock ? "해제 중…" : "차단 중…") : unblock ? "해제" : "차단"}

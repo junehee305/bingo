@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import NotificationBell from "@/components/NotificationBell";
 import PostCard from "@/components/PostCard";
 import { getFeed, getHotFeed, getRecommendedFeed } from "@/app/board/queries";
@@ -31,7 +32,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
     <main>
       <header className="flex items-center justify-between border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
         <div>
-          <h1 className="text-xl font-extrabold tracking-tight">BINGO</h1>
+          <h1 className="text-xl"><Logo /></h1>
           <p className="text-xs text-zinc-500">같은 작품, 다른 관점</p>
         </div>
         <div className="flex items-center gap-2">
@@ -39,7 +40,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <NotificationBell />
           <Link
             href="/board/new"
-            className="rounded-full bg-foreground px-4 py-2 text-sm font-semibold text-background"
+            className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
           >
             글쓰기
           </Link>

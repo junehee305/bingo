@@ -15,14 +15,14 @@ export default function QuestionPicker({ questions, value, onChange, disabled = 
   return (
     <div className="mt-2">
       {value ? (
-        <div className="flex items-center gap-2 rounded-lg bg-zinc-100 py-1 pr-1 pl-3 dark:bg-zinc-900">
+        <div className="flex items-center gap-2 rounded-lg bg-brand-soft py-1 pr-1 pl-3">
           <p className="min-w-0 flex-1 py-1.5 text-sm font-medium break-keep">{value}</p>
           <button
             type="button"
             onClick={() => onChange(null)}
             disabled={disabled}
             aria-label="질문 떼기"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm text-zinc-500"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm"
           >
             ✕
           </button>

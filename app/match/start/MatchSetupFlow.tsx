@@ -175,7 +175,7 @@ export default function MatchSetupFlow({
         </div>
       </div>
 
-      <h1 className="mb-2 text-xl font-bold leading-snug break-keep">
+      <h1 className="mb-2 text-2xl font-semibold leading-snug tracking-tight break-keep">
         {TITLES[step - 1]}
       </h1>
 

@@ -18,32 +18,36 @@ export default function ChatRows({ chats, myId }: { chats: ChatListItem[]; myId:
             className="flex items-center gap-3 border-b border-zinc-100 px-4 py-3 active:bg-zinc-50 dark:border-zinc-900 dark:active:bg-zinc-900"
           >
             <Avatar src={chat.partner.avatar_url} size={48} label={chat.partner.nickname ?? undefined} />
+            {/* 두 줄: 이름 줄 오른쪽 끝에 시간, 메시지 줄 오른쪽 끝에 안 읽은 수 → 같은 줄끼리 높이가 항상 맞는다 */}
             <div className="min-w-0 flex-1">
-              <div className="flex items-baseline gap-2">
-                <p className="truncate font-semibold">{chat.partner.nickname ?? "이름 없음"}</p>
-                <span className="shrink-0 text-[11px] text-zinc-500">
-                  {TYPE_LABEL[chat.match_type]}
-                  {chat.work && ` · ${chat.work.title}`}
-                </span>
+              <div className="flex items-baseline gap-3">
+                {/* 이름이 먼저: 자리가 모자라면 작품 제목이 "…"로 줄고, 이름은 혼자서도 한 줄을 넘을 때만 줄어든다 */}
+                <div className="flex min-w-0 flex-1 items-baseline gap-2">
+                  <p className="max-w-full shrink-0 truncate font-semibold">{chat.partner.nickname ?? "이름 없음"}</p>
+                  <span className="min-w-0 truncate text-xs text-zinc-500">
+                    {TYPE_LABEL[chat.match_type]}
+                    {chat.work && ` · ${chat.work.title}`}
+                  </span>
+                </div>
+                <time dateTime={chat.last_message.created_at} className="shrink-0 text-xs text-zinc-400">
+                  {timeFormat.format(new Date(chat.last_message.created_at))}
+                </time>
               </div>
-              <p className="mt-0.5 truncate text-sm text-zinc-600 dark:text-zinc-400">
-                {chat.last_message.sender_id === myId ? "나: " : ""}
-                {chat.last_message.content}
-              </p>
-            </div>
-            <div className="flex shrink-0 flex-col items-end gap-1 self-start pt-1">
-              <time dateTime={chat.last_message.created_at} className="text-[11px] text-zinc-400">
-                {timeFormat.format(new Date(chat.last_message.created_at))}
-              </time>
-              {/* (하연 추가) 안 읽은 메시지 수 */}
-              {chat.unread > 0 && (
-                <span
-                  className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] leading-none font-bold text-white"
-                  aria-label={`안 읽은 메시지 ${chat.unread}개`}
-                >
-                  {chat.unread > 99 ? "99+" : chat.unread}
-                </span>
-              )}
+              <div className="mt-0.5 flex items-center gap-3">
+                <p className="min-w-0 flex-1 truncate text-sm text-zinc-600 dark:text-zinc-400">
+                  {chat.last_message.sender_id === myId ? "나: " : ""}
+                  {chat.last_message.content}
+                </p>
+                {/* (하연 추가) 안 읽은 메시지 수 */}
+                {chat.unread > 0 && (
+                  <span
+                    className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] leading-none font-bold text-white"
+                    aria-label={`안 읽은 메시지 ${chat.unread}개`}
+                  >
+                    {chat.unread > 99 ? "99+" : chat.unread}
+                  </span>
+                )}
+              </div>
             </div>
           </Link>
         </li>

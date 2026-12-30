@@ -14,6 +14,7 @@ import { openLogin, registerLoginPopup } from "@/lib/loginGate";
 import { createClient } from "@/lib/supabase/client";
 import { LOGIN_POPUP_PARAM, safeNextPath } from "@/lib/nextPath";
 import { isPublicPath } from "@/lib/publicPaths";
+import Logo from "./Logo";
 
 /** 우리 Supabase 프로젝트의 로그인 쿠키 이름: sb-프로젝트id-auth-token (길면 .0 .1로 나뉨).
  *  localhost에서는 다른 프로젝트의 sb-… 쿠키가 같이 있을 수 있어서 프로젝트 id까지 맞춰 본다 */
@@ -100,14 +101,14 @@ export default function LoginSheet() {
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
-        <p className="text-sm font-extrabold tracking-tight">BINGO</p>
+        <p className="text-sm"><Logo /></p>
         <p id="login-sheet-title" className="mt-3 text-lg font-bold break-keep">
           로그인하고 이어서 하기
         </p>
         <div className="mt-5">
           <GoogleLoginButton next={next} />
         </div>
-        <p className="mt-4 text-[11px] text-zinc-400">
+        <p className="mt-4 text-xs text-zinc-400">
           가입하면{" "}
           <Link href="/privacy" className="underline">
             개인정보처리방침

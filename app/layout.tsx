@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono } from "next/font/google";
 import { RouteMemory } from "@/components/BackHeader";
 import BottomTab, { TabBar } from "@/components/BottomTab";
 import DevPresence from "@/components/DevPresence";
 import LoginSheet from "@/components/LoginSheet";
+import { ThemeSync } from "@/components/ThemeSwitch";
 import VisitTracker from "@/components/VisitTracker";
+// 글꼴 Pretendard: 화면에 나온 글자가 든 조각만 내려받는다 (이름은 globals.css의 --font-sans)
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { THEME_SCRIPT } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: "BINGO",
@@ -26,11 +19,14 @@ export const metadata: Metadata = {
 // 공통 레이아웃 (담당: 준희): 모바일 폭 가운데 정렬 + 하단 탭
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="ko"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    // suppressHydrationWarning: 아래 코드가 React보다 먼저 data-theme을 붙여서 서버가 그린 것과 달라지는 게 정상이다
+    <html lang="ko" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        {/* (남길 추가) 고른 라이트 / 다크 모드를 화면이 그려지기 전에 적용 (lib/theme.ts) */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="min-h-full">
+        <ThemeSync />
         <div className="mx-auto min-h-screen max-w-md pb-16">{children}</div>
         <Suspense fallback={<TabBar />}>
           <BottomTab />

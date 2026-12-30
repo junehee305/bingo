@@ -84,9 +84,9 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
 
   return (
     <>
-      {/* 오른쪽 위 ⋮ 메뉴 (내 글만) */}
+      {/* 오른쪽 위 ⋮ 메뉴 (내 글만). top 18px: 작성자 줄(위 여백 16 + 사진 40)과 세로 가운데가 같게 */}
       {isMine && (
-        <div ref={menuRef} className="absolute top-4 right-2">
+        <div ref={menuRef} className="absolute top-4.5 right-2">
           <button
             type="button"
             onClick={() => setMenuOpen((o) => !o)}
@@ -178,7 +178,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                 />
                 <span>
                   평가도 같이 삭제하기
-                  <span className="block text-[11px] text-zinc-400 dark:text-zinc-500">프로필의 본 작품에서도 빠져요</span>
+                  <span className="block text-xs text-zinc-400 dark:text-zinc-500">프로필의 본 작품에서도 빠져요</span>
                 </span>
               </label>
             )}
@@ -195,7 +195,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                 type="button"
                 onClick={remove}
                 disabled={deleting}
-                className="flex-1 rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                className="flex-1 rounded-lg bg-destructive-fill py-2.5 text-sm font-semibold text-destructive-foreground disabled:opacity-50"
               >
                 {deleting ? "삭제 중…" : "삭제"}
               </button>

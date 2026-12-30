@@ -182,7 +182,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
             <Fragment key={msg.id}>
               {/* 날짜 구분선: 날이 바뀌는 곳마다 */}
               {newDay && (
-                <li className="flex items-center gap-3 py-2 text-[11px] text-zinc-400" aria-label={dayKey(msg.created_at)}>
+                <li className="flex items-center gap-3 py-2 text-xs text-zinc-400" aria-label={dayKey(msg.created_at)}>
                   <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
                   {dayKey(msg.created_at)}
                   <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
@@ -191,7 +191,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
               <li className={`flex items-end gap-1.5 ${mine ? "flex-row-reverse" : ""}`}>
                 <p
                   className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-[15px] leading-relaxed whitespace-pre-wrap break-words ${
-                    mine ? "rounded-br-sm bg-foreground text-background" : "rounded-bl-sm bg-zinc-100 dark:bg-zinc-800"
+                    mine ? "rounded-br-sm bg-bubble-mine text-bubble-mine-foreground" : "rounded-bl-sm bg-zinc-100 dark:bg-zinc-800"
                   } ${msg.status === "sending" ? "opacity-50" : ""}`}
                 >
                   {msg.content}
@@ -200,12 +200,12 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
                   <button
                     type="button"
                     onClick={() => deliver(msg)}
-                    className="shrink-0 text-[11px] font-semibold text-red-600"
+                    className="shrink-0 text-xs font-semibold text-red-600"
                   >
                     다시 보내기
                   </button>
                 ) : (
-                  <time dateTime={msg.created_at} className="shrink-0 text-[10px] text-zinc-400">
+                  <time dateTime={msg.created_at} className="shrink-0 text-xs text-zinc-400">
                     {msg.status === "sending" ? "보내는 중" : timeFormat.format(new Date(msg.created_at))}
                   </time>
                 )}
@@ -234,13 +234,13 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
               onChange={(e) => setText(e.target.value)}
               placeholder="메시지 보내기"
               maxLength={MAX}
-              className="flex-1 rounded-full border border-zinc-300 bg-transparent px-4 py-2.5 text-[15px] outline-none focus:border-foreground dark:border-zinc-700"
+              className="flex-1 rounded-lg border border-zinc-300 bg-transparent px-4 py-2.5 text-[15px] outline-none focus:border-foreground dark:border-zinc-700"
               aria-label="메시지"
             />
             <button
               type="submit"
               disabled={!text.trim()}
-              className="rounded-full bg-foreground px-4 py-2.5 text-sm font-semibold text-background disabled:opacity-30"
+              className="rounded-lg bg-foreground px-4 py-2.5 text-sm font-semibold text-background disabled:opacity-30"
             >
               보내기
             </button>

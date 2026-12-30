@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import GoogleLoginButton from "@/components/GoogleLoginButton";
+import Logo from "@/components/Logo";
 import OpenInBrowser from "@/components/OpenInBrowser";
 import AuthForm from "./AuthForm";
 
@@ -16,7 +17,7 @@ export default function LoginPage() {
       {/* 카톡 안에서 열었으면 기본 브라우저로 다시 열기 (components/OpenInBrowser.tsx) */}
       <OpenInBrowser />
       <div className="mb-10 text-center">
-        <h1 className="text-3xl font-extrabold tracking-tight">BINGO</h1>
+        <h1 className="text-3xl"><Logo /></h1>
         <p className="mt-2 text-sm text-zinc-500">같은 작품, 다른 관점을 나누는 감상 공유</p>
       </div>
       {SHOW_EMAIL_AUTH && (

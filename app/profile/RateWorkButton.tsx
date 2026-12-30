@@ -130,7 +130,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
                     type="button"
                     onClick={remove}
                     disabled={saving}
-                    className="flex-1 rounded-lg bg-red-600 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
+                    className="flex-1 rounded-lg bg-destructive-fill py-2.5 text-sm font-semibold text-destructive-foreground disabled:opacity-50"
                   >
                     {saving ? "삭제하는 중…" : "삭제"}
                   </button>
