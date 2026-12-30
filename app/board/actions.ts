@@ -128,6 +128,18 @@ export async function setPostLike(postId: string, liked: boolean): Promise<Resul
   return { ok: true, data: null };
 }
 
+/** (하연 추가) 글을 읽었다고 기록 → post_reads (다시 읽으면 read_at만 갱신).
+ *  홈 "추천" 탭 · 작품별 게시판에서 안 읽은 글을 위로 올리는 데 쓴다 (queries.ts rankPosts).
+ *  글 상세 화면이 보일 때 MarkRead.tsx가 부른다. 기록은 부가 기능이라 실패해도 조용히 넘어가고,
+ *  글 상세를 열 때마다 다른 화면을 다시 받지 않도록 revalidate하지 않는다 (홈은 새로고침 · 당겨서 새로고침 때 반영) */
+export async function markPostRead(postId: string): Promise<void> {
+  const { supabase, myId } = await getSupabaseAndMe();
+  if (!myId || !postId) return;
+  await supabase
+    .from("post_reads")
+    .upsert({ post_id: postId, user_id: myId, read_at: new Date().toISOString() }, { onConflict: "user_id,post_id" });
+}
+
 /** 댓글 · 답글 좋아요 누르기 · 취소 (남길 추가). 글 좋아요(setPostLike)와 같은 방식.
  *  댓글 좋아요는 글 상세에만 보이지만, 숨겨 둔 다른 글 상세 화면도 맞추려고 똑같이 전체를 새로 받게 한다 */
 export async function setCommentLike(commentId: string, liked: boolean): Promise<Result> {

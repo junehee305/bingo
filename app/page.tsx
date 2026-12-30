@@ -2,20 +2,22 @@ import { Suspense } from "react";
 import Link from "next/link";
 import NotificationBell from "@/components/NotificationBell";
 import PostCard from "@/components/PostCard";
-import { getFeed, getHotFeed } from "@/app/board/queries";
+import { getFeed, getHotFeed, getRecommendedFeed } from "@/app/board/queries";
 import PullToRefresh from "@/app/board/PullToRefresh";
 
-// 홈 피드 (담당: 준희). 실제 DB 글을 최신순 또는 HOT 순으로 보여 준다.
-// - 최신순(기본, /): app/board/queries.ts의 getFeed (최신순 20개)
+// 홈 피드 (담당: 준희). 실제 DB 글을 추천 · 최신순 · HOT 순으로 보여 준다.
+// - (하연 12/31) 추천(기본, /): getRecommendedFeed — 팔로우한 사람의 안 읽은 글 → 내가 본 작품의 안 읽은 글
+//   → 최근 댓글 달린 글 → 최신순 (규칙: app/board/queries.ts rankPosts)
+// - 최신순(/?sort=latest): app/board/queries.ts의 getFeed (최신순 20개)
 // - HOT(/?sort=hot): getHotFeed (최근 글 100개 중 좋아요 · 댓글 · 최신을 반영한 점수 높은 순 20개)
 // 로그인 쿠키 · 주소의 sort를 읽으므로 <Suspense> 안에서 조회한다 (cacheComponents 규칙).
 // 글을 눌렀다 뒤로 오면 브라우저 뒤로 가기라서 고른 정렬이 그대로 남는다.
-type Sort = "latest" | "hot";
+type Sort = "recommended" | "latest" | "hot";
 type HomeSearchParams = PageProps<"/">["searchParams"];
 
 async function readSort(searchParams: HomeSearchParams): Promise<Sort> {
   const { sort } = await searchParams;
-  return sort === "hot" ? "hot" : "latest";
+  return sort === "hot" ? "hot" : sort === "latest" ? "latest" : "recommended";
 }
 
 export default function Home({ searchParams }: PageProps<"/">) {
@@ -39,7 +41,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
       </header>
 
       {/* 정렬 고르기: 오른쪽 끝 */}
-      <Suspense fallback={<SortTabs sort="latest" />}>
+      <Suspense fallback={<SortTabs sort="recommended" />}>
         <SortTabsFromUrl searchParams={searchParams} />
       </Suspense>
 
@@ -71,7 +73,8 @@ function SortTabs({ sort }: { sort: Sort }) {
   );
   return (
     <nav aria-label="정렬" className="flex justify-end gap-1 px-4 py-2 text-xs">
-      {tab("latest", "최신순", "/")}
+      {tab("recommended", "추천", "/")}
+      {tab("latest", "최신순", "/?sort=latest")}
       {tab("hot", "HOT", "/?sort=hot")}
     </nav>
   );
@@ -79,7 +82,8 @@ function SortTabs({ sort }: { sort: Sort }) {
 
 async function Feed({ searchParams }: { searchParams: HomeSearchParams }) {
   const sort = await readSort(searchParams);
-  const posts = sort === "hot" ? await getHotFeed() : await getFeed();
+  const posts =
+    sort === "hot" ? await getHotFeed() : sort === "latest" ? await getFeed() : await getRecommendedFeed();
 
   if (posts.length === 0) {
     return (
@@ -90,7 +94,7 @@ async function Feed({ searchParams }: { searchParams: HomeSearchParams }) {
   }
 
   return (
-    <section aria-label={sort === "hot" ? "HOT 감상 글" : "최신 감상 글"}>
+    <section aria-label={sort === "hot" ? "HOT 감상 글" : sort === "latest" ? "최신 감상 글" : "추천 감상 글"}>
       {posts.map((post) => (
         <PostCard key={post.id} post={post} from="home" />
       ))}
