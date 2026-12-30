@@ -20,8 +20,8 @@ const TABS = [
   },
   {
     key: "screen",
-    label: "영화·드라마",
-    subject: "영화·드라마가",
+    label: "영화/드라마",
+    subject: "영화/드라마가",
     seen: "본",
     search: "movie",
     match: (w: Work) => w.type === "movie" || w.type === "drama",
@@ -59,7 +59,7 @@ export default function WatchedWorks({ works, myId }: Props) {
   const unratedCount = countOf("none");
 
   const chipClass = (active: boolean, empty: boolean) =>
-    `inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${
+    `tap inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${
       active
         ? "border-foreground bg-zinc-50 font-semibold dark:bg-zinc-900"
         : "border-zinc-200 dark:border-zinc-800"
@@ -77,7 +77,7 @@ export default function WatchedWorks({ works, myId }: Props) {
               role="tab"
               aria-selected={tab === t.key}
               onClick={() => setTab(t.key)}
-              className={`flex-1 border-b-2 py-3 text-sm font-semibold ${
+              className={`tap flex-1 border-b-2 py-3 text-sm font-semibold ${
                 tab === t.key ? "border-foreground" : "border-transparent text-zinc-500"
               }`}
             >
@@ -137,7 +137,7 @@ export default function WatchedWorks({ works, myId }: Props) {
           {list.map((work) => (
             <li key={work.id} className="w-24 shrink-0 snap-start">
               <WorkCover work={work} size="md" href={`/board/work/${work.id}`} />
-              <p className="mt-1.5 truncate text-xs font-medium">{work.title}</p>
+              <p className="mt-1.5 truncate text-xs font-semibold">{work.title}</p>
               {/* 평가 자리: 모두 같은 높이(16px) 한 줄. 내 프로필이면 눌러서 평가하기 · 바꾸기 */}
               <div className="mt-0.5 flex h-4 items-center whitespace-nowrap">
                 {myId ? (

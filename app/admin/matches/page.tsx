@@ -38,7 +38,7 @@ async function AdminMatches({ searchParams }: Pick<PageProps<"/admin/matches">, 
       <RunMatching />
 
       <div className="flex items-center justify-between px-4 pt-4">
-        <Link href={`/admin/matches?day=${prevDay}`} className="rounded-full px-2 py-1 text-sm font-semibold" aria-label="이전 날">
+        <Link href={`/admin/matches?day=${prevDay}`} className="tap rounded-full px-2 py-1 text-sm font-semibold" aria-label="이전 날">
           ←
         </Link>
         <div className="text-center">
@@ -48,7 +48,7 @@ async function AdminMatches({ searchParams }: Pick<PageProps<"/admin/matches">, 
           </p>
         </div>
         {nextDay ? (
-          <Link href={`/admin/matches?day=${nextDay}`} className="rounded-full px-2 py-1 text-sm font-semibold" aria-label="다음 날">
+          <Link href={`/admin/matches?day=${nextDay}`} className="tap rounded-full px-2 py-1 text-sm font-semibold" aria-label="다음 날">
             →
           </Link>
         ) : (
@@ -70,7 +70,7 @@ async function AdminMatches({ searchParams }: Pick<PageProps<"/admin/matches">, 
                 <li key={p.id}>
                   <Link
                     href={`/profile/${p.id}`}
-                    className="inline-block rounded-full border border-zinc-200 bg-background px-2.5 py-0.5 text-xs dark:border-zinc-700"
+                    className="tap inline-block rounded-full border border-zinc-200 bg-background px-2.5 py-0.5 text-xs dark:border-zinc-700"
                   >
                     {p.nickname ?? "이름 없음"}
                   </Link>
@@ -109,8 +109,8 @@ function MatchRow({ match: m }: { match: AdminMatch }) {
     <li className="px-4 py-3 text-sm">
       <div className="flex items-baseline justify-between gap-3">
         <p className="min-w-0 font-semibold break-words">
-          <Link href={`/profile/${m.a.id}`}>{m.a.nickname ?? "이름 없음"}</Link> ↔{" "}
-          <Link href={`/profile/${m.b.id}`}>{m.b.nickname ?? "이름 없음"}</Link>
+          <Link className="tap-text" href={`/profile/${m.a.id}`}>{m.a.nickname ?? "이름 없음"}</Link> ↔{" "}
+          <Link className="tap-text" href={`/profile/${m.b.id}`}>{m.b.nickname ?? "이름 없음"}</Link>
         </p>
         <span className={`shrink-0 text-xs ${m.message_count > 0 ? "font-semibold" : "text-zinc-500"}`}>
           {m.message_count > 0 ? `메시지 ${m.message_count}개` : "대화 없음"}

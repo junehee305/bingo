@@ -85,7 +85,7 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
         {work && (
           <Link
             href={`/board/work/${work.id}`}
-            className="mt-5 flex items-center gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+            className="tap mt-5 flex items-center gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
           >
             <WorkCover work={work} size="sm" />
             <span className="min-w-0 flex-1">

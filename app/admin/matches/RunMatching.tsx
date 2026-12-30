@@ -41,8 +41,8 @@ export default function RunMatching() {
     });
   }
 
-  const button = "rounded-full border border-zinc-300 px-3.5 py-1.5 text-sm font-semibold disabled:opacity-50 dark:border-zinc-700";
-  const primary = "rounded-full bg-foreground px-3.5 py-1.5 text-sm font-semibold text-background disabled:opacity-50";
+  const button = "tap rounded-full border border-zinc-300 px-3.5 py-1.5 text-sm font-semibold disabled:opacity-50 dark:border-zinc-700";
+  const primary = "tap-fill rounded-full bg-foreground px-3.5 py-1.5 text-sm font-semibold text-background disabled:opacity-50";
 
   return (
     <section className="border-b border-zinc-200 px-4 py-4 dark:border-zinc-800">
@@ -63,7 +63,7 @@ export default function RunMatching() {
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <button type="button" onClick={handlePreview} disabled={pending} className={`${button} w-full`}>
+            <button type="button" onClick={handlePreview} disabled={pending} className={`tap ${button} w-full`}>
               {pending ? "계산 중…" : "매칭 미리 보기"}
             </button>
             <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500 break-keep">
@@ -72,7 +72,7 @@ export default function RunMatching() {
             </p>
           </div>
           <div>
-            <button type="button" onClick={() => { setMessage(null); setConfirming(true); }} disabled={pending} className={`${button} w-full`}>
+            <button type="button" onClick={() => { setMessage(null); setConfirming(true); }} disabled={pending} className={`tap ${button} w-full`}>
               추가 매칭 돌리기
             </button>
             <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500 break-keep">
@@ -84,7 +84,7 @@ export default function RunMatching() {
       )}
       {!confirming && (
         <div className="mt-3">
-          <button type="button" onClick={handlePairAdmins} disabled={pending} className={`${button} w-full`}>
+          <button type="button" onClick={handlePairAdmins} disabled={pending} className={`tap ${button} w-full`}>
             {pending ? "매칭 중…" : "관리자끼리 전부 매칭 (테스트)"}
           </button>
           <p className="mt-1.5 text-[11px] leading-relaxed text-zinc-500 break-keep">

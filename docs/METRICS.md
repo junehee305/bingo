@@ -6,16 +6,17 @@
 | 종류 | 무엇 | 어디에 남나 |
 |---|---|---|
 | 이미 남는 기록 | 가입, 평가, 글, 댓글, 좋아요, 팔로우, 매칭, 메시지, 차단, 알림 읽음 | 각 테이블 (`profiles`, `user_works`, `posts`, `comments`, `post_likes`, `comment_likes`, `follows`, `matches`, `messages`, `user_blocks`, `notifications.read_at`) |
-| 행동 로그 (이벤트) | 화면을 보거나 누르기만 해서 DB에 흔적이 안 남는 행동 | `events` 테이블 (아래 12개) |
+| 행동 로그 (이벤트) | 화면을 보거나 누르기만 해서 DB에 흔적이 안 남는 행동 | `events` 테이블 (아래 13개) |
 
 이미 테이블에 남는 행동은 이벤트로 또 남기지 않는다 (같은 숫자를 두 곳에서 세면 어긋난다).
 
-## 행동 로그 12개 (`lib/events.ts`)
+## 행동 로그 13개 (`lib/events.ts`)
 | 이름 | 언제 남나 | 함께 남는 정보 (`properties`) | 남기는 곳 |
 |---|---|---|---|
 | `app_visit` | 앱을 엶 (사람당 1시간에 한 번) | `source`: `email`(알림 메일 링크) / `direct`, `standalone`: 홈 화면에 설치한 앱으로 열었으면 true | `components/VisitTracker.tsx` (`app/layout.tsx`) |
 | `post_write_opened` | 새 글 쓰기 화면에 들어옴 | `work_id` (작품을 골라서 들어왔으면) | `app/board/new/page.tsx` |
 | `post_viewed` | 남의 글 상세를 엶 (내 글 제외) | `post_id` | `app/board/[postId]/page.tsx` |
+| `spoiler_revealed` | 남의 스포일러 글에서 "스포일러 확인하기"를 누름 (12/31~, 댓글 스포일러 제외) | `post_id` | `app/board/[postId]/PostBody.tsx` |
 | `profile_viewed` | 다른 사람 프로필을 봄 (내 프로필 제외) | `profile_id` | `app/profile/ProfileView.tsx` |
 | `chat_clicked` | "대화하기"를 누름 | `match_id`, `from`: `profile` / `match` | `components/ChatButton.tsx` |
 | `match_viewed` | 오늘의 매칭 화면을 봄 | `match_count` (그때 보인 매칭 수) | `app/match/page.tsx` |
@@ -30,10 +31,11 @@
   로그인한 뒤의 모든 이벤트에도 같은 `anon_id`가 남아서, "로그인 전 방문 → 나중에 로그인"을 이을 수 있다. 로그인하면 1시간을 기다리지 않고 본인 이름으로 `app_visit`을 한 번 더 남긴다.
 
 - 화면 조회(`post_viewed`, `profile_viewed`, `match_viewed`, `post_write_opened`)는 화면이 보일 때마다 남는다 (뒤로 가기로 다시 봐도). 사람 수는 아래 SQL처럼 사람 · 날짜로 묶어 센다.
+- **글 조회수**(아직 화면에는 안 보임): 한 사람이 한 글을 하루(한국 시간)에 여러 번 봐도 1번, 글쓴이 본인은 제외. `post_viewed`를 글 · 사람 · 날짜로 묶어 센다. 본 기록을 모두 남기므로 기준을 바꿔도 12/12 기록부터 다시 셀 수 있다. 로그인 안 한 사람이 본 것은 안 남는다. 스포일러 글도 상세를 열면 1번이고, 눌러서 본 횟수는 `spoiler_revealed`로 따로 센다.
 - 개발 서버(`npm run dev`)에서는 화면 조회가 두 번씩 남을 수 있다. 팀 계정은 아래 SQL에서 빼므로 지표에는 영향 없음.
 - 프로필의 "대화하기"는 아직 대화방이 없으면 `match_id`가 `direct-상대id` 모양이다.
 - 저장: `POST /api/events` (`app/api/events/route.ts`). 목록에 없는 이름은 거절하고, 목록에 없는 칸은 버린다. 기록에 실패해도 화면 동작에는 영향 없음.
-- 위 12개와 별도로 `contact_sent`(문의 보냄)를 서버(`app/contact/actions.ts`)가 직접 남긴다. `kind`: `question`(문의) / `problem`(불편/오류) / `suggestion`(제안). 문의 횟수 제한에도 쓰고, 문의 내용은 남기지 않는다.
+- 위 13개와 별도로 `contact_sent`(문의 보냄)를 서버(`app/contact/actions.ts`)가 직접 남긴다. `kind`: `question`(문의) / `problem`(불편/오류) / `suggestion`(제안). 문의 횟수 제한에도 쓰고, 문의 내용은 남기지 않는다.
 - 조회: `events`에는 조회 정책이 없어서 앱에서는 못 읽는다. **Supabase 대시보드 > SQL Editor**에서만 본다.
 - 탈퇴한 사람은 글 · 메시지 · 매칭이 함께 지워지고, 이벤트는 `user_id`만 비워진다 → 탈퇴자 기록 일부는 계산에서 빠진다.
 

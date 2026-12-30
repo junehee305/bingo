@@ -40,7 +40,7 @@ export default function MoreMenu({ label, items }: { label: string; items: MoreM
     };
   }, [open]);
 
-  const itemClass = (danger?: boolean) => `block w-full px-4 py-2.5 text-left text-sm ${danger ? "text-red-600" : ""}`;
+  const itemClass = (danger?: boolean) => `tap block w-full px-4 py-2.5 text-left text-sm ${danger ? "text-red-600" : ""}`;
 
   return (
     <div ref={ref} className="relative">
@@ -50,7 +50,7 @@ export default function MoreMenu({ label, items }: { label: string; items: MoreM
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={label}
-        className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500"
+        className="tap flex h-9 w-9 items-center justify-center rounded-full text-zinc-500"
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
           <circle cx="12" cy="5" r="1.8" />
@@ -61,7 +61,7 @@ export default function MoreMenu({ label, items }: { label: string; items: MoreM
       {open && (
         <ul
           role="menu"
-          className="absolute top-full right-0 z-20 mt-1 w-32 overflow-hidden rounded-xl border border-zinc-200 bg-background py-1 shadow-lg dark:border-zinc-800"
+          className="absolute top-full right-0 z-20 mt-1 w-32 overflow-hidden rounded-xl border border-zinc-200 bg-background py-1 shadow-md dark:border-zinc-800"
         >
           {items.map((item) => (
             <li key={item.label}>

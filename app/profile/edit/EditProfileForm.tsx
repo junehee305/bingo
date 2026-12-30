@@ -13,7 +13,7 @@ const PREFERENCE_MAX = 100; // 온보딩 3단계와 같은 길이
 const DUPLICATE_NICKNAME = "이미 사용 중인 닉네임이에요";
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-transparent px-4 py-3 text-[15px] outline-none focus:border-foreground dark:border-zinc-700";
+  "w-full rounded-lg border border-input bg-transparent px-4 py-3 text-base outline-none focus:border-foreground";
 
 type Props = { profile: Profile; works: Work[] };
 
@@ -103,7 +103,7 @@ export default function EditProfileForm({ profile, works }: Props) {
     <form onSubmit={handleSubmit} className="flex flex-col gap-5 px-4 py-6">
       {/* 사진 */}
       <div className="flex flex-col items-center gap-2">
-        <button type="button" onClick={() => setPickerOpen(true)} className="relative rounded-full" aria-label="프로필 사진 바꾸기">
+        <button type="button" onClick={() => setPickerOpen(true)} className="tap-dim relative rounded-full" aria-label="프로필 사진 바꾸기">
           <ProfilePhoto src={avatarUrl} size={88} label={nickname || undefined} />
           <span className="absolute right-0 bottom-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-foreground text-[13px] text-background">
             <span className="inline-block -scale-x-100">✎</span>
@@ -123,7 +123,7 @@ export default function EditProfileForm({ profile, works }: Props) {
 
       {/* 닉네임 */}
       <div>
-        <label htmlFor="nickname" className="mb-1 block text-sm font-medium">
+        <label htmlFor="nickname" className="mb-1 block text-sm font-semibold">
           닉네임
         </label>
         <input
@@ -139,7 +139,7 @@ export default function EditProfileForm({ profile, works }: Props) {
           className={`${inputClass} ${nicknameStatus === true || nicknameError ? "border-red-500!" : ""}`}
         />
         <p className="mt-1 text-xs text-zinc-500">
-          {NICKNAME_MIN}~{NICKNAME_MAX}자 · 현재 {nickname.trim().length}자
+          {NICKNAME_MIN}~{NICKNAME_MAX}자, 현재 {nickname.trim().length}자
         </p>
         <div className="mt-1">
           <NicknameStatusText id="nickname-status" status={nicknameStatus} error={nicknameError} />
@@ -148,7 +148,7 @@ export default function EditProfileForm({ profile, works }: Props) {
 
       {/* 취향 소개 */}
       <div>
-        <label htmlFor="preference" className="mb-1 block text-sm font-medium">
+        <label htmlFor="preference" className="mb-1 block text-sm font-semibold">
           취향 소개
         </label>
         <input
@@ -161,7 +161,7 @@ export default function EditProfileForm({ profile, works }: Props) {
           className={inputClass}
         />
         <p className="mt-1 text-xs text-zinc-500">
-          {preference.length}/{PREFERENCE_MAX} · 비워 두어도 괜찮아요
+          {preference.length}/{PREFERENCE_MAX}
         </p>
       </div>
 
@@ -170,7 +170,7 @@ export default function EditProfileForm({ profile, works }: Props) {
       <button
         type="submit"
         disabled={saving}
-        className="rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-50"
+        className="tap-fill rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
       >
         {saving ? "저장하는 중…" : "저장"}
       </button>

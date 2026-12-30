@@ -6,7 +6,7 @@ import { getAdminId } from "@/lib/admin";
 export default async function AdminLink() {
   if (!(await getAdminId())) return null;
   return (
-    <Link href="/admin" className="ml-auto px-2 py-1 text-xs text-zinc-500">
+    <Link href="/admin" className="tap-text ml-auto px-2 py-1 text-xs text-zinc-500">
       관리자 페이지
     </Link>
   );

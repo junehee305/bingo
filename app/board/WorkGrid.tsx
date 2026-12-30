@@ -16,7 +16,7 @@ import type { WorkBookmark, WorkWithPostStats } from "./queries";
 const FILTERS: { key: string; label: string; types: WorkType[] | null }[] = [
   { key: "all", label: "전체", types: null },
   { key: "book", label: "책", types: ["book"] },
-  { key: "screen", label: "영화·드라마", types: ["movie", "drama"] },
+  { key: "screen", label: "영화/드라마", types: ["movie", "drama"] },
 ];
 
 type SortKey = "recent" | "posts" | "favorites";
@@ -134,14 +134,14 @@ export default function WorkGrid({
             onChange={(e) => setQuery(e.target.value)}
             placeholder="작품 검색"
             aria-label="작품 검색"
-            className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-zinc-500 [&::-webkit-search-cancel-button]:hidden"
+            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-zinc-500 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery("")}
               aria-label="검색어 지우기"
-              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-400 text-[11px] text-white dark:bg-zinc-600"
+              className="tap flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-400 text-[11px] text-white dark:bg-zinc-600"
             >
               ✕
             </button>
@@ -159,7 +159,7 @@ export default function WorkGrid({
               role="tab"
               aria-selected={filter === f.key}
               onClick={() => setFilter(f.key)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+              className={`tap rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
                 filter === f.key
                   ? "border-foreground bg-foreground text-background"
                   : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
@@ -220,17 +220,17 @@ function SortMenu({ sort, onChange }: { sort: SortKey; onChange: (s: SortKey) =>
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-0.5 py-1.5 pl-1 text-xs font-semibold whitespace-nowrap text-zinc-600 dark:text-zinc-400"
+        className="tap-text flex items-center gap-0.5 py-1.5 pl-1 text-xs font-semibold whitespace-nowrap text-zinc-600 dark:text-zinc-400"
       >
         {current.label}
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
           <path d="m6 9 6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
       {open && (
         <ul
           role="menu"
-          className="absolute top-full right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-zinc-200 bg-background py-1 shadow-lg dark:border-zinc-800"
+          className="absolute top-full right-0 z-20 mt-1 w-40 overflow-hidden rounded-xl border border-zinc-200 bg-background py-1 shadow-md dark:border-zinc-800"
         >
           {SORTS.map((s) => (
             <li key={s.key}>
@@ -242,7 +242,7 @@ function SortMenu({ sort, onChange }: { sort: SortKey; onChange: (s: SortKey) =>
                   onChange(s.key);
                   setOpen(false);
                 }}
-                className={`flex w-full items-center justify-between px-3 py-2.5 text-left text-sm ${
+                className={`tap flex w-full items-center justify-between px-3 py-2.5 text-left text-sm ${
                   sort === s.key ? "font-semibold" : "text-zinc-600 dark:text-zinc-400"
                 }`}
               >
@@ -334,8 +334,8 @@ function WorkCell({
 
       {/* 제목 · 내 평가 · ⋮ 메뉴: 셋 다 ⋮ 버튼 높이(20px) 한 줄에 맞춘다 (제목 줄 높이도 20px) */}
       <div ref={ref} className="relative mt-1.5 flex items-start gap-0.5">
-        <Link href={href} className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-[13px] leading-5 font-semibold break-keep">{work.title}</p>
+        <Link href={href} className="tap-text min-w-0 flex-1">
+          <p className="line-clamp-2 text-sm leading-5 font-semibold break-keep">{work.title}</p>
         </Link>
         {rating && (
           <span className="flex h-5 shrink-0 items-center">
@@ -348,7 +348,7 @@ function WorkCell({
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={`${work.title} 메뉴`}
-          className="-mr-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-zinc-500"
+          className="tap -mr-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-zinc-500"
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden>
             <circle cx="12" cy="5" r="1.8" />
@@ -360,7 +360,7 @@ function WorkCell({
         {open && (
           <ul
             role="menu"
-            className={`absolute top-6 z-20 w-36 overflow-hidden rounded-xl border border-zinc-200 bg-background py-1 shadow-lg dark:border-zinc-800 ${
+            className={`absolute top-6 z-20 w-36 overflow-hidden rounded-xl border border-zinc-200 bg-background py-1 shadow-md dark:border-zinc-800 ${
               menuAlign === "left" ? "left-0" : "right-0"
             }`}
           >
@@ -372,7 +372,7 @@ function WorkCell({
                   onToggle("is_favorite");
                   setOpen(false);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm"
+                className="tap flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm"
               >
                 <StarIcon on={mark.is_favorite} className="h-4 w-4 shrink-0" />
                 {mark.is_favorite ? "즐겨찾기 해제" : "즐겨찾기"}
@@ -386,7 +386,7 @@ function WorkCell({
                   onToggle("is_pinned");
                   setOpen(false);
                 }}
-                className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm"
+                className="tap flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm"
               >
                 <PinIcon on={mark.is_pinned} className="h-4 w-4 shrink-0" />
                 {mark.is_pinned ? "고정 해제" : "상단 고정"}
@@ -397,7 +397,7 @@ function WorkCell({
       </div>
 
       {/* 작가/감독(왼쪽, 길면 … 으로 줄임) · 글 수(오른쪽 끝, 항상 보임) */}
-      <Link href={href} className="mt-0.5 flex gap-1.5 text-[11px] text-zinc-500">
+      <Link href={href} className="tap-text mt-0.5 flex gap-1.5 text-[11px] text-zinc-500">
         <span className="min-w-0 flex-1 truncate">{work.creator}</span>
         <span className="shrink-0">글 {work.post_count}</span>
       </Link>

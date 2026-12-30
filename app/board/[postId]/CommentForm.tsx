@@ -125,7 +125,7 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
               onClick={() => setTarget(null)}
               disabled={submitting}
               aria-label="답글 취소"
-              className="-my-1.5 -mr-1.5 shrink-0 rounded-full p-1.5 hover:text-foreground"
+              className="tap -my-1.5 -mr-1.5 shrink-0 rounded-full p-1.5"
             >
               <svg viewBox="0 0 24 24" width={14} height={14} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
                 <path d="M6 6l12 12M18 6L6 18" />
@@ -153,13 +153,13 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
             disabled={submitting}
             placeholder={target ? "답글을 남겨 보세요" : "생각을 남겨 보세요"}
             aria-label={target ? "답글 입력" : "댓글 입력"}
-            className="min-w-0 flex-1 resize-none rounded-lg border border-zinc-300 bg-transparent px-3 py-[7px] text-sm leading-5 outline-none focus:border-foreground dark:border-zinc-700"
+            className="min-w-0 flex-1 resize-none rounded-lg border border-input bg-transparent px-3 py-[7px] text-base leading-5 outline-none focus:border-foreground"
             style={{ maxHeight: MAX_HEIGHT }}
           />
           <button
             type="submit"
             disabled={!canSubmit}
-            className="h-9 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-30"
+            className="tap-fill h-9 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40"
           >
             {submitting ? "등록 중" : "등록"}
           </button>

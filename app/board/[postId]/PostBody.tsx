@@ -11,6 +11,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { deletePost, refreshBoardLists } from "../actions";
 import { SpoilerReveal } from "../SpoilerBlur";
+import { sendEvent } from "@/lib/events";
 
 type Props = {
   postId: string;
@@ -93,7 +94,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
             aria-haspopup="menu"
             aria-expanded={menuOpen}
             aria-label="글 메뉴"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500"
+            className="tap flex h-9 w-9 items-center justify-center rounded-full text-zinc-500"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
               <circle cx="12" cy="5" r="1.8" />
@@ -104,14 +105,14 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
           {menuOpen && (
             <ul
               role="menu"
-              className="absolute top-full right-0 z-20 mt-1 w-32 overflow-hidden rounded-xl border border-zinc-200 bg-background py-1 shadow-lg dark:border-zinc-800"
+              className="absolute top-full right-0 z-20 mt-1 w-32 overflow-hidden rounded-xl border border-zinc-200 bg-background py-1 shadow-md dark:border-zinc-800"
             >
               <li>
                 <Link
                   href={`/board/${postId}/edit`}
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="block w-full px-4 py-2.5 text-left text-sm"
+                  className="tap block w-full px-4 py-2.5 text-left text-sm"
                 >
                   글 수정
                 </Link>
@@ -125,7 +126,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                     setAlsoDeleteRating(false); // 창을 열 때마다 기본값(체크 안 함)으로
                     setConfirmOpen(true);
                   }}
-                  className="w-full px-4 py-2.5 text-left text-sm text-red-600"
+                  className="tap w-full px-4 py-2.5 text-left text-sm text-red-600"
                 >
                   글 삭제
                 </button>
@@ -136,13 +137,14 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
       )}
 
       {/* 본문 */}
-      <div className="mt-2">
+      <div className="mt-3">
         {hasSpoiler && !isMine ? (
-          <SpoilerReveal>
-            <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">{content}</p>
+          // 행동 로그: 스포일러를 눌러서 본 횟수 (조회수 post_viewed와 따로 센다, lib/events.ts)
+          <SpoilerReveal onReveal={() => void sendEvent("spoiler_revealed", { post_id: postId })}>
+            <p className="text-base leading-relaxed break-words whitespace-pre-wrap">{content}</p>
           </SpoilerReveal>
         ) : (
-          <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">{content}</p>
+          <p className="text-base leading-relaxed break-words whitespace-pre-wrap">{content}</p>
         )}
       </div>
       {hasSpoiler && isMine && <p className="mt-2 text-xs text-zinc-500">스포일러 포함으로 표시한 글이에요. 다른 사람에게는 흐리게 가려져요.</p>}
@@ -159,7 +161,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="delete-post-title"
-            className="w-full max-w-xs rounded-2xl bg-background p-5 shadow-xl"
+            className="w-full max-w-xs rounded-2xl bg-background p-6 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="delete-post-title" className="text-base font-semibold">
@@ -187,7 +189,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                 type="button"
                 onClick={() => setConfirmOpen(false)}
                 disabled={deleting}
-                className="flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
+                className="tap flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
               >
                 취소
               </button>
@@ -195,7 +197,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                 type="button"
                 onClick={remove}
                 disabled={deleting}
-                className="flex-1 rounded-lg bg-destructive-fill py-2.5 text-sm font-semibold text-destructive-foreground disabled:opacity-50"
+                className="tap-fill flex-1 rounded-lg bg-destructive-fill py-2.5 text-sm font-semibold text-destructive-foreground disabled:opacity-40"
               >
                 {deleting ? "삭제 중…" : "삭제"}
               </button>

@@ -28,7 +28,7 @@ export function PostAuthorHeader({
     <header className={`flex items-center gap-2.5 ${className}`}>
       <Avatar src={author.avatar_url} href={`/profile/${author.id}`} size={AUTHOR_AVATAR_SIZE} label={author.nickname ?? undefined} />
       <div className="min-w-0">
-        <Link href={`/profile/${author.id}`} className="block truncate text-sm leading-5 font-semibold">
+        <Link href={`/profile/${author.id}`} className="tap-text block truncate text-sm leading-5 font-semibold">
           {name}
         </Link>
         {/* 글 카드는 마우스를 올리면 정확한 날짜 · 시각 */}
@@ -59,13 +59,13 @@ export function PostWorkLine({
   linkTitle?: boolean;
   className?: string;
 }) {
-  const titleClass = "font-medium text-zinc-700 dark:text-zinc-300";
+  const titleClass = "font-semibold text-zinc-700 dark:text-zinc-300";
   return (
     <p className={`flex h-4 items-center gap-1.5 text-xs leading-4 text-zinc-500 ${className}`}>
       <span className="min-w-0 truncate">
         {WORK_TYPE_LABEL[work.type]} ·{" "}
         {linkTitle ? (
-          <Link href={`/board/work/${work.id}`} className={titleClass}>
+          <Link href={`/board/work/${work.id}`} className={`tap-text ${titleClass}`}>
             {work.title}
           </Link>
         ) : (
@@ -84,5 +84,5 @@ export function PostWorkLine({
 /** 글쓴이가 고른 질문 (posts.question). 본문 바로 위에 작은 글씨로. 질문 없이 쓴 글이면 아무것도 안 보인다 */
 export function PostQuestion({ question, className = "" }: { question?: string | null; className?: string }) {
   if (!question) return null;
-  return <p className={`text-[13px] leading-5 break-keep text-zinc-500 ${className}`}>Q. {question}</p>;
+  return <p className={`text-sm leading-5 break-keep text-zinc-500 ${className}`}>Q. {question}</p>;
 }

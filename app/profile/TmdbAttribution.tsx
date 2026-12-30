@@ -13,7 +13,7 @@ export default function TmdbAttribution() {
         href="https://www.themoviedb.org/"
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-3 inline-block"
+        className="tap-dim mt-3 inline-block"
         aria-label="TMDB 사이트 열기"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- 작은 SVG 로고라 일반 img 사용 */}

@@ -72,6 +72,7 @@
   --like: var(--color-red-700);
   --positive: var(--color-emerald-700);
   --negative: var(--color-rose-700);
+  --ring: var(--color-stone-900);
   --cover-empty: var(--color-stone-200);
   --cover-empty-foreground: var(--color-stone-700);
 }
@@ -98,6 +99,7 @@
     --like: var(--color-red-400);
     --positive: var(--color-emerald-400);
     --negative: var(--color-rose-400);
+    --ring: var(--color-stone-50);
     --cover-empty: var(--color-stone-700);
     --cover-empty-foreground: var(--color-stone-100);
   }
@@ -125,6 +127,7 @@
   --color-like: var(--like);
   --color-positive: var(--positive);
   --color-negative: var(--negative);
+  --color-ring: var(--ring);
   --color-cover-empty: var(--cover-empty);
   --color-cover-empty-foreground: var(--cover-empty-foreground);
 
@@ -151,6 +154,91 @@
   --text-color-zinc-600: var(--muted-foreground);
   --text-color-red-500: var(--like);
   --text-color-red-600: var(--destructive);
+}
+
+/* 키보드(Tab)로 옮겨 다닐 때 지금 어디인지 보이는 테두리. 손가락이나 마우스로 누를 때는 안 보인다.
+   입력칸은 outline-none + 테두리 색으로 따로 표시한다 */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* 누를 수 있는 것의 커서 올림 · 눌림 모양. 종류마다 하나씩만 두고, 화면에서는 이름만 붙인다 (DESIGN.md 7. 상태)
+   - tap: 바탕이 없거나 옅은 버튼 · 칩 · 메뉴 · 목록 줄 · 글 카드 → 글씨색을 옅게 덮는다
+   - tap-fill: 색이 꽉 찬 버튼 → 글씨색을 조금 더 진하게 덮는다
+   - tap-text: 글자만 있는 링크 · 버튼 → 밑줄, 누르면 흐리게
+   - tap-dim: 표지 · 프로필 사진 → 살짝 흐리게
+   휴대폰에서는 올림이 없고 눌림만 보인다. 못 누르는 상태(disabled)에서는 변하지 않는다 */
+@property --tap {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@utility tap {
+  --tap-hover: 6%;
+  --tap-press: 12%;
+  @apply tap-tint;
+}
+
+@utility tap-fill {
+  --tap-hover: 14%;
+  --tap-press: 24%;
+  @apply tap-tint;
+}
+
+@utility tap-tint {
+  /* 색 섞기를 모르는 옛 브라우저에서는 글씨색으로 꽉 차 버리므로 아예 넣지 않는다 */
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    background-image: linear-gradient(color-mix(in srgb, currentColor var(--tap), transparent) 0 0);
+  }
+  background-origin: border-box;
+  transition: --tap 150ms;
+  -webkit-tap-highlight-color: transparent;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      --tap: var(--tap-hover);
+    }
+  }
+  &:active:not(:disabled) {
+    --tap: var(--tap-press);
+  }
+}
+
+@utility tap-text {
+  -webkit-tap-highlight-color: transparent;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      text-decoration-line: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 2px;
+    }
+  }
+  &:active:not(:disabled) {
+    opacity: 0.6;
+  }
+}
+
+@utility tap-dim {
+  transition: opacity 150ms;
+  -webkit-tap-highlight-color: transparent;
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      opacity: 0.8;
+    }
+  }
+  &:active:not(:disabled) {
+    opacity: 0.6;
+  }
+}
+
+/* 누를 수 있는 버튼에는 손 모양 커서 (Tailwind 기본은 화살표) */
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
 /* 스크롤바 자리를 항상 비워 둔다: 글이 적어 스크롤바가 없어져도 화면 폭이 바뀌어 내용이 커지거나 밀리지 않게 */

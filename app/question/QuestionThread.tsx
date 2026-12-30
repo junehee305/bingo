@@ -24,11 +24,11 @@ export default async function QuestionThread({ question, isToday }: { question: 
       {isToday && <MarkQuestionSeen />}
       {/* 질문 카드 */}
       <section className="px-4 pt-4 pb-5">
-        <div className="rounded-2xl bg-zinc-100 px-5 py-6 dark:bg-zinc-900">
+        <div className="rounded-2xl bg-zinc-100 p-4 dark:bg-zinc-900">
           <p className="text-xs text-zinc-500">
             {isToday ? "오늘의 질문" : "지난 질문"} · {questionDateLabel(question.question_date)}
           </p>
-          <h2 className="mt-2 text-lg leading-snug font-bold break-keep">{question.question}</h2>
+          <h2 className="mt-2 text-lg leading-snug font-semibold break-keep">{question.question}</h2>
         </div>
       </section>
 
@@ -65,9 +65,9 @@ export function PastQuestionList({ questions }: { questions: QuestionWithCount[]
       <ul>
         {questions.map((q) => (
           <li key={q.id}>
-            <Link href={`/question/${q.id}`} className="block border-b border-zinc-100 px-4 py-3 dark:border-zinc-900">
+            <Link href={`/question/${q.id}`} className="tap block border-b border-zinc-100 px-4 py-3 dark:border-zinc-900">
               <p className="text-xs text-zinc-500">{questionDateLabel(q.question_date)}</p>
-              <p className="mt-0.5 text-sm font-medium break-keep">{q.question}</p>
+              <p className="mt-0.5 text-sm font-semibold break-keep">{q.question}</p>
               <p className="mt-1 text-xs text-zinc-500">댓글 {q.comment_count}</p>
             </Link>
           </li>

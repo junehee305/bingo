@@ -49,7 +49,7 @@ export default function GoogleLoginButton({ next }: { next?: string | null } = {
         type="button"
         onClick={handleClick}
         disabled={loading}
-        className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-background py-3 font-semibold disabled:opacity-40 dark:border-zinc-700"
+        className="tap flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-background py-3 font-semibold disabled:opacity-40 dark:border-zinc-700"
       >
         <GoogleLogo />
         {loading ? "구글로 이동 중…" : "구글로 시작하기"}

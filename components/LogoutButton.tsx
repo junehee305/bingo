@@ -46,7 +46,7 @@ export default function LogoutButton({ className = "", unstyled = false }: { cla
         type="button"
         onClick={() => setConfirmOpen(true)}
         className={
-          unstyled ? className : `rounded-full px-3 py-1.5 text-sm text-zinc-600 disabled:opacity-50 dark:text-zinc-400 ${className}`
+          unstyled ? className : `tap rounded-full px-3 py-1.5 text-sm text-zinc-600 disabled:opacity-40 dark:text-zinc-400 ${className}`
         }
       >
         로그아웃
@@ -58,7 +58,7 @@ export default function LogoutButton({ className = "", unstyled = false }: { cla
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="logout-title"
-            className="w-full max-w-xs rounded-2xl bg-background p-5 text-left shadow-xl"
+            className="w-full max-w-xs rounded-2xl bg-background p-6 text-left shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <h2 id="logout-title" className="text-base font-semibold text-foreground">
@@ -70,7 +70,7 @@ export default function LogoutButton({ className = "", unstyled = false }: { cla
                 type="button"
                 onClick={close}
                 disabled={loading}
-                className="flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold text-foreground dark:border-zinc-700"
+                className="tap flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold text-foreground dark:border-zinc-700"
               >
                 취소
               </button>
@@ -79,7 +79,7 @@ export default function LogoutButton({ className = "", unstyled = false }: { cla
                 onClick={logout}
                 disabled={loading}
                 autoFocus
-                className="flex-1 rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background disabled:opacity-50"
+                className="tap-fill flex-1 rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background disabled:opacity-40"
               >
                 {loading ? "로그아웃 중…" : "로그아웃"}
               </button>

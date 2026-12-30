@@ -19,6 +19,8 @@ export type EventProps = {
   post_write_opened: { work_id?: string };
   /** 남의 글 상세를 엶 (내 글은 남기지 않음) */
   post_viewed: { post_id: string };
+  /** 남의 스포일러 글에서 "스포일러 확인하기"를 누름 (댓글 스포일러는 남기지 않음) */
+  spoiler_revealed: { post_id: string };
   /** 다른 사람 프로필을 봄 (내 프로필은 남기지 않음) */
   profile_viewed: { profile_id: string };
   /** "대화하기"를 누름. from: 어느 화면에서 눌렀는지 */
@@ -51,6 +53,7 @@ export const EVENT_FIELDS: { [K in EventName]: (keyof EventProps[K])[] } = {
   app_visit: ["source", "standalone"],
   post_write_opened: ["work_id"],
   post_viewed: ["post_id"],
+  spoiler_revealed: ["post_id"],
   profile_viewed: ["profile_id"],
   chat_clicked: ["match_id", "from"],
   match_viewed: ["match_count"],

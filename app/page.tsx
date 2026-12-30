@@ -3,6 +3,7 @@ import Link from "next/link";
 import Logo from "@/components/Logo";
 import NotificationBell from "@/components/NotificationBell";
 import PostCard from "@/components/PostCard";
+import WriteButton from "@/components/WriteButton";
 import { getFeed, getHotFeed, getRecommendedFeed } from "@/app/board/queries";
 import PullToRefresh from "@/app/board/PullToRefresh";
 import { ReplyProvider } from "@/app/board/[postId]/ReplyContext";
@@ -35,16 +36,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <h1 className="text-xl"><Logo /></h1>
           <p className="text-xs text-zinc-500">같은 작품, 다른 관점</p>
         </div>
-        <div className="flex items-center gap-2">
-          {/* (하연 추가) 알림 종: 안 읽은 알림 수, 누르면 /notifications */}
-          <NotificationBell />
-          <Link
-            href="/board/new"
-            className="rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
-          >
-            글쓰기
-          </Link>
-        </div>
+        {/* (하연 추가) 알림 종: 안 읽은 알림 수, 누르면 /notifications */}
+        <NotificationBell />
       </header>
 
       {/* 왼쪽: 오늘의 질문 / 오른쪽 끝: 정렬 고르기 */}
@@ -58,12 +51,21 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <Feed searchParams={searchParams} />
         </Suspense>
       </PullToRefresh>
+
+      {/* (남길 추가) 떠 있는 글쓰기 버튼. 오늘의 질문 탭에는 아래에 답변 입력칸이 있어서 겹치지 않게 뺀다 */}
+      <Suspense fallback={null}>
+        <WriteButtonFromUrl searchParams={searchParams} />
+      </Suspense>
     </main>
   );
 }
 
 async function SortTabsFromUrl({ searchParams }: { searchParams: HomeSearchParams }) {
   return <SortTabs sort={await readSort(searchParams)} />;
+}
+
+async function WriteButtonFromUrl({ searchParams }: { searchParams: HomeSearchParams }) {
+  return (await readSort(searchParams)) === "question" ? null : <WriteButton />;
 }
 
 function SortTabs({ sort }: { sort: Sort }) {
@@ -73,7 +75,7 @@ function SortTabs({ sort }: { sort: Sort }) {
       replace
       scroll={false}
       aria-current={sort === value ? "page" : undefined}
-      className={`rounded-full px-2.5 py-1 ${sort === value ? "bg-zinc-100 font-semibold text-foreground dark:bg-zinc-800" : "text-zinc-500"}`}
+      className={`tap rounded-full px-2.5 py-1 ${sort === value ? "bg-zinc-100 font-semibold text-foreground dark:bg-zinc-800" : "text-zinc-500"}`}
     >
       {label}
     </Link>
@@ -113,7 +115,7 @@ async function Feed({ searchParams }: { searchParams: HomeSearchParams }) {
   }
 
   return (
-    <section aria-label={sort === "hot" ? "HOT 감상 글" : sort === "latest" ? "최신 감상 글" : "추천 감상 글"}>
+    <section className="pb-20" aria-label={sort === "hot" ? "HOT 감상 글" : sort === "latest" ? "최신 감상 글" : "추천 감상 글"}>
       {posts.map((post) => (
         <PostCard key={post.id} post={post} from="home" />
       ))}

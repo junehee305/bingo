@@ -40,7 +40,7 @@ async function Dashboard() {
     <>
       <Link
         href="/admin/matches"
-        className="mx-4 mt-4 flex items-center justify-between rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+        className="tap mx-4 mt-4 flex items-center justify-between rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
       >
         매칭 관리 <span aria-hidden>→</span>
       </Link>
@@ -148,7 +148,7 @@ function MemberRow({ member: m }: { member: Member }) {
         <p className="truncate font-medium">{m.email ?? "(이메일 없음)"}</p>
         <p className="truncate text-xs text-zinc-500">
           {m.nickname ? (
-            <Link href={`/profile/${m.id}`} className="underline-offset-2 hover:underline">
+            <Link href={`/profile/${m.id}`} className="tap-text underline-offset-2">
               {m.nickname}
             </Link>
           ) : (

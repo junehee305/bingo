@@ -24,5 +24,5 @@ async function Contact() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   // key: 다른 계정으로 로그인하면 앞 사람이 쓰던 내용이 남지 않게
-  return <ContactForm key={user.id} email={user.email ?? null} />;
+  return <ContactForm key={user.id} hasEmail={Boolean(user.email)} />;
 }

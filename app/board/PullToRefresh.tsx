@@ -150,7 +150,7 @@ export default function PullToRefresh({ children }: { children: ReactNode }) {
             style={refreshing ? undefined : { transform: `rotate(${pull * 4}deg)`, opacity: Math.min(1, pull / THRESHOLD) }}
             fill="none"
             stroke="currentColor"
-            strokeWidth={2.2}
+            strokeWidth={2}
             strokeLinecap="round"
           >
             <path d="M12 3a9 9 0 1 0 9 9" />

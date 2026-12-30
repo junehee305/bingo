@@ -44,7 +44,7 @@ export function SpoilerPreview({ children }: { children: ReactNode }) {
     <div className="relative min-h-12">
       <Blurred>{children}</Blurred>
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <span className="flex items-center gap-1.5 rounded-full border whitespace-nowrap border-zinc-300 bg-background/90 px-3 py-1 text-xs font-medium text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
+        <span className="flex items-center gap-1.5 rounded-full border whitespace-nowrap border-zinc-300 bg-background/90 px-3 py-1 text-xs font-semibold text-zinc-600 dark:border-zinc-700 dark:text-zinc-300">
           <WarningIcon />
           스포일러 포함
         </span>
@@ -54,7 +54,16 @@ export function SpoilerPreview({ children }: { children: ReactNode }) {
 }
 
 /** 글 상세용: 흐린 본문 + 가운데 "⚠ 스포일러 확인하기" 버튼 → 누르면 본문 보이기 */
-export function SpoilerReveal({ children, size = "md" }: { children: ReactNode; size?: "md" | "sm" }) {
+export function SpoilerReveal({
+  children,
+  size = "md",
+  onReveal,
+}: {
+  children: ReactNode;
+  size?: "md" | "sm";
+  /** 버튼을 눌러 본문을 열었을 때 한 번 */
+  onReveal?: () => void;
+}) {
   const [shown, setShown] = useState(false);
   if (shown) return <>{children}</>;
 
@@ -65,8 +74,11 @@ export function SpoilerReveal({ children, size = "md" }: { children: ReactNode; 
       <div className="absolute inset-0 flex items-center justify-center">
         <button
           type="button"
-          onClick={() => setShown(true)}
-          className={`flex items-center gap-1.5 rounded-full border whitespace-nowrap border-zinc-300 bg-zinc-100 ${small ? "px-3 py-1 text-xs" : "px-4 py-2 text-sm"} font-semibold text-zinc-700 shadow-sm transition-colors hover:bg-zinc-200 active:bg-zinc-300 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 dark:active:bg-zinc-600`}
+          onClick={() => {
+            setShown(true);
+            onReveal?.();
+          }}
+          className={`tap flex items-center gap-1.5 rounded-full border whitespace-nowrap border-zinc-300 bg-zinc-100 ${small ? "px-3 py-1 text-xs" : "px-4 py-2 text-sm"} font-semibold text-zinc-700 shadow-sm dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200`}
         >
           <WarningIcon />
           스포일러 확인하기

@@ -60,7 +60,7 @@ export default function BlockMenu({ partnerId, partnerName, blocked }: Props) {
               role="alertdialog"
               aria-modal="true"
               aria-labelledby={titleId}
-              className="w-full max-w-xs rounded-2xl bg-background p-5 shadow-xl"
+              className="w-full max-w-xs rounded-2xl bg-background p-6 shadow-lg"
               onClick={(e) => e.stopPropagation()}
             >
               <h2 id={titleId} className="text-base font-semibold break-keep">
@@ -81,7 +81,7 @@ export default function BlockMenu({ partnerId, partnerName, blocked }: Props) {
                   type="button"
                   onClick={() => setMode(null)}
                   disabled={pending}
-                  className="flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
+                  className="tap flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
                 >
                   취소
                 </button>
@@ -89,7 +89,7 @@ export default function BlockMenu({ partnerId, partnerName, blocked }: Props) {
                   type="button"
                   onClick={confirm}
                   disabled={pending}
-                  className={`flex-1 rounded-lg py-2.5 text-sm font-semibold disabled:opacity-50 ${
+                  className={`tap-fill flex-1 rounded-lg py-2.5 text-sm font-semibold disabled:opacity-40 ${
                     unblock ? "bg-foreground text-background" : "bg-destructive-fill text-destructive-foreground"
                   }`}
                 >

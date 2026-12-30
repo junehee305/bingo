@@ -8,10 +8,10 @@ import { createClient } from "@/lib/supabase/client";
 const MIN_PASSWORD = 6; // 회원가입과 같은 규칙 (Supabase 기본 최소 길이)
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 bg-transparent px-4 py-3 text-[15px] outline-none focus:border-foreground dark:border-zinc-700";
+  "w-full rounded-lg border border-input bg-transparent px-4 py-3 text-base outline-none focus:border-foreground";
 
 /** "비밀번호 변경" 글씨 버튼 모양 (옆의 로그아웃도 같은 모양) */
-const TEXT_BUTTON = "text-xs text-zinc-500 underline underline-offset-2 disabled:opacity-50";
+const TEXT_BUTTON = "tap-text text-xs text-zinc-500 underline underline-offset-2 disabled:opacity-40";
 
 type Notice = { type: "error" | "info"; text: string } | null;
 
@@ -37,14 +37,8 @@ export default function PasswordForm({ email, hasPassword }: { email: string | n
   );
 
   if (!hasPassword || !email) {
-    return (
-      <>
-        <p className="mt-4 text-sm text-zinc-500">
-          구글로 로그인한 계정은 비밀번호가 없어서 여기서 바꿀 수 없어요.
-        </p>
-        <div className="mt-2">{side}</div>
-      </>
-    );
+    // 구글로 로그인한 계정은 비밀번호가 없다 → 비밀번호 변경을 아예 보여 주지 않는다
+    return <div className="mt-4">{side}</div>;
   }
 
   const tooShort = next.length > 0 && next.length < MIN_PASSWORD;
@@ -164,14 +158,14 @@ export default function PasswordForm({ email, hasPassword }: { email: string | n
             setConfirm("");
             setNotice(null);
           }}
-          className="rounded-lg border border-zinc-300 px-5 py-3 text-sm font-semibold dark:border-zinc-700"
+          className="tap rounded-lg border border-zinc-300 px-5 py-3 text-sm font-semibold dark:border-zinc-700"
         >
           취소
         </button>
         <button
           type="submit"
           disabled={!canSubmit}
-          className="flex-1 rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-50"
+          className="tap-fill flex-1 rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
         >
           {saving ? "변경하는 중…" : "비밀번호 변경"}
         </button>

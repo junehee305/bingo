@@ -85,7 +85,7 @@ export async function sendDailyDigest(
             "",
             `매칭 확인하기: ${matchLink}`,
             ...(others.length > 0
-              ? ["", `외 읽지 않은 알림 ${others.length}건`, ...lines.map((l) => `· ${l}`), ...(more > 0 ? [`그리고 ${more}건 더`] : [])]
+              ? ["", `외 읽지 않은 알림 ${others.length}건`, ...lines.map((l) => `- ${l}`), ...(more > 0 ? [`그리고 ${more}건 더`] : [])]
               : []),
           ].join("\n"),
           html: matchHtml(others.length, lines, more, matchLink),
@@ -101,7 +101,7 @@ export async function sendDailyDigest(
           text: [
             `읽지 않은 알림 ${rows.length}개가 있어요.`,
             "",
-            ...lines.map((l) => `· ${l}`),
+            ...lines.map((l) => `- ${l}`),
             ...(more > 0 ? [`외 ${more}개`] : []),
             "",
             `BINGO에서 보기: ${link}`,

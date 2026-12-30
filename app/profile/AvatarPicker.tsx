@@ -32,17 +32,17 @@ export function CoverPickerSheet({ open, onClose, works, selected, onPick, busy,
 
   const withCover = works.filter((w) => w.cover_url);
   const optionClass = (active: boolean) =>
-    `relative block aspect-square w-full overflow-hidden rounded-full ring-offset-2 ring-offset-background ${
+    `tap-dim relative block aspect-square w-full overflow-hidden rounded-full ring-offset-2 ring-offset-background ${
       active ? "ring-2 ring-foreground" : ""
     }`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal aria-label="프로필 사진 고르기">
-      <button type="button" aria-label="닫기" onClick={onClose} className="absolute inset-0 bg-black/40" />
+      <button type="button" aria-label="닫기" onClick={onClose} className="cursor-default absolute inset-0 bg-black/40" />
       <div className="relative max-h-[75vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-background px-4 pt-4 pb-8">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-base font-semibold">프로필 사진 고르기</h2>
-          <button type="button" onClick={onClose} aria-label="닫기" className="rounded-full px-2 py-1 text-lg text-zinc-500">
+          <button type="button" onClick={onClose} aria-label="닫기" className="tap rounded-full px-2 py-1 text-lg text-zinc-500">
             ✕
           </button>
         </div>
@@ -143,7 +143,7 @@ export function MyProfilePhoto({ userId, avatarUrl, nickname, works }: MyPhotoPr
           setError(null);
           setOpen(true);
         }}
-        className="relative shrink-0 rounded-full"
+        className="tap-dim relative shrink-0 rounded-full"
         aria-label="프로필 사진 바꾸기"
       >
         <ProfilePhoto src={current} size={64} label={nickname ?? undefined} />

@@ -43,7 +43,7 @@ export default function NotificationList({ items }: { items: Item[] }) {
           type="button"
           onClick={readAll}
           disabled={pending || unreadCount === 0}
-          className="text-xs text-zinc-500 underline underline-offset-2 disabled:no-underline disabled:opacity-40"
+          className="tap-text text-xs text-zinc-500 underline underline-offset-2 disabled:no-underline disabled:opacity-40"
         >
           모두 읽음
         </button>
@@ -56,7 +56,7 @@ export default function NotificationList({ items }: { items: Item[] }) {
               <button
                 type="button"
                 onClick={() => open(n)}
-                className={`flex w-full items-center gap-3 border-b border-zinc-100 px-4 py-3 text-left dark:border-zinc-900 ${
+                className={`tap flex w-full items-center gap-3 border-b border-zinc-100 px-4 py-3 text-left dark:border-zinc-900 ${
                   unread ? "bg-amber-50 dark:bg-zinc-900" : ""
                 }`}
               >

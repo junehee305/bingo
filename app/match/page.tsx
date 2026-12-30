@@ -54,7 +54,7 @@ function MatchIntro({ loggedIn }: { loggedIn: boolean }) {
 
       <Link
         href="/match/start"
-        className="mt-6 block rounded-lg bg-foreground py-3 text-center text-sm font-semibold text-background"
+        className="tap-fill mt-6 block rounded-lg bg-foreground py-3 text-center text-sm font-semibold text-background"
       >
         매칭 시작하기
       </Link>
@@ -78,7 +78,6 @@ async function TodayMatches() {
         {/* 매칭이 시작된 날(가장 최근 오후 6시)의 날짜. 다음날 오전에 봐도 어제 저녁 매칭이면 어제 날짜 */}
         <p className="text-xs text-zinc-500">{dateFormat.format(new Date(startOfMatchDayKST()))}</p>
         <h1 className="mt-0.5 text-2xl font-semibold tracking-tight">오늘의 매칭</h1>
-        <p className="mt-1 text-sm text-zinc-500">오늘 이야기 나눠 보면 좋을 분이에요.</p>
       </header>
 
       {matches.length > 0 ? (
@@ -124,7 +123,7 @@ function MatchCard({ match }: { match: MatchItem }) {
       <div className="flex items-center gap-3 p-4">
         <Avatar src={partner.avatar_url} href={`/profile/${partner.id}`} size={48} label={partner.nickname ?? undefined} />
         <div className="min-w-0 flex-1">
-          <Link href={`/profile/${partner.id}`} className="block truncate font-bold">
+          <Link href={`/profile/${partner.id}`} className="tap-text block truncate font-semibold">
             {partner.nickname ?? "이름 없음"}
           </Link>
           {partner.preference && (
@@ -138,7 +137,7 @@ function MatchCard({ match }: { match: MatchItem }) {
         <div className="flex items-center gap-3 bg-zinc-50 px-4 py-3 dark:bg-zinc-900">
           <WorkCover work={work} size="sm" href={`/board/work/${work.id}`} />
           <div className="min-w-0 flex-1">
-            <Link href={`/board/work/${work.id}`} className="block truncate text-sm font-semibold">
+            <Link href={`/board/work/${work.id}`} className="tap-text block truncate text-sm font-semibold">
               {work.title}
             </Link>
             <p className="mt-0.5 text-xs text-zinc-500">
@@ -151,8 +150,8 @@ function MatchCard({ match }: { match: MatchItem }) {
       {/* AI 대화거리 */}
       {match.ai_summary && (
         <div className="mx-4 mt-4 rounded-lg bg-brand-soft px-4 py-3">
-          <p className="text-sm font-semibold">이런 얘기 해 보세요</p>
-          <p className="mt-1 text-sm leading-relaxed">{match.ai_summary}</p>
+          <p className="text-sm font-semibold">이런 얘기는 어떤가요?</p>
+          <p className="mt-2 text-sm leading-relaxed">{match.ai_summary}</p>
         </div>
       )}
 

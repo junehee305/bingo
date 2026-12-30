@@ -98,7 +98,7 @@ export default function OnboardingFlow({ userId, initialNickname, next }: Props)
           type="button"
           onClick={() => void finish()}
           disabled={busy}
-          className="w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-50"
+          className="tap-fill w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
         >
           {busy ? "저장하는 중…" : "시작하기"}
         </button>

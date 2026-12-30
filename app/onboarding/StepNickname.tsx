@@ -26,20 +26,20 @@ export default function StepNickname({ userId, value, onChange, error }: Props) 
           maxLength={NICKNAME_MAX + 5}
           aria-label="이름"
           aria-describedby="nickname-status"
-          className={`min-w-0 flex-1 rounded-lg border bg-transparent px-4 py-3 text-[15px] outline-none focus:border-foreground ${
-            status === true || error ? "border-red-500" : "border-zinc-300 dark:border-zinc-700"
+          className={`min-w-0 flex-1 rounded-lg border bg-transparent px-4 py-3 text-base outline-none focus:border-foreground ${
+            status === true || error ? "border-red-500" : "border-input"
           }`}
         />
         <button
           type="button"
           onClick={() => onChange(generateNickname())}
-          className="shrink-0 rounded-lg border border-zinc-300 px-3 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+          className="tap shrink-0 rounded-lg border border-zinc-300 px-3 text-sm text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
         >
           다시 만들기
         </button>
       </div>
       <p className={`text-xs ${length > NICKNAME_MAX ? "text-red-600" : "text-zinc-500"}`}>
-        {NICKNAME_MIN}~{NICKNAME_MAX}자 · 현재 {length}자 · 나중에 프로필에서 바꿀 수 있어요
+        {NICKNAME_MIN}~{NICKNAME_MAX}자, 현재 {length}자. 나중에 프로필에서 바꿀 수 있어요.
       </p>
       <NicknameStatusText id="nickname-status" status={status} error={error} />
     </div>

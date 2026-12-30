@@ -43,7 +43,7 @@ export default function RaterStrip({ raters }: { raters: Rater[] }) {
                 role="tab"
                 aria-selected={filter === c.key}
                 onClick={() => setFilter(c.key)}
-                className={`flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
+                className={`tap flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${
                   filter === c.key
                     ? "border-foreground bg-foreground text-background"
                     : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
@@ -61,7 +61,7 @@ export default function RaterStrip({ raters }: { raters: Rater[] }) {
                 const name = r.nickname ?? "이름 없음";
                 return (
                   <li key={r.id} className="w-14 shrink-0 snap-start">
-                    <Link href={`/profile/${r.id}`} className="flex flex-col items-center">
+                    <Link href={`/profile/${r.id}`} className="tap-dim flex flex-col items-center">
                       <span className="relative">
                         <ProfilePhoto src={r.avatar_url} size={44} label={name} />
                         {/* 평가 표정: 사진 오른쪽 아래 */}

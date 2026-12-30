@@ -35,7 +35,7 @@ export function TabBar({ pathname }: { pathname?: string }) {
             <li key={tab.href} className="flex-1">
               <Link
                 href={tab.href}
-                className={`relative block py-3 text-center text-sm ${active ? "font-semibold text-foreground" : "text-zinc-500"}`}
+                className={`tap relative block py-3 text-center text-sm ${active ? "font-semibold text-foreground" : "text-zinc-500"}`}
                 aria-current={active ? "page" : undefined}
               >
                 {/* 지금 있는 탭 표시 */}

@@ -52,7 +52,7 @@ function LikeHeart({ liked, count, size = "sm", save }: HeartProps & { save: (li
       onClick={() => void handleClick()}
       aria-pressed={state.liked}
       aria-label={state.liked ? `좋아요 취소 (${state.count})` : `좋아요 (${state.count})`}
-      className={`relative z-10 -my-1 -ml-1 flex items-center gap-1 rounded p-1 ${text} ${
+      className={`tap relative z-10 -my-1 -ml-1 flex items-center gap-1 rounded p-1 ${text} ${
         state.liked ? "text-red-500" : "text-zinc-500"
       }`}
     >
@@ -102,7 +102,7 @@ export default function LikeButton({ postId, liked, count, size = "sm", likers =
         <Link
           href={`/board/${postId}/likes`}
           aria-label="좋아요 누른 사람 보기"
-          className="relative z-10 -my-1 flex items-center rounded p-1"
+          className="tap-dim relative z-10 -my-1 flex items-center rounded p-1"
         >
           {likers.map((person, i) => (
             <span key={person.id} className={`rounded-full ring-2 ring-background ${i > 0 ? "-ml-1.5" : ""}`}>

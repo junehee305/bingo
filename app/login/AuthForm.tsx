@@ -123,7 +123,7 @@ export default function AuthForm() {
   }
 
   const inputClass =
-    "w-full rounded-lg border border-zinc-300 bg-transparent px-4 py-3 text-[15px] outline-none focus:border-foreground dark:border-zinc-700";
+    "w-full rounded-lg border border-input bg-transparent px-4 py-3 text-base outline-none focus:border-foreground";
 
   return (
     <div>
@@ -136,7 +136,7 @@ export default function AuthForm() {
             role="tab"
             aria-selected={mode === m}
             onClick={() => switchMode(m)}
-            className={`rounded-md py-2 font-semibold ${mode === m ? "bg-background shadow-sm" : "text-zinc-500"}`}
+            className={`tap rounded-md py-2 font-semibold ${mode === m ? "bg-background shadow-sm" : "text-zinc-500"}`}
           >
             {m === "login" ? "로그인" : "회원가입"}
           </button>
@@ -145,7 +145,7 @@ export default function AuthForm() {
 
       <form onSubmit={handleSubmit} className="space-y-3" noValidate>
         <div>
-          <label htmlFor="email" className="mb-1 block text-sm font-medium">
+          <label htmlFor="email" className="mb-1 block text-sm font-semibold">
             이메일 (ID)
           </label>
           <input
@@ -163,7 +163,7 @@ export default function AuthForm() {
         </div>
 
         <div>
-          <label htmlFor="password" className="mb-1 block text-sm font-medium">
+          <label htmlFor="password" className="mb-1 block text-sm font-semibold">
             비밀번호
           </label>
           <input
@@ -182,7 +182,7 @@ export default function AuthForm() {
 
         {isSignup && (
           <div>
-            <label htmlFor="password-confirm" className="mb-1 block text-sm font-medium">
+            <label htmlFor="password-confirm" className="mb-1 block text-sm font-semibold">
               비밀번호 확인
             </label>
             <input
@@ -218,7 +218,7 @@ export default function AuthForm() {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="w-full rounded-lg bg-foreground py-3 font-semibold text-background disabled:opacity-40"
+          className="tap-fill w-full rounded-lg bg-foreground py-3 font-semibold text-background disabled:opacity-40"
         >
           {loading ? "잠시만요…" : isSignup ? "회원가입" : "로그인"}
         </button>

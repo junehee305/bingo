@@ -13,7 +13,7 @@ export default function ChatButton({ matchId, label = "대화하기", from }: Pr
     <Link
       href={`/chat/${matchId}`}
       onClick={() => void sendEvent("chat_clicked", { match_id: matchId, from })}
-      className="inline-flex w-full items-center justify-center rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background"
+      className="tap-fill inline-flex w-full items-center justify-center rounded-lg bg-foreground py-2.5 text-sm font-semibold text-background"
     >
       {label}
     </Link>

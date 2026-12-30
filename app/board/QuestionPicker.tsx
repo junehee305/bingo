@@ -15,14 +15,14 @@ export default function QuestionPicker({ questions, value, onChange, disabled = 
   return (
     <div className="mt-2">
       {value ? (
-        <div className="flex items-center gap-2 rounded-lg bg-brand-soft py-1 pr-1 pl-3">
-          <p className="min-w-0 flex-1 py-1.5 text-sm font-medium break-keep">{value}</p>
+        <div className="flex items-center gap-2 rounded-lg bg-brand-soft pl-3">
+          <p className="min-w-0 flex-1 py-2 text-sm font-semibold break-keep">{value}</p>
           <button
             type="button"
             onClick={() => onChange(null)}
             disabled={disabled}
             aria-label="질문 떼기"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm"
+            className="tap flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm"
           >
             ✕
           </button>
@@ -38,10 +38,10 @@ export default function QuestionPicker({ questions, value, onChange, disabled = 
               type="button"
               onClick={() => onChange(q)}
               disabled={disabled}
-              className={`rounded-full border px-2 text-[11px] tracking-tight whitespace-nowrap ${
+              className={`tap rounded-full border px-2 py-1 text-[11px] tracking-tight whitespace-nowrap ${
                 value
-                  ? "border-zinc-200 py-1 text-zinc-500 dark:border-zinc-800"
-                  : "border-zinc-300 py-1.5 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+                  ? "border-zinc-200 text-zinc-500 dark:border-zinc-800"
+                  : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
               }`}
             >
               {q}

@@ -145,11 +145,11 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
       {/* 위쪽 막대: 취소(글 수정은 ←) · 제목 · 등록(저장) */}
       <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200 bg-background/95 px-2 py-2 backdrop-blur dark:border-zinc-800">
         {isEdit ? (
-          <button type="button" onClick={() => router.back()} aria-label="뒤로 가기" className="rounded-full px-3 py-1.5 text-lg">
+          <button type="button" onClick={() => router.back()} aria-label="뒤로 가기" className="tap rounded-full px-3 py-1.5 text-lg">
             ←
           </button>
         ) : (
-          <button type="button" onClick={() => router.back()} className="rounded-full px-3 py-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+          <button type="button" onClick={() => router.back()} className="tap rounded-full px-3 py-1.5 text-sm text-zinc-600 dark:text-zinc-400">
             취소
           </button>
         )}
@@ -157,7 +157,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="rounded-lg bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-30"
+          className="tap-fill rounded-lg bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-40"
         >
           {isEdit ? (locked ? "저장 중" : "저장") : locked ? "등록 중" : "등록"}
         </button>
@@ -189,7 +189,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
                   type="button"
                   onClick={() => setPicking(true)}
                   disabled={locked}
-                  className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-semibold dark:border-zinc-700"
+                  className="tap rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-semibold dark:border-zinc-700"
                 >
                   바꾸기
                 </button>
@@ -204,9 +204,9 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
                   <ul className="mt-2 flex gap-3 overflow-x-auto pb-1">
                     {ratedWorks.map((w) => (
                       <li key={w.id} className="w-16 shrink-0">
-                        <button type="button" onClick={() => pick(w)} className="block w-full text-left">
+                        <button type="button" onClick={() => pick(w)} className="tap-dim block w-full text-left">
                           <WorkCover work={w} size="sm" />
-                          <span className="mt-1 block truncate text-[11px] font-medium">{w.title}</span>
+                          <span className="mt-1 block truncate text-[11px] font-semibold">{w.title}</span>
                           <RatingBadge rating={myRatings[w.id]} />
                         </button>
                       </li>
@@ -236,7 +236,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
                 aria-pressed={rating === r}
                 onClick={() => changeRating(r)}
                 disabled={locked}
-                className={`flex-1 rounded-full py-2 text-sm ${
+                className={`tap flex-1 rounded-full py-2 text-sm ${
                   rating === r
                     ? "bg-foreground font-semibold text-background"
                     : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
@@ -279,7 +279,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
           disabled={locked}
           rows={10}
           placeholder={noWorkYet ? "먼저 작품을 골라 주세요." : contentPlaceholder(work?.title ?? null, rating, question)}
-          className="mt-2 w-full resize-none rounded-lg border border-zinc-300 bg-transparent p-3 text-[15px] leading-relaxed outline-none focus:border-foreground dark:border-zinc-700"
+          className="mt-2 w-full resize-none rounded-lg border border-input bg-transparent p-3 text-base leading-relaxed outline-none focus:border-foreground"
         />
         <p className={`mt-1 text-right text-xs tabular-nums ${content.length > MAX ? "text-red-600" : "text-zinc-500"}`}>
           {content.length.toLocaleString()} / {MAX.toLocaleString()}

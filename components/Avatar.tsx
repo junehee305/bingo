@@ -43,7 +43,7 @@ export default function Avatar({ src, size = 40, href, label }: Props) {
     );
 
   return href ? (
-    <Link href={href} className="shrink-0">
+    <Link href={href} className="tap-dim shrink-0">
       {icon}
     </Link>
   ) : (

@@ -92,25 +92,25 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
           setOpen(true);
         }}
         aria-label={current ? `${work.title} 평가 바꾸기` : `${work.title} 평가하기`}
-        className="flex h-4 items-center"
+        className="tap-dim flex h-4 items-center"
       >
         {current ? <RatingBadge rating={current} /> : <UnratedIcon />}
       </button>
 
       {open && (
         <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[15vh]" role="dialog" aria-modal aria-label="평가하기">
-          <button type="button" aria-label="닫기" onClick={close} className="absolute inset-0 bg-black/40" />
-          <div className="relative w-full max-w-md rounded-2xl bg-background px-4 pt-4 pb-5 shadow-xl">
+          <button type="button" aria-label="닫기" onClick={close} className="cursor-default absolute inset-0 bg-black/40" />
+          <div className="relative w-full max-w-md rounded-2xl bg-background px-4 pt-4 pb-5 shadow-lg">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-base font-semibold">{confirmDelete ? "감상한 작품에서 삭제할까요?" : "어땠나요?"}</h2>
-              <button type="button" onClick={close} aria-label="닫기" className="rounded-full px-2 py-1 text-lg text-zinc-500">
+              <button type="button" onClick={close} aria-label="닫기" className="tap rounded-full px-2 py-1 text-lg text-zinc-500">
                 ✕
               </button>
             </div>
             <div className="flex items-center gap-3">
               <WorkCover work={work} size="sm" />
               <div className="min-w-0">
-                <p className="truncate text-sm font-medium">{work.title}</p>
+                <p className="truncate text-sm font-semibold">{work.title}</p>
                 {work.creator && <p className="truncate text-xs text-zinc-500">{work.creator}</p>}
               </div>
             </div>
@@ -122,7 +122,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
                     type="button"
                     onClick={() => setConfirmDelete(false)}
                     disabled={saving}
-                    className="flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
+                    className="tap flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
                   >
                     취소
                   </button>
@@ -130,7 +130,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
                     type="button"
                     onClick={remove}
                     disabled={saving}
-                    className="flex-1 rounded-lg bg-destructive-fill py-2.5 text-sm font-semibold text-destructive-foreground disabled:opacity-50"
+                    className="tap-fill flex-1 rounded-lg bg-destructive-fill py-2.5 text-sm font-semibold text-destructive-foreground disabled:opacity-40"
                   >
                     {saving ? "삭제하는 중…" : "삭제"}
                   </button>
@@ -145,7 +145,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
                   disabled={saving}
                   onClick={() => rate(r)}
                   aria-pressed={current === r}
-                  className={`flex justify-center rounded-lg border py-3 disabled:opacity-50 ${
+                  className={`tap flex justify-center rounded-lg border py-3 disabled:opacity-40 ${
                     current === r
                       ? "border-foreground bg-zinc-50 dark:bg-zinc-900"
                       : "border-zinc-200 dark:border-zinc-800"
@@ -167,7 +167,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
                     setConfirmDelete(true);
                   }}
                   disabled={saving}
-                  className="text-xs text-zinc-500 underline underline-offset-2 disabled:opacity-50"
+                  className="tap-text text-xs text-zinc-500 underline underline-offset-2 disabled:opacity-40"
                 >
                   감상한 작품에서 삭제
                 </button>
