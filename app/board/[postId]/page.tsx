@@ -7,7 +7,7 @@ import WorkCover from "@/components/WorkCover";
 import { WORK_TYPE_LABEL } from "@/lib/types";
 import LikeButton from "../LikeButton";
 import { getComments, getMyId, getPost } from "../queries";
-import { PostAuthorHeader, PostWorkLine } from "../PostMeta";
+import { PostAuthorHeader, PostQuestion, PostWorkLine } from "../PostMeta";
 import PullToRefresh from "../PullToRefresh";
 import CommentForm from "./CommentForm";
 import CommentItem from "./CommentItem";
@@ -60,6 +60,9 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
 
         {/* 작품 종류 · 제목 + 글쓴이가 이 작품에 준 평가 (글 카드와 같은 조각) */}
         {work && <PostWorkLine work={work} rating={post.author_rating} linkTitle className="mt-4" />}
+
+        {/* 글쓴이가 고른 질문 (글 카드와 같은 조각, 스포일러 글이어도 보인다) */}
+        <PostQuestion question={post.question} className="mt-3" />
 
         {/* 본문 (자르지 않고 전체, 스포일러 포함 글은 남의 글이면 가림) + 내 글이면 오른쪽 위 ⋮ 메뉴: 글 수정 / 글 삭제 */}
         <PostBody

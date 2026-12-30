@@ -36,6 +36,7 @@ export type Post = {
   content: string;
   created_at: string;
   has_spoiler?: boolean; // (남길 추가) 글쓴이가 체크한 "스포일러 포함". 조회에 안 넣었으면 없음
+  question?: string | null; // (남길 추가) 글을 쓸 때 고른 질문 (app/board/questions.ts). 안 골랐으면 null
 };
 
 export type Comment = {

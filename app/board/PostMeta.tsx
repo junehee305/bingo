@@ -2,6 +2,7 @@
 // 두 화면의 모양이 달라지지 않게 한 곳에서 만든다. 크기 · 정렬을 바꾸려면 여기만 고친다.
 // - PostAuthorHeader: 작성자 사진(40px) + 닉네임 + 작성 시간
 // - PostWorkLine: 작품 종류 · 제목 + 글쓴이 평가(표정 + 글자)
+// - PostQuestion: 글쓴이가 고른 질문
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
 import RatingBadge from "@/app/profile/RatingBadge";
@@ -78,4 +79,10 @@ export function PostWorkLine({
       )}
     </p>
   );
+}
+
+/** 글쓴이가 고른 질문 (posts.question). 본문 바로 위에 작은 글씨로. 질문 없이 쓴 글이면 아무것도 안 보인다 */
+export function PostQuestion({ question, className = "" }: { question?: string | null; className?: string }) {
+  if (!question) return null;
+  return <p className={`text-[13px] leading-5 break-keep text-zinc-500 ${className}`}>Q. {question}</p>;
 }

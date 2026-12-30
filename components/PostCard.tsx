@@ -10,7 +10,7 @@
 // - 본문 영역 전체를 덮는 링크(→ 글 상세)가 본문 위에 깔린다
 // - 댓글 수 왼쪽에 좋아요 하트 + 숫자 (app/board/LikeButton.tsx). 하트는 링크 위에 있어서 눌러도 글로 넘어가지 않는다
 import Link from "next/link";
-import { PostAuthorHeader, PostWorkLine } from "@/app/board/PostMeta";
+import { PostAuthorHeader, PostQuestion, PostWorkLine } from "@/app/board/PostMeta";
 import LikeButton from "@/app/board/LikeButton";
 import { SpoilerPreview } from "@/app/board/SpoilerBlur";
 import WorkCover from "./WorkCover";
@@ -28,6 +28,8 @@ export default function PostCard({ post, from }: { post: PostWithRelations; from
         {/* 본문 (영역 전체가 글 상세 링크) */}
         <div className="relative min-w-0 flex-1">
           {work && <PostWorkLine work={work} rating={post.author_rating} className="mb-1" />}
+          {/* (남길 추가) 글쓴이가 고른 질문: 스포일러로 가린 글이어도 질문은 보인다 */}
+          <PostQuestion question={post.question} className="mb-1" />
           {post.has_spoiler ? <SpoilerPreview>{body}</SpoilerPreview> : body}
           {/* (남길 추가) 좋아요 하트(누르면 바로 좋아요, 링크 위에 올라가 있음) + 댓글 수 */}
           {/* 좋아요 누른 사람 아이콘은 글 목록에서는 안 보이고 글 상세(app/board/[postId])에서만 보인다 */}
