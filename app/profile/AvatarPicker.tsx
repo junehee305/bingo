@@ -37,17 +37,17 @@ export function CoverPickerSheet({ open, onClose, works, selected, onPick, busy,
     }`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal aria-label="프로필 사진 고르기">
+    <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal aria-label="프로필 사진 선택">
       <button type="button" aria-label="닫기" onClick={onClose} className="cursor-default absolute inset-0 bg-black/40" />
       <div className="relative max-h-[75vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-background px-4 pt-4 pb-8">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold">프로필 사진 고르기</h2>
-          <button type="button" onClick={onClose} aria-label="닫기" className="tap rounded-full px-2 py-1 text-lg text-zinc-500">
+          <h2 className="text-base font-semibold">프로필 사진 선택</h2>
+          <button type="button" onClick={onClose} aria-label="닫기" className="tap -my-1 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg text-zinc-500">
             ✕
           </button>
         </div>
 
-        <ul className="grid grid-cols-4 gap-3">
+        <ul className="grid grid-cols-4 gap-x-3 gap-y-4">
           <li>
             <button
               type="button"
@@ -61,7 +61,7 @@ export function CoverPickerSheet({ open, onClose, works, selected, onPick, busy,
                 <Avatar size={56} />
               </span>
             </button>
-            <p className="mt-1 truncate text-center text-[11px] text-zinc-500">기본 아이콘</p>
+            <p className="mt-2 truncate text-center text-xs text-zinc-500">기본 아이콘</p>
           </li>
           {withCover.map((work) => (
             <li key={work.id} className="min-w-0">
@@ -76,7 +76,7 @@ export function CoverPickerSheet({ open, onClose, works, selected, onPick, busy,
                 {/* eslint-disable-next-line @next/next/no-img-element -- 외부 표지 주소 */}
                 <img src={work.cover_url!} alt="" className="h-full w-full object-cover object-top" />
               </button>
-              <p className="mt-1 truncate text-center text-[11px] text-zinc-500">{work.title}</p>
+              <p className="mt-2 truncate text-center text-xs text-zinc-500">{work.title}</p>
             </li>
           ))}
         </ul>

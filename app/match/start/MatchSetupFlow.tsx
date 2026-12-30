@@ -160,7 +160,7 @@ export default function MatchSetupFlow({
           매칭 준비 {step}/{LAST_STEP}
         </p>
         <div
-          className="flex gap-1.5"
+          className="flex gap-2"
           role="progressbar"
           aria-valuemin={1}
           aria-valuemax={LAST_STEP}
@@ -222,7 +222,7 @@ export default function MatchSetupFlow({
               type="button"
               onClick={() => setStep(step - 1)}
               disabled={busy}
-              className="tap rounded-lg border border-zinc-300 px-5 py-3 text-sm font-semibold disabled:opacity-40 dark:border-zinc-700"
+              className="tap h-12 rounded-lg border border-zinc-300 px-4 text-sm font-semibold disabled:opacity-40 dark:border-zinc-700"
             >
               이전
             </button>
@@ -231,7 +231,7 @@ export default function MatchSetupFlow({
             type="button"
             onClick={next}
             disabled={busy}
-            className="tap-fill flex-1 rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
+            className="tap-fill h-12 flex-1 rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
           >
             {busy
               ? "저장하는 중…"

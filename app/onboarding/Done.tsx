@@ -66,7 +66,7 @@ export default function Done({ nickname, next }: { nickname: string; next: strin
             router.replace(next ?? "/");
             router.refresh();
           }}
-          className="tap-fill w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
+          className="tap-fill h-12 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
         >
           {next ? "이어서 하기" : "BINGO 시작하기"}
         </button>

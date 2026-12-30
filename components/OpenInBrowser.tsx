@@ -48,7 +48,7 @@ export default function OpenInBrowser() {
       <button
         type="button"
         onClick={openExternal}
-        className="tap-fill mt-6 w-full max-w-xs rounded-lg bg-foreground py-3 font-semibold text-background"
+        className="tap-fill mt-6 h-12 w-full max-w-xs rounded-lg bg-foreground text-sm font-semibold text-background"
       >
         브라우저에서 열기
       </button>

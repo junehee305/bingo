@@ -30,7 +30,7 @@ export default function StarterWorks({ groups, ratings, onChange }: Props) {
     <div className="flex flex-col gap-6">
       <div className="text-sm text-zinc-600 dark:text-zinc-400">
         <p>많이 평가할수록 나와 잘 맞는 대화 상대를 만날 수 있어요!</p>
-        <p className="mt-0.5">본 작품만 눌러 주세요. 건너뛰어도 돼요.</p>
+        <p className="mt-1">본 작품만 눌러 주세요. 건너뛰어도 돼요.</p>
       </div>
       {groups.map((group) => (
         <section key={group.label}>
@@ -42,7 +42,7 @@ export default function StarterWorks({ groups, ratings, onChange }: Props) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold">{work.title}</p>
                   {note && <p className="text-xs text-zinc-500">{note}</p>}
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     {RATINGS.map((r) => (
                       <button
                         key={r}

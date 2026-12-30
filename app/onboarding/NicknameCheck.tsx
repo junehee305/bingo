@@ -38,9 +38,19 @@ export function useNicknameCheck(value: string, userId: string): NicknameStatus 
 }
 
 /** 확인 결과 한 줄. error(저장 · 다음 때 생긴 오류)가 있으면 그걸 먼저 보여 준다 */
-export function NicknameStatusText({ status, error, id }: { status: NicknameStatus; error?: string | null; id?: string }) {
+export function NicknameStatusText({
+  status,
+  error,
+  id,
+  className = "min-h-5 text-sm",
+}: {
+  status: NicknameStatus;
+  error?: string | null;
+  id?: string;
+  className?: string;
+}) {
   return (
-    <p id={id} role="status" className="min-h-5 text-sm">
+    <p id={id} role="status" className={className}>
       {error ? (
         <span className="text-red-600">{error}</span>
       ) : status === "checking" ? (

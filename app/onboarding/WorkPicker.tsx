@@ -35,7 +35,7 @@ export default function WorkPicker({ picked, onChange }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       {picked.length > 0 && (
         <div>
           <p className="mb-2 text-sm font-semibold text-zinc-600 dark:text-zinc-400">
@@ -56,7 +56,7 @@ export default function WorkPicker({ picked, onChange }: Props) {
                       빼기
                     </button>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-2">
                     {RATINGS.map((r) => (
                       <button
                         key={r}

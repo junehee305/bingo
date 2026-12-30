@@ -100,7 +100,7 @@ export default function EditProfileForm({ profile, works }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5 px-4 py-6">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6 px-4 pt-6 pb-4">
       {/* 사진 */}
       <div className="flex flex-col items-center gap-2">
         <button type="button" onClick={() => setPickerOpen(true)} className="tap-dim relative rounded-full" aria-label="프로필 사진 바꾸기">
@@ -123,7 +123,7 @@ export default function EditProfileForm({ profile, works }: Props) {
 
       {/* 닉네임 */}
       <div>
-        <label htmlFor="nickname" className="mb-1 block text-sm font-semibold">
+        <label htmlFor="nickname" className="mb-2 block text-sm font-semibold">
           닉네임
         </label>
         <input
@@ -138,27 +138,32 @@ export default function EditProfileForm({ profile, works }: Props) {
           aria-describedby="nickname-status"
           className={`${inputClass} ${nicknameStatus === true || nicknameError ? "border-red-500!" : ""}`}
         />
-        <p className="mt-1 text-xs text-zinc-500">
-          {NICKNAME_MIN}~{NICKNAME_MAX}자, 현재 {nickname.trim().length}자
-        </p>
-        <div className="mt-1">
-          <NicknameStatusText id="nickname-status" status={nicknameStatus} error={nicknameError} />
+        {/* 왼쪽 글자 수, 오른쪽 중복 확인 결과 (같은 줄이라 결과가 나타나도 아래가 밀리지 않는다) */}
+        <div className="mt-1 flex justify-between gap-2">
+          <p className="shrink-0 text-xs text-zinc-500">
+            {NICKNAME_MIN}~{NICKNAME_MAX}자, 현재 {nickname.trim().length}자
+          </p>
+          <NicknameStatusText id="nickname-status" status={nicknameStatus} error={nicknameError} className="text-right text-xs break-keep" />
         </div>
       </div>
 
       {/* 취향 소개 */}
       <div>
-        <label htmlFor="preference" className="mb-1 block text-sm font-semibold">
+        <label htmlFor="preference" className="mb-2 block text-sm font-semibold">
           취향 소개
         </label>
-        <input
+        {/* 세 줄로 보이지만 줄바꿈은 넣지 않는다 (붙여 넣은 줄바꿈은 띄어쓰기로). 프로필에는 한 문단으로 보인다 */}
+        <textarea
           id="preference"
-          type="text"
+          rows={3}
           value={preference}
-          onChange={(e) => setPreference(e.target.value)}
+          onChange={(e) => setPreference(e.target.value.replace(/\r?\n/g, " "))}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.nativeEvent.isComposing) e.preventDefault();
+          }}
           maxLength={PREFERENCE_MAX}
           placeholder="예: 여운이 긴 결말과 담담한 성장 이야기를 좋아해요"
-          className={inputClass}
+          className={`${inputClass} block resize-none leading-relaxed`}
         />
         <p className="mt-1 text-xs text-zinc-500">
           {preference.length}/{PREFERENCE_MAX}
@@ -170,7 +175,7 @@ export default function EditProfileForm({ profile, works }: Props) {
       <button
         type="submit"
         disabled={saving}
-        className="tap-fill rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40"
+        className="tap-fill h-12 rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
       >
         {saving ? "저장하는 중…" : "저장"}
       </button>

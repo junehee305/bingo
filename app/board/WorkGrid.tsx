@@ -159,7 +159,7 @@ export default function WorkGrid({
               role="tab"
               aria-selected={filter === f.key}
               onClick={() => setFilter(f.key)}
-              className={`tap rounded-full border px-3 py-1.5 text-xs font-semibold whitespace-nowrap ${
+              className={`tap relative flex h-8 items-center rounded-full border px-3 text-xs font-semibold whitespace-nowrap before:absolute before:inset-x-0 before:-inset-y-[7px] ${
                 filter === f.key
                   ? "border-foreground bg-foreground text-background"
                   : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
@@ -176,7 +176,7 @@ export default function WorkGrid({
 
       {/* 3열 표지 그리드 */}
       {list.length > 0 ? (
-        <ul className="grid grid-cols-3 gap-x-3 gap-y-5 px-4 pb-8">
+        <ul className="grid grid-cols-3 gap-x-3 gap-y-6 px-4">
           {list.map((work, i) => (
             <WorkCell
               key={work.id}
@@ -242,7 +242,7 @@ function SortMenu({ sort, onChange }: { sort: SortKey; onChange: (s: SortKey) =>
                   onChange(s.key);
                   setOpen(false);
                 }}
-                className={`tap flex w-full items-center justify-between px-3 py-2.5 text-left text-sm ${
+                className={`tap flex w-full items-center justify-between px-3 py-3 text-left text-sm ${
                   sort === s.key ? "font-semibold" : "text-zinc-600 dark:text-zinc-400"
                 }`}
               >
@@ -333,7 +333,7 @@ function WorkCell({
       </div>
 
       {/* 제목 · 내 평가 · ⋮ 메뉴: 셋 다 ⋮ 버튼 높이(20px) 한 줄에 맞춘다 (제목 줄 높이도 20px) */}
-      <div ref={ref} className="relative mt-1.5 flex items-start gap-0.5">
+      <div ref={ref} className="relative mt-2 flex items-start gap-0.5">
         <Link href={href} className="tap-text min-w-0 flex-1">
           <p className="line-clamp-2 text-sm leading-5 font-semibold break-keep">{work.title}</p>
         </Link>
@@ -372,7 +372,7 @@ function WorkCell({
                   onToggle("is_favorite");
                   setOpen(false);
                 }}
-                className="tap flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm"
+                className="tap flex w-full items-center gap-2 px-3 py-3 text-left text-sm"
               >
                 <StarIcon on={mark.is_favorite} className="h-4 w-4 shrink-0" />
                 {mark.is_favorite ? "즐겨찾기 해제" : "즐겨찾기"}
@@ -386,7 +386,7 @@ function WorkCell({
                   onToggle("is_pinned");
                   setOpen(false);
                 }}
-                className="tap flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm"
+                className="tap flex w-full items-center gap-2 px-3 py-3 text-left text-sm"
               >
                 <PinIcon on={mark.is_pinned} className="h-4 w-4 shrink-0" />
                 {mark.is_pinned ? "고정 해제" : "상단 고정"}
@@ -397,7 +397,7 @@ function WorkCell({
       </div>
 
       {/* 작가/감독(왼쪽, 길면 … 으로 줄임) · 글 수(오른쪽 끝, 항상 보임) */}
-      <Link href={href} className="tap-text mt-0.5 flex gap-1.5 text-[11px] text-zinc-500">
+      <Link href={href} className="tap-text mt-1 flex gap-2 text-[11px] text-zinc-500">
         <span className="min-w-0 flex-1 truncate">{work.creator}</span>
         <span className="shrink-0">글 {work.post_count}</span>
       </Link>

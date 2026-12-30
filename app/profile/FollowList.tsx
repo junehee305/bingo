@@ -25,7 +25,7 @@ export default async function FollowList({ userId, kind }: { userId: string; kin
         <ul aria-label={`${TITLE[kind]} 목록`}>
           {people.map((person) => (
             <li key={person.id} className="border-b border-zinc-200 dark:border-zinc-800">
-              <Link href={`/profile/${person.id}`} className="tap flex items-center gap-2.5 px-4 py-3">
+              <Link href={`/profile/${person.id}`} className="tap flex items-center gap-3 px-4 py-3">
                 <Avatar src={person.avatar_url} size={AUTHOR_AVATAR_SIZE} label={person.nickname ?? undefined} />
                 <span className="min-w-0 truncate text-sm font-semibold">{person.nickname ?? "이름 없음"}</span>
               </Link>
@@ -46,7 +46,7 @@ export function FollowListSkeleton() {
       <BackHeader />
       <div className="animate-pulse" aria-busy>
         {[0, 1, 2].map((i) => (
-          <div key={i} className="flex items-center gap-2.5 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
+          <div key={i} className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
             <div className="h-10 w-10 rounded-full bg-zinc-200 dark:bg-zinc-800" />
             <div className="h-4 w-1/3 rounded bg-zinc-200 dark:bg-zinc-800" />
           </div>

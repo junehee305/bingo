@@ -33,7 +33,7 @@ export default function ChatRows({ chats, myId }: { chats: ChatListItem[]; myId:
                   {timeFormat.format(new Date(chat.last_message.created_at))}
                 </time>
               </div>
-              <div className="mt-0.5 flex items-center gap-3">
+              <div className="mt-1 flex items-center gap-3">
                 <p className="min-w-0 flex-1 truncate text-sm text-zinc-600 dark:text-zinc-400">
                   {chat.last_message.sender_id === myId ? "나: " : ""}
                   {chat.last_message.content}

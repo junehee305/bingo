@@ -25,7 +25,7 @@ export function PostAuthorHeader({
 }) {
   const name = author.nickname ?? "이름 없음";
   return (
-    <header className={`flex items-center gap-2.5 ${className}`}>
+    <header className={`flex items-center gap-3 ${className}`}>
       <Avatar src={author.avatar_url} href={`/profile/${author.id}`} size={AUTHOR_AVATAR_SIZE} label={author.nickname ?? undefined} />
       <div className="min-w-0">
         <Link href={`/profile/${author.id}`} className="tap-text block truncate text-sm leading-5 font-semibold">
@@ -61,7 +61,7 @@ export function PostWorkLine({
 }) {
   const titleClass = "font-semibold text-zinc-700 dark:text-zinc-300";
   return (
-    <p className={`flex h-4 items-center gap-1.5 text-xs leading-4 text-zinc-500 ${className}`}>
+    <p className={`flex h-4 items-center gap-2 text-xs leading-4 text-zinc-500 ${className}`}>
       <span className="min-w-0 truncate">
         {WORK_TYPE_LABEL[work.type]} ·{" "}
         {linkTitle ? (

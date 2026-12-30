@@ -143,7 +143,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
   return (
     <form onSubmit={handleSubmit}>
       {/* 위쪽 막대: 취소(글 수정은 ←) · 제목 · 등록(저장) */}
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-zinc-200 bg-background/95 px-2 py-2 backdrop-blur dark:border-zinc-800">
+      <header className="sticky top-0 z-10 box-content flex h-14 items-center justify-between border-b border-zinc-200 bg-background/95 px-2 backdrop-blur dark:border-zinc-800">
         {isEdit ? (
           <button type="button" onClick={() => router.back()} aria-label="뒤로 가기" className="tap rounded-full px-3 py-1.5 text-lg">
             ←
@@ -157,7 +157,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="tap-fill rounded-lg bg-foreground px-4 py-1.5 text-sm font-semibold text-background disabled:opacity-40"
+          className="tap-fill h-9 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40"
         >
           {isEdit ? (locked ? "저장 중" : "저장") : locked ? "등록 중" : "등록"}
         </button>
@@ -189,7 +189,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
                   type="button"
                   onClick={() => setPicking(true)}
                   disabled={locked}
-                  className="tap rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-semibold dark:border-zinc-700"
+                  className="tap relative flex h-8 items-center rounded-full border border-zinc-300 px-3 text-xs font-semibold before:absolute before:inset-x-0 before:-inset-y-[7px] dark:border-zinc-700"
                 >
                   바꾸기
                 </button>
@@ -203,7 +203,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
                   <p className="text-xs text-zinc-500">내가 감상한 작품</p>
                   <ul className="mt-2 flex gap-3 overflow-x-auto pb-1">
                     {ratedWorks.map((w) => (
-                      <li key={w.id} className="w-16 shrink-0">
+                      <li key={w.id} className="w-20 shrink-0">
                         <button type="button" onClick={() => pick(w)} className="tap-dim block w-full text-left">
                           <WorkCover work={w} size="sm" />
                           <span className="mt-1 block truncate text-[11px] font-semibold">{w.title}</span>
@@ -279,7 +279,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
           disabled={locked}
           rows={10}
           placeholder={noWorkYet ? "먼저 작품을 골라 주세요." : contentPlaceholder(work?.title ?? null, rating, question)}
-          className="mt-2 w-full resize-none rounded-lg border border-input bg-transparent p-3 text-base leading-relaxed outline-none focus:border-foreground"
+          className="mt-2 block w-full resize-none rounded-lg border border-input bg-transparent px-4 py-3 text-base leading-relaxed outline-none focus:border-foreground"
         />
         <p className={`mt-1 text-right text-xs tabular-nums ${content.length > MAX ? "text-red-600" : "text-zinc-500"}`}>
           {content.length.toLocaleString()} / {MAX.toLocaleString()}

@@ -78,7 +78,7 @@ export default function NotificationList({ items }: { items: Item[] }) {
                   <span className={`block text-sm break-keep ${unread ? "font-semibold" : "text-zinc-600 dark:text-zinc-400"}`}>
                     {notificationText(n)}
                   </span>
-                  <span className="mt-0.5 block text-xs text-zinc-500">{n.time}</span>
+                  <span className="mt-1 block text-xs text-zinc-500">{n.time}</span>
                 </span>
                 {unread && <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" aria-label="안 읽음" />}
               </button>

@@ -55,7 +55,7 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
   return (
     // 아래 여백: 하단 고정 댓글 입력창에 마지막 댓글이 가려지지 않게
     <div className="pb-24">
-      <article className="relative px-4 pt-4 pb-5">
+      <article className="relative px-4 pt-4 pb-4">
         {/* 작성자 + 작성 시간 (글 카드와 같은 조각, 오른쪽 ⋮ 메뉴 자리만 비움) */}
         <PostAuthorHeader author={author} createdAt={post.created_at} time="date" className="pr-10" />
 
@@ -85,7 +85,7 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
         {work && (
           <Link
             href={`/board/work/${work.id}`}
-            className="tap mt-5 flex items-center gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+            className="tap mt-4 flex items-center gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
           >
             <WorkCover work={work} size="sm" />
             <span className="min-w-0 flex-1">
@@ -120,7 +120,7 @@ async function PostDetail({ params }: { params: PageProps<"/board/[postId]">["pa
             ))}
           </ul>
         ) : (
-          <p className="px-4 py-10 text-center text-sm text-zinc-500">
+          <p className="px-4 py-8 text-center text-sm text-zinc-500">
             아직 댓글이 없어요.
             <br />
             회원님의 감상을 나눠 보세요.

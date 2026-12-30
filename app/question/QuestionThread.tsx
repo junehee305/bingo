@@ -1,4 +1,4 @@
-// 질문 카드 + 댓글 목록 + 아래 고정 입력창 (담당: 하연). 홈 "오늘의 질문" 탭과 지난 질문 화면(/question/[id])이 같이 쓴다.
+// 날짜 · 질문 + 댓글 목록 + 아래 고정 입력창 (담당: 하연). 홈 "오늘의 질문" 탭과 지난 질문 화면(/question/[id])이 같이 쓴다.
 // 댓글 조각은 게시판 것(app/board/[postId])을 kind="question"으로 그대로 쓴다: 답글 · 좋아요 · 스포일러 · 삭제가 똑같이 동작
 // 부르는 쪽에서 <ReplyProvider>로 감싼다 (댓글의 "답글 달기"와 입력창이 누구에게 답글 중인지를 같이 본다)
 import Link from "next/link";
@@ -22,14 +22,13 @@ export default async function QuestionThread({ question, isToday }: { question: 
     <>
       {/* 오늘 질문을 봤으면 홈 탭의 빨간 점 끄기 (홈 탭 · 알림으로 연 질문 화면 둘 다) */}
       {isToday && <MarkQuestionSeen />}
-      {/* 질문 카드 */}
-      <section className="px-4 pt-4 pb-5">
-        <div className="rounded-2xl bg-zinc-100 p-4 dark:bg-zinc-900">
-          <p className="text-xs text-zinc-500">
-            {isToday ? "오늘의 질문" : "지난 질문"} · {questionDateLabel(question.question_date)}
-          </p>
-          <h2 className="mt-2 text-lg leading-snug font-semibold break-keep">{question.question}</h2>
-        </div>
+      {/* 날짜 + 질문 (이 화면의 제목). "오늘의 질문"은 홈 탭 이름과 겹쳐서 안 쓰고, 지난 질문일 때만 앞에 적는다 */}
+      <section className="px-4 pt-4 pb-4">
+        <p className="text-sm text-zinc-500">
+          {!isToday && "지난 질문 · "}
+          {questionDateLabel(question.question_date)}
+        </p>
+        <h2 className="mt-2 text-xl leading-snug font-semibold break-keep">{question.question}</h2>
       </section>
 
       {/* 댓글 */}
@@ -38,13 +37,14 @@ export default async function QuestionThread({ question, isToday }: { question: 
           댓글 <span className="text-zinc-500">{count}</span>
         </h3>
         {comments.length > 0 ? (
-          <ul>
+          // 마지막 댓글은 아래 회색 띠와 16px 띄우고 선을 뺀다 (띠가 대신 나눠 준다)
+          <ul className="[&>li:last-child]:border-b-0 [&>li:last-child]:pb-4">
             {comments.map((thread) => (
               <CommentItem key={thread.id} thread={thread} postAuthorId={null} myId={myId} kind="question" />
             ))}
           </ul>
         ) : (
-          <p className="px-4 py-10 text-center text-sm text-zinc-500">
+          <p className="px-4 py-8 text-center text-sm text-zinc-500">
             아직 답변이 없어요.
             <br />첫 번째로 답변을 남겨보세요!
           </p>
@@ -67,7 +67,7 @@ export function PastQuestionList({ questions }: { questions: QuestionWithCount[]
           <li key={q.id}>
             <Link href={`/question/${q.id}`} className="tap block border-b border-zinc-100 px-4 py-3 dark:border-zinc-900">
               <p className="text-xs text-zinc-500">{questionDateLabel(q.question_date)}</p>
-              <p className="mt-0.5 text-sm font-semibold break-keep">{q.question}</p>
+              <p className="mt-1 text-sm font-semibold break-keep">{q.question}</p>
               <p className="mt-1 text-xs text-zinc-500">댓글 {q.comment_count}</p>
             </Link>
           </li>

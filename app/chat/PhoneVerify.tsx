@@ -14,7 +14,7 @@ import { confirmPhoneCode, sendPhoneCode } from "./phoneActions";
 
 const inputClass =
   "w-full rounded-lg border border-input bg-transparent px-4 py-3 text-base outline-none focus:border-foreground";
-const submitClass = "tap-fill w-full rounded-lg bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-40";
+const submitClass = "tap-fill h-12 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40";
 const textButton = "tap-text text-xs text-zinc-500 underline underline-offset-2 disabled:no-underline disabled:opacity-40";
 
 const NETWORK_ERROR = "연결하지 못했어요. 잠시 후 다시 시도해 주세요.";
@@ -91,7 +91,7 @@ export default function PhoneVerify({ embedded = false, onVerified }: Props = {}
   }
 
   return (
-    <section className={embedded ? "" : "px-4 py-10"}>
+    <section className={embedded ? "" : "px-4 py-8"}>
       <TrackEvent name="phone_verify_viewed" properties={{}} />
       {!embedded && <h2 className="text-lg font-semibold">채팅하려면 휴대폰 인증이 필요해요</h2>}
       <p className={`${embedded ? "" : "mt-2 "}text-sm text-zinc-500 break-keep`}>

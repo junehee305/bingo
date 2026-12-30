@@ -81,7 +81,7 @@ export default function LoginSheet() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-8"
       onClick={() => setNext(undefined)}
     >
       <div
@@ -95,7 +95,7 @@ export default function LoginSheet() {
           type="button"
           onClick={() => setNext(undefined)}
           aria-label="닫기"
-          className="tap absolute top-3 right-3 rounded-full p-1.5 text-zinc-400"
+          className="tap absolute top-1 right-1 flex h-11 w-11 items-center justify-center rounded-full text-zinc-400"
         >
           <svg viewBox="0 0 24 24" width={18} height={18} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" />
@@ -105,7 +105,7 @@ export default function LoginSheet() {
         <p id="login-sheet-title" className="mt-3 text-lg font-semibold break-keep">
           로그인하고 이어서 하기
         </p>
-        <div className="mt-5">
+        <div className="mt-4">
           <GoogleLoginButton next={next} />
         </div>
         <p className="mt-4 text-xs text-zinc-400">

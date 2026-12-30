@@ -10,7 +10,7 @@ const CONTACT_EMAIL = "nmon.global@gmail.com";
 
 export default function PrivacyPage() {
   return (
-    <main className="px-5 py-8 text-sm leading-relaxed">
+    <main className="px-4 py-8 text-sm leading-relaxed">
       <Link href="/login" className="tap-text text-xs text-zinc-500">
         ← BINGO
       </Link>
@@ -114,7 +114,7 @@ export default function PrivacyPage() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-7">
+    <section className="mt-6">
       <h2 className="mb-2 text-base font-semibold">{title}</h2>
       {children}
     </section>

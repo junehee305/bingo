@@ -112,7 +112,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                   href={`/board/${postId}/edit`}
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="tap block w-full px-4 py-2.5 text-left text-sm"
+                  className="tap block w-full px-4 py-3 text-left text-sm"
                 >
                   글 수정
                 </Link>
@@ -126,7 +126,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                     setAlsoDeleteRating(false); // 창을 열 때마다 기본값(체크 안 함)으로
                     setConfirmOpen(true);
                   }}
-                  className="tap w-full px-4 py-2.5 text-left text-sm text-red-600"
+                  className="tap w-full px-4 py-3 text-left text-sm text-red-600"
                 >
                   글 삭제
                 </button>
@@ -167,7 +167,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
             <h2 id="delete-post-title" className="text-base font-semibold">
               글을 삭제할까요?
             </h2>
-            <p className="mt-1.5 text-sm break-keep text-zinc-500">삭제하면 댓글도 함께 지워지고 되돌릴 수 없어요.</p>
+            <p className="mt-2 text-sm break-keep text-zinc-500">삭제하면 댓글도 함께 지워지고 되돌릴 수 없어요.</p>
             {/* 이 작품에 내 평가가 있을 때만: 평가도 같이 지울지 (기본 체크 안 함) */}
             {workId && hasRating && (
               <label className="mt-4 flex cursor-pointer items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
@@ -184,12 +184,12 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                 </span>
               </label>
             )}
-            <div className={`${workId && hasRating ? "mt-3" : "mt-5"} flex gap-2`}>
+            <div className="mt-4 flex gap-2">
               <button
                 type="button"
                 onClick={() => setConfirmOpen(false)}
                 disabled={deleting}
-                className="tap flex-1 rounded-lg border border-zinc-300 py-2.5 text-sm font-semibold dark:border-zinc-700"
+                className="tap h-12 flex-1 rounded-lg border border-zinc-300 text-sm font-semibold dark:border-zinc-700"
               >
                 취소
               </button>
@@ -197,7 +197,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                 type="button"
                 onClick={remove}
                 disabled={deleting}
-                className="tap-fill flex-1 rounded-lg bg-destructive-fill py-2.5 text-sm font-semibold text-destructive-foreground disabled:opacity-40"
+                className="tap-fill h-12 flex-1 rounded-lg bg-destructive-fill text-sm font-semibold text-destructive-foreground disabled:opacity-40"
               >
                 {deleting ? "삭제 중…" : "삭제"}
               </button>

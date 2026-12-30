@@ -7,7 +7,7 @@ import tmdbLogo from "./tmdb-logo.svg";
 
 export default function TmdbAttribution() {
   return (
-    <section className="border-t-8 border-zinc-100 px-4 pt-5 pb-8 dark:border-zinc-900" aria-label="앱 정보">
+    <section className="border-t-8 border-zinc-100 px-4 pt-4 pb-4 dark:border-zinc-900" aria-label="앱 정보">
       <h3 className="text-xs font-semibold text-zinc-500">앱 정보</h3>
       <a
         href="https://www.themoviedb.org/"

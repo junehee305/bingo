@@ -20,11 +20,9 @@ export const metadata: Metadata = { title: "채팅 · BINGO" };
 export default function ChatListPage() {
   return (
     <main>
-      <header className="flex items-center justify-between border-b border-zinc-200 py-3 pr-2 pl-4 dark:border-zinc-800">
+      <header className="box-content flex h-14 items-center justify-between border-b border-zinc-200 pr-2 pl-4 dark:border-zinc-800">
         <h1 className="text-lg font-semibold">채팅</h1>
-        <div className="-my-1.5">
-          <MoreMenu label="채팅 메뉴" items={[{ label: "차단한 채팅방", href: "/chat/blocked" }]} />
-        </div>
+        <MoreMenu label="채팅 메뉴" items={[{ label: "차단한 채팅방", href: "/chat/blocked" }]} />
       </header>
       <ChatListLive />
       <Suspense fallback={<ChatListSkeleton />}>
@@ -55,7 +53,7 @@ function EmptyChats({ loginPopup = false }: { loginPopup?: boolean }) {
       </p>
       <Link
         href="/match"
-        className="tap-fill mt-4 inline-block rounded-lg bg-foreground px-4 py-2 text-sm font-semibold text-background"
+        className="tap-fill mt-4 inline-flex h-9 items-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background"
       >
         오늘의 매칭 보기
       </Link>
