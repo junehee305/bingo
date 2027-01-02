@@ -34,7 +34,7 @@ export default function WorkCover({ work, size = "md", href }: Props) {
         // eslint-disable-next-line @next/next/no-img-element -- 외부 표지 주소(카카오·TMDB)라 일반 img 사용
         <img src={work.cover_url} alt={work.title} className="h-full w-full object-cover" />
       ) : (
-        <span className="flex h-full items-center justify-center p-1 text-center font-semibold leading-tight break-keep">
+        <span className="flex h-full items-center justify-center p-1 text-center leading-tight break-keep">
           {work.title}
         </span>
       )}

@@ -58,9 +58,9 @@ export default function WatchedWorks({ works, myId }: Props) {
   const countOf = (f: Filter) => inTab.filter((w) => matchFilter(w, f)).length;
   const unratedCount = countOf("none");
 
-  // 보이는 높이 32px, 누르는 영역 44px (before:)
+  // 보이는 높이 28px, 누르는 영역 44px (before:)
   const chipClass = (active: boolean, empty: boolean) =>
-    `tap relative inline-flex h-8 shrink-0 items-center gap-1 rounded-full border px-3 text-xs before:absolute before:inset-x-0 before:-inset-y-[7px] ${
+    `tap relative inline-flex h-7 shrink-0 items-center gap-1 rounded-full border px-3 text-xs before:absolute before:inset-x-0 before:-inset-y-[9px] ${
       active
         ? "border-foreground bg-zinc-50 font-semibold dark:bg-zinc-900"
         : "border-zinc-200 dark:border-zinc-800"

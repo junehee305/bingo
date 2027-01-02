@@ -27,7 +27,7 @@ export default async function FollowList({ userId, kind }: { userId: string; kin
             <li key={person.id} className="border-b border-zinc-200 dark:border-zinc-800">
               <Link href={`/profile/${person.id}`} className="tap flex items-center gap-3 px-4 py-3">
                 <Avatar src={person.avatar_url} size={AUTHOR_AVATAR_SIZE} label={person.nickname ?? undefined} />
-                <span className="min-w-0 truncate text-sm font-semibold">{person.nickname ?? "이름 없음"}</span>
+                <span className="min-w-0 truncate text-sm font-bold">{person.nickname ?? "이름 없음"}</span>
               </Link>
             </li>
           ))}

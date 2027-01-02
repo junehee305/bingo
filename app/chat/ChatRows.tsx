@@ -23,7 +23,7 @@ export default function ChatRows({ chats, myId }: { chats: ChatListItem[]; myId:
               <div className="flex items-baseline gap-3">
                 {/* 이름이 먼저: 자리가 모자라면 작품 제목이 "…"로 줄고, 이름은 혼자서도 한 줄을 넘을 때만 줄어든다 */}
                 <div className="flex min-w-0 flex-1 items-baseline gap-2">
-                  <p className="max-w-full shrink-0 truncate font-semibold">{chat.partner.nickname ?? "이름 없음"}</p>
+                  <p className="max-w-full shrink-0 truncate font-bold">{chat.partner.nickname ?? "이름 없음"}</p>
                   <span className="min-w-0 truncate text-xs text-zinc-500">
                     {TYPE_LABEL[chat.match_type]}
                     {chat.work && ` · ${chat.work.title}`}
@@ -41,7 +41,7 @@ export default function ChatRows({ chats, myId }: { chats: ChatListItem[]; myId:
                 {/* (하연 추가) 안 읽은 메시지 수 */}
                 {chat.unread > 0 && (
                   <span
-                    className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] leading-none font-semibold text-white"
+                    className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-xs leading-none font-semibold text-white"
                     aria-label={`안 읽은 메시지 ${chat.unread}개`}
                   >
                     {chat.unread > 99 ? "99+" : chat.unread}

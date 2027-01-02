@@ -153,7 +153,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
             취소
           </button>
         )}
-        <h1 className="text-lg font-semibold">{isEdit ? "글 수정" : "새 글 쓰기"}</h1>
+        <h1 className="text-lg font-bold">{isEdit ? "글 수정" : "새 글 쓰기"}</h1>
         <button
           type="submit"
           disabled={!canSubmit}
@@ -189,7 +189,7 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
                   type="button"
                   onClick={() => setPicking(true)}
                   disabled={locked}
-                  className="tap relative flex h-8 items-center rounded-full border border-zinc-300 px-3 text-xs font-semibold before:absolute before:inset-x-0 before:-inset-y-[7px] dark:border-zinc-700"
+                  className="tap relative flex h-7 items-center rounded-full border border-zinc-300 px-3 text-xs font-semibold before:absolute before:inset-x-0 before:-inset-y-[9px] dark:border-zinc-700"
                 >
                   바꾸기
                 </button>
@@ -205,9 +205,9 @@ function PostFormInner({ works = [], myRatings, editPost }: Props) {
                     {ratedWorks.map((w) => (
                       <li key={w.id} className="w-20 shrink-0">
                         <button type="button" onClick={() => pick(w)} className="tap-dim block w-full text-left">
-                          <WorkCover work={w} size="sm" />
-                          <span className="mt-1 block truncate text-[11px] font-semibold">{w.title}</span>
-                          <RatingBadge rating={myRatings[w.id]} />
+                          <WorkCover work={w} size="md" />
+                          <span className="mt-2 block truncate text-xs font-semibold">{w.title}</span>
+                          <span className="mt-1 flex"><RatingBadge rating={myRatings[w.id]} /></span>
                         </button>
                       </li>
                     ))}

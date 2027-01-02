@@ -31,7 +31,7 @@ export default function BackHeader({ title, right, backHref }: Props) {
       <button type="button" onClick={goBack} className="tap rounded-full px-3 py-1.5 text-lg" aria-label="뒤로 가기">
         ←
       </button>
-      {title && <h1 className="truncate text-lg font-semibold">{title}</h1>}
+      {title && <h1 className="truncate text-lg font-bold">{title}</h1>}
       {right && <div className="ml-auto shrink-0">{right}</div>}
     </header>
   );

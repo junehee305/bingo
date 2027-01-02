@@ -102,7 +102,7 @@ export default function LoginSheet() {
           </svg>
         </button>
         <p className="text-sm"><Logo /></p>
-        <p id="login-sheet-title" className="mt-3 text-lg font-semibold break-keep">
+        <p id="login-sheet-title" className="mt-3 text-lg font-bold break-keep">
           로그인하고 이어서 하기
         </p>
         <div className="mt-4">

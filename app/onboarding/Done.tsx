@@ -27,7 +27,7 @@ export default function Done({ nickname, next }: { nickname: string; next: strin
     <div className="flex flex-1 flex-col">
       <div className="flex-1 pt-16 text-center">
         <p className="text-4xl">🎉</p>
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight break-keep">{nickname}님, 준비가 끝났어요!</h1>
+        <h1 className="mt-4 text-2xl font-bold tracking-tight break-keep">{nickname}님, 준비가 끝났어요!</h1>
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
           {next ? "하던 걸 이어서 해 보세요." : "같은 작품을 본 사람들의 감상을 둘러보세요."}
         </p>
@@ -66,7 +66,7 @@ export default function Done({ nickname, next }: { nickname: string; next: strin
             router.replace(next ?? "/");
             router.refresh();
           }}
-          className="tap-fill h-12 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
+          className="tap-fill h-11 w-full rounded-lg bg-foreground text-base font-semibold text-background disabled:opacity-40"
         >
           {next ? "이어서 하기" : "BINGO 시작하기"}
         </button>

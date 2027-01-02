@@ -159,7 +159,7 @@ export default function WorkGrid({
               role="tab"
               aria-selected={filter === f.key}
               onClick={() => setFilter(f.key)}
-              className={`tap relative flex h-8 items-center rounded-full border px-3 text-xs font-semibold whitespace-nowrap before:absolute before:inset-x-0 before:-inset-y-[7px] ${
+              className={`tap relative flex h-7 items-center rounded-full border px-3 text-xs font-semibold whitespace-nowrap before:absolute before:inset-x-0 before:-inset-y-[9px] ${
                 filter === f.key
                   ? "border-foreground bg-foreground text-background"
                   : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"

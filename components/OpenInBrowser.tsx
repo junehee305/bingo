@@ -41,14 +41,14 @@ export default function OpenInBrowser() {
       className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background px-6 text-center"
     >
       <p className="text-3xl"><Logo /></p>
-      <h1 id="open-in-browser-title" className="mt-8 text-lg font-semibold break-keep">
+      <h1 id="open-in-browser-title" className="mt-8 text-lg font-bold break-keep">
         브라우저에서 열어 주세요
       </h1>
       <p className="mt-2 text-sm text-zinc-500 break-keep">카카오톡 안에서는 구글 로그인을 할 수 없어요.</p>
       <button
         type="button"
         onClick={openExternal}
-        className="tap-fill mt-6 h-12 w-full max-w-xs rounded-lg bg-foreground text-sm font-semibold text-background"
+        className="tap-fill mt-6 h-11 w-full max-w-xs rounded-lg bg-foreground text-base font-semibold text-background"
       >
         브라우저에서 열기
       </button>

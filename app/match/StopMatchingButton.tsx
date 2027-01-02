@@ -40,7 +40,7 @@ export default function StopMatchingButton() {
             className="w-full max-w-xs rounded-2xl bg-background p-6 text-left shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="stop-matching-title" className="text-base font-semibold">
+            <h2 id="stop-matching-title" className="text-lg font-bold">
               매칭을 중지할까요?
             </h2>
             <p className="mt-2 text-sm break-keep text-zinc-500">
@@ -54,7 +54,7 @@ export default function StopMatchingButton() {
                 type="button"
                 onClick={() => setOpen(false)}
                 disabled={pending}
-                className="tap h-12 flex-1 rounded-lg border border-zinc-300 text-sm font-semibold disabled:opacity-40 dark:border-zinc-700"
+                className="tap h-11 flex-1 rounded-lg border border-zinc-300 text-base font-semibold disabled:opacity-40 dark:border-zinc-700"
               >
                 취소
               </button>
@@ -62,7 +62,7 @@ export default function StopMatchingButton() {
                 type="button"
                 onClick={confirm}
                 disabled={pending}
-                className="tap-fill h-12 flex-1 rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
+                className="tap-fill h-11 flex-1 rounded-lg bg-foreground text-base font-semibold text-background disabled:opacity-40"
               >
                 {pending ? "중지하는 중…" : "중지하기"}
               </button>

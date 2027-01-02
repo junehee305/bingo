@@ -66,7 +66,7 @@ export default function DeleteAccount() {
             className="w-full max-w-xs rounded-2xl bg-background p-6 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="delete-account-title" className="text-base font-semibold">
+            <h2 id="delete-account-title" className="text-lg font-bold">
               정말 탈퇴할까요?
             </h2>
             <p id="delete-account-desc" className="mt-2 text-sm text-zinc-500 break-keep">
@@ -93,7 +93,7 @@ export default function DeleteAccount() {
                 type="button"
                 onClick={close}
                 disabled={deleting}
-                className="tap h-12 flex-1 rounded-lg border border-zinc-300 text-sm font-semibold dark:border-zinc-700"
+                className="tap h-11 flex-1 rounded-lg border border-zinc-300 text-base font-semibold dark:border-zinc-700"
               >
                 취소
               </button>
@@ -101,7 +101,7 @@ export default function DeleteAccount() {
                 type="button"
                 onClick={remove}
                 disabled={!canDelete}
-                className="tap-fill h-12 flex-1 rounded-lg bg-destructive-fill text-sm font-semibold text-destructive-foreground disabled:opacity-40"
+                className="tap-fill h-11 flex-1 rounded-lg bg-destructive-fill text-base font-semibold text-destructive-foreground disabled:opacity-40"
               >
                 {deleting ? "탈퇴하는 중…" : "탈퇴하기"}
               </button>

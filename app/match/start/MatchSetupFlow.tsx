@@ -175,7 +175,7 @@ export default function MatchSetupFlow({
         </div>
       </div>
 
-      <h1 className="mb-2 text-2xl font-semibold leading-snug tracking-tight break-keep">
+      <h1 className="mb-2 text-2xl font-bold leading-snug tracking-tight break-keep">
         {TITLES[step - 1]}
       </h1>
 
@@ -222,7 +222,7 @@ export default function MatchSetupFlow({
               type="button"
               onClick={() => setStep(step - 1)}
               disabled={busy}
-              className="tap h-12 rounded-lg border border-zinc-300 px-4 text-sm font-semibold disabled:opacity-40 dark:border-zinc-700"
+              className="tap h-11 rounded-lg border border-zinc-300 px-4 text-base font-semibold disabled:opacity-40 dark:border-zinc-700"
             >
               이전
             </button>
@@ -231,7 +231,7 @@ export default function MatchSetupFlow({
             type="button"
             onClick={next}
             disabled={busy}
-            className="tap-fill h-12 flex-1 rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
+            className="tap-fill h-11 flex-1 rounded-lg bg-foreground text-base font-semibold text-background disabled:opacity-40"
           >
             {busy
               ? "저장하는 중…"

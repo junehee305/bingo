@@ -61,7 +61,7 @@ export default function LogoutButton({ className = "", unstyled = false }: { cla
             className="w-full max-w-xs rounded-2xl bg-background p-6 text-left shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="logout-title" className="text-base font-semibold text-foreground">
+            <h2 id="logout-title" className="text-lg font-bold text-foreground">
               로그아웃할까요?
             </h2>
             {error && <p className="mt-2 text-sm text-red-600">로그아웃하지 못했어요. 다시 시도해 주세요</p>}
@@ -70,7 +70,7 @@ export default function LogoutButton({ className = "", unstyled = false }: { cla
                 type="button"
                 onClick={close}
                 disabled={loading}
-                className="tap h-12 flex-1 rounded-lg border border-zinc-300 text-sm font-semibold text-foreground dark:border-zinc-700"
+                className="tap h-11 flex-1 rounded-lg border border-zinc-300 text-base font-semibold text-foreground dark:border-zinc-700"
               >
                 취소
               </button>
@@ -79,7 +79,7 @@ export default function LogoutButton({ className = "", unstyled = false }: { cla
                 onClick={logout}
                 disabled={loading}
                 autoFocus
-                className="tap-fill h-12 flex-1 rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
+                className="tap-fill h-11 flex-1 rounded-lg bg-foreground text-base font-semibold text-background disabled:opacity-40"
               >
                 {loading ? "로그아웃 중…" : "로그아웃"}
               </button>

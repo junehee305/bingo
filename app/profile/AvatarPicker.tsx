@@ -41,7 +41,7 @@ export function CoverPickerSheet({ open, onClose, works, selected, onPick, busy,
       <button type="button" aria-label="닫기" onClick={onClose} className="cursor-default absolute inset-0 bg-black/40" />
       <div className="relative max-h-[75vh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-background px-4 pt-4 pb-8">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold">프로필 사진 선택</h2>
+          <h2 className="text-lg font-bold">프로필 사진 선택</h2>
           <button type="button" onClick={onClose} aria-label="닫기" className="tap -my-1 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg text-zinc-500">
             ✕
           </button>

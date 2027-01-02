@@ -16,7 +16,7 @@ export default function MyProfilePage() {
   return (
     <main>
       <header className="sticky top-0 z-10 box-content flex h-14 items-center border-b border-zinc-200 bg-background/95 pr-2 pl-4 backdrop-blur dark:border-zinc-800">
-        <h1 className="text-lg font-semibold">내 프로필</h1>
+        <h1 className="text-lg font-bold">내 프로필</h1>
         <div className="ml-auto flex items-center">
           {/* 관리자에게만 보인다 */}
           <Suspense fallback={null}>

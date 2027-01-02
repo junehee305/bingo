@@ -122,7 +122,7 @@ export default function ContactForm({ hasEmail }: { hasEmail: boolean }) {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="tap-fill mt-4 h-12 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
+        className="tap-fill mt-4 h-11 w-full rounded-lg bg-foreground text-base font-semibold text-background disabled:opacity-40"
       >
         {sending ? "보내는 중…" : "보내기"}
       </button>

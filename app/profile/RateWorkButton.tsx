@@ -103,7 +103,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
           <button type="button" aria-label="닫기" onClick={close} className="cursor-default absolute inset-0 bg-black/40" />
           <div className="relative w-full max-w-md rounded-2xl bg-background p-4 shadow-lg">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-base font-semibold">{confirmDelete ? "감상한 작품에서 삭제할까요?" : "어땠나요?"}</h2>
+              <h2 className="text-lg font-bold">{confirmDelete ? "감상한 작품에서 삭제할까요?" : "어땠나요?"}</h2>
               <button type="button" onClick={close} aria-label="닫기" className="tap -my-1 -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-lg text-zinc-500">
                 ✕
               </button>
@@ -123,7 +123,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
                     type="button"
                     onClick={() => setConfirmDelete(false)}
                     disabled={saving}
-                    className="tap flex-1 rounded-lg h-12 border border-zinc-300 text-sm font-semibold dark:border-zinc-700"
+                    className="tap flex-1 rounded-lg h-11 border border-zinc-300 text-base font-semibold dark:border-zinc-700"
                   >
                     취소
                   </button>
@@ -131,7 +131,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
                     type="button"
                     onClick={remove}
                     disabled={saving}
-                    className="tap-fill flex-1 rounded-lg h-12 bg-destructive-fill text-sm font-semibold text-destructive-foreground disabled:opacity-40"
+                    className="tap-fill flex-1 rounded-lg h-11 bg-destructive-fill text-base font-semibold text-destructive-foreground disabled:opacity-40"
                   >
                     {saving ? "삭제하는 중…" : "삭제"}
                   </button>
@@ -146,7 +146,7 @@ export default function RateWorkButton({ userId, work, rating: current }: Props)
                   disabled={saving}
                   onClick={() => rate(r)}
                   aria-pressed={current === r}
-                  className={`tap flex h-12 items-center justify-center rounded-lg border disabled:opacity-40 ${
+                  className={`tap flex h-11 items-center justify-center rounded-lg border disabled:opacity-40 ${
                     current === r
                       ? "border-foreground bg-zinc-50 dark:bg-zinc-900"
                       : "border-zinc-200 dark:border-zinc-800"

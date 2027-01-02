@@ -16,7 +16,7 @@ import SpoilerCheckbox, { SPOILER_HINT } from "../SpoilerCheckbox";
 import { useReply } from "./ReplyContext";
 
 const TAB_HEIGHT = 45; // px
-const MAX_HEIGHT = 116; // 입력칸이 늘어나는 최대 높이 (약 4줄)
+const MAX_HEIGHT = 112; // 입력칸이 늘어나는 최대 높이 (약 4줄)
 const DRAFT_KEY = "bingo_comment_draft"; // 로그인하러 가기 전에 쓰던 댓글 { postId, content, hasSpoiler }
 
 type Draft = { postId: string; content: string; hasSpoiler: boolean };
@@ -118,7 +118,7 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
         {target && (
           <div className="flex items-center justify-between pb-2 text-xs text-zinc-500">
             <span className="min-w-0 truncate">
-              <span className="font-semibold text-foreground">{target.nickname}</span>님에게 답글 남기는 중
+              <span className="font-bold text-foreground">{target.nickname}</span>님에게 답글 남기는 중
             </span>
             <button
               type="button"
@@ -140,7 +140,7 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
             {hasSpoiler && <span className="text-xs text-zinc-500">{SPOILER_HINT}</span>}
           </div>
         )}
-        {/* 한 줄일 때 입력칸과 등록 버튼 높이가 같다: 44px (채팅 입력칸과 같게) */}
+        {/* 한 줄일 때 입력칸과 등록 버튼 높이가 같다: 40px (채팅 입력칸과 같게) */}
         <div className="flex items-end gap-2">
           <textarea
             ref={textareaRef}
@@ -153,13 +153,13 @@ export default function CommentForm({ postId, kind = "post" }: { postId: string;
             disabled={submitting}
             placeholder={target ? "답글을 남겨 보세요" : "생각을 남겨 보세요"}
             aria-label={target ? "답글 입력" : "댓글 입력"}
-            className="min-w-0 flex-1 resize-none rounded-lg border border-input bg-transparent px-4 py-[9px] text-base leading-6 outline-none focus:border-foreground"
+            className="min-w-0 flex-1 resize-none rounded-lg border border-input bg-transparent px-4 py-[7px] text-base leading-6 outline-none focus:border-foreground"
             style={{ maxHeight: MAX_HEIGHT }}
           />
           <button
             type="submit"
             disabled={!canSubmit}
-            className="tap-fill h-11 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40"
+            className="tap-fill h-10 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40"
           >
             {submitting ? "등록 중" : "등록"}
           </button>
