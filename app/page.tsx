@@ -69,20 +69,20 @@ async function WriteButtonFromUrl({ searchParams }: { searchParams: HomeSearchPa
 }
 
 function SortTabs({ sort }: { sort: Sort }) {
-  // 보이는 높이 32px, 누르는 영역 44px (before:). 아래는 바로 글 카드라서 4px만 넓힌다
+  // 보이는 높이 28px, 누르는 영역 44px (before:). 위아래로 8px씩 넓히고, 아래 글 카드와는 4px 띄운다
   const tab = (value: Sort, label: ReactNode, href: string) => (
     <Link
       href={href}
       replace
       scroll={false}
       aria-current={sort === value ? "page" : undefined}
-      className={`tap relative flex h-8 items-center rounded-full px-3 before:absolute before:inset-x-0 before:-top-2 before:-bottom-1 ${sort === value ? "bg-zinc-100 font-semibold text-foreground dark:bg-zinc-800" : "text-zinc-500"}`}
+      className={`tap relative flex h-7 items-center rounded-full px-3 before:absolute before:inset-x-0 before:-inset-y-2 ${sort === value ? "bg-zinc-100 font-semibold text-foreground dark:bg-zinc-800" : "text-zinc-500"}`}
     >
       {label}
     </Link>
   );
   return (
-    <nav aria-label="정렬" className="flex justify-end py-2 pr-2 pl-4 text-xs">
+    <nav aria-label="정렬" className="flex justify-end pt-2 pb-3 pr-2 pl-4 text-xs">
       {/* (하연 추가) 오늘의 질문: 정렬 탭 바로 왼쪽, 안 본 새 질문이 있으면 빨간 점 */}
       {tab(
         "question",
@@ -93,7 +93,7 @@ function SortTabs({ sort }: { sort: Sort }) {
         "/?sort=question",
       )}
       {/* 오늘의 질문과 정렬 탭 사이 구분선 (점이 어느 탭 것인지 헷갈리지 않게) */}
-      <span className="my-2 w-px bg-zinc-200 dark:bg-zinc-800" aria-hidden />
+      <span className="my-1.5 w-px bg-zinc-200 dark:bg-zinc-800" aria-hidden />
       {tab("recommended", "추천", "/")}
       {tab("latest", "최신순", "/?sort=latest")}
       {tab("hot", "HOT", "/?sort=hot")}

@@ -47,14 +47,14 @@ function nextMatchDay() {
 function MatchIntro({ loggedIn }: { loggedIn: boolean }) {
   return (
     <div className="px-4 pt-6 pb-8">
-      <h1 className="text-2xl font-semibold tracking-tight">오늘의 매칭</h1>
+      <h1 className="text-2xl font-bold tracking-tight">오늘의 매칭</h1>
       <p className="mt-2 text-sm leading-relaxed break-keep text-zinc-600 dark:text-zinc-400">
         <b className="font-semibold text-foreground">매일 오후 6시</b>, 작품 취향이 비슷한 분을 한 명씩 이어 드려요. AI가 두 분이 나눌 만한 이야깃거리도 함께 알려 드려요.
       </p>
 
       <Link
         href="/match/start"
-        className="tap-fill mt-6 flex h-12 w-full items-center justify-center rounded-lg bg-foreground text-sm font-semibold text-background"
+        className="tap-fill mt-6 flex h-11 w-full items-center justify-center rounded-lg bg-foreground text-base font-semibold text-background"
       >
         매칭 시작하기
       </Link>
@@ -77,7 +77,7 @@ async function TodayMatches() {
       <header className="px-4 pt-6 pb-4">
         {/* 매칭이 시작된 날(가장 최근 오후 6시)의 날짜. 다음날 오전에 봐도 어제 저녁 매칭이면 어제 날짜 */}
         <p className="text-xs text-zinc-500">{dateFormat.format(new Date(startOfMatchDayKST()))}</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight">오늘의 매칭</h1>
+        <h1 className="mt-1 text-2xl font-bold tracking-tight">오늘의 매칭</h1>
       </header>
 
       {matches.length > 0 ? (
@@ -123,7 +123,7 @@ function MatchCard({ match }: { match: MatchItem }) {
       <div className="flex items-center gap-3 p-4">
         <Avatar src={partner.avatar_url} href={`/profile/${partner.id}`} size={48} label={partner.nickname ?? undefined} />
         <div className="min-w-0 flex-1">
-          <Link href={`/profile/${partner.id}`} className="tap-text block truncate font-semibold">
+          <Link href={`/profile/${partner.id}`} className="tap-text block truncate font-bold">
             {partner.nickname ?? "이름 없음"}
           </Link>
           {partner.preference && (

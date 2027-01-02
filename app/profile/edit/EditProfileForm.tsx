@@ -30,6 +30,16 @@ export default function EditProfileForm({ profile, works }: Props) {
   const checked = useNicknameCheck(nickname, profile.id);
   const nicknameStatus = nickname.trim() === (profile.nickname ?? "").trim() ? null : checked;
 
+  // 취향 소개 칸은 내용에 맞춰 늘고 줄어든다 (최소 두 줄, 예시 문구가 두 줄이라)
+  const preferenceRef = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = preferenceRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    // scrollHeight에는 테두리가 빠져 있어서 더한다
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`;
+  }, [preference]);
+
   // 다른 화면에 갔다 돌아오면 저장 안 한 입력 · "저장 중" · 열린 창은 원래대로 (Next.js가 화면 상태를 보관하기 때문)
   // 되돌릴 값은 가장 최근에 받은 프로필(저장했다면 새로 저장한 값)
   const savedRef = useRef(profile);
@@ -152,10 +162,11 @@ export default function EditProfileForm({ profile, works }: Props) {
         <label htmlFor="preference" className="mb-2 block text-sm font-semibold">
           취향 소개
         </label>
-        {/* 세 줄로 보이지만 줄바꿈은 넣지 않는다 (붙여 넣은 줄바꿈은 띄어쓰기로). 프로필에는 한 문단으로 보인다 */}
+        {/* 여러 줄로 보이지만 줄바꿈은 넣지 않는다 (붙여 넣은 줄바꿈은 띄어쓰기로). 프로필에는 한 문단으로 보인다 */}
         <textarea
+          ref={preferenceRef}
           id="preference"
-          rows={3}
+          rows={2}
           value={preference}
           onChange={(e) => setPreference(e.target.value.replace(/\r?\n/g, " "))}
           onKeyDown={(e) => {
@@ -163,7 +174,7 @@ export default function EditProfileForm({ profile, works }: Props) {
           }}
           maxLength={PREFERENCE_MAX}
           placeholder="예: 여운이 긴 결말과 담담한 성장 이야기를 좋아해요"
-          className={`${inputClass} block resize-none leading-relaxed`}
+          className={`${inputClass} block resize-none overflow-hidden leading-relaxed`}
         />
         <p className="mt-1 text-xs text-zinc-500">
           {preference.length}/{PREFERENCE_MAX}
@@ -175,7 +186,7 @@ export default function EditProfileForm({ profile, works }: Props) {
       <button
         type="submit"
         disabled={saving}
-        className="tap-fill h-12 rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
+        className="tap-fill h-11 rounded-lg bg-foreground text-base font-semibold text-background disabled:opacity-40"
       >
         {saving ? "저장하는 중…" : "저장"}
       </button>

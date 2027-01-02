@@ -43,7 +43,7 @@ async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">
         <WorkCover work={work} size="lg" />
         <div className="flex min-w-0 flex-1 flex-col">
           <p className="text-xs text-zinc-500">{WORK_TYPE_LABEL[work.type]}</p>
-          <h2 className="mt-1 text-xl font-semibold leading-snug break-keep">{work.title}</h2>
+          <h2 className="mt-1 text-xl font-bold leading-snug break-keep">{work.title}</h2>
           {work.creator && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{work.creator}</p>}
 
           {/* 평가 분포: 같은 작품, 다른 관점 */}
@@ -71,7 +71,7 @@ async function WorkBoard({ params }: { params: PageProps<"/board/work/[workId]">
       <div className="px-4 pb-4">
         <Link
           href={`/board/new?workId=${work.id}`}
-          className="tap-fill flex h-12 w-full items-center justify-center rounded-lg bg-foreground text-sm font-semibold text-background"
+          className="tap-fill flex h-11 w-full items-center justify-center rounded-lg bg-foreground text-base font-semibold text-background"
         >
           이 작품에 글쓰기
         </Link>

@@ -21,7 +21,7 @@ export default function ChatListPage() {
   return (
     <main>
       <header className="box-content flex h-14 items-center justify-between border-b border-zinc-200 pr-2 pl-4 dark:border-zinc-800">
-        <h1 className="text-lg font-semibold">채팅</h1>
+        <h1 className="text-lg font-bold">채팅</h1>
         <MoreMenu label="채팅 메뉴" items={[{ label: "차단한 채팅방", href: "/chat/blocked" }]} />
       </header>
       <ChatListLive />

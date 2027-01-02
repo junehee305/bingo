@@ -11,7 +11,7 @@ import Avatar from "@/components/Avatar";
 import BackHeader from "@/components/BackHeader";
 import WorkCover from "@/components/WorkCover";
 import { createClient } from "@/lib/supabase/client";
-import type { Match, Message, Profile, Work } from "@/lib/types";
+import { WORK_TYPE_LABEL, type Match, type Message, type Profile, type Work } from "@/lib/types";
 import { markChatRead, sendMessage } from "../actions";
 import BlockMenu from "../BlockMenu";
 import { MESSAGE_LIMIT, MESSAGE_MAX as MAX } from "../limits";
@@ -148,7 +148,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
       <div className="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
         <Avatar src={partner.avatar_url} href={`/profile/${partner.id}`} size={36} label={partner.nickname ?? undefined} />
         <div className="min-w-0 flex-1">
-          <Link href={`/profile/${partner.id}`} className="tap-text block truncate text-sm font-semibold">
+          <Link href={`/profile/${partner.id}`} className="tap-text block truncate font-bold">
             {partner.nickname ?? "이름 없음"}
           </Link>
           {(SUBLABEL[matchType] || work) && (
@@ -156,8 +156,8 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
               {SUBLABEL[matchType]}
               {SUBLABEL[matchType] && work && " · "}
               {work && (
-                <Link href={`/board/work/${work.id}`} className="tap-text font-semibold text-zinc-700 dark:text-zinc-300">
-                  {work.title}
+                <Link href={`/board/work/${work.id}`} className="tap-text">
+                  {WORK_TYPE_LABEL[work.type]} · {work.title}
                 </Link>
               )}
             </p>
@@ -219,7 +219,7 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
       {/* 입력칸. 내가 차단한 방이면 대신 안내 (같은 자리, 같은 높이) */}
       {blocked ? (
         <div className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-background dark:border-zinc-800">
-          <p className="mx-auto flex h-[3.75rem] max-w-md items-center justify-center px-4 text-center text-sm text-zinc-500 break-keep">
+          <p className="mx-auto flex h-14 max-w-md items-center justify-center px-4 text-center text-sm text-zinc-500 break-keep">
             차단한 사용자예요. 차단을 해제하면 대화할 수 있어요.
           </p>
         </div>
@@ -234,13 +234,13 @@ export default function ChatRoom({ matchId, meId, partner, work, matchType, init
               onChange={(e) => setText(e.target.value)}
               placeholder="메시지 보내기"
               maxLength={MAX}
-              className="h-11 min-w-0 flex-1 rounded-lg border border-input bg-transparent px-4 text-base outline-none focus:border-foreground"
+              className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-transparent px-4 text-base outline-none focus:border-foreground"
               aria-label="메시지"
             />
             <button
               type="submit"
               disabled={!text.trim()}
-              className="tap-fill h-11 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40"
+              className="tap-fill h-10 shrink-0 rounded-lg bg-foreground px-4 text-sm font-semibold text-background disabled:opacity-40"
             >
               보내기
             </button>

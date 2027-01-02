@@ -13,7 +13,7 @@ export default function BoardPage() {
   return (
     <main>
       <header className="sticky top-0 z-10 box-content flex h-14 items-center border-b border-zinc-200 bg-background/95 px-4 backdrop-blur dark:border-zinc-800">
-        <h1 className="text-lg font-semibold">게시판</h1>
+        <h1 className="text-lg font-bold">게시판</h1>
       </header>
 
       {/* 아래로 당겨서 새로고침 + 다른 화면 · 탭에 갔다 오면 새 글 수 · 작품 불러오기 */}
@@ -61,7 +61,7 @@ function BoardSkeleton() {
       </div>
       <div className="flex gap-2 px-4 pt-3 pb-4">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-8 w-14 rounded-full bg-zinc-200 dark:bg-zinc-800" />
+          <div key={i} className="h-7 w-14 rounded-full bg-zinc-200 dark:bg-zinc-800" />
         ))}
       </div>
       <div className="grid grid-cols-3 gap-x-3 gap-y-6 px-4">

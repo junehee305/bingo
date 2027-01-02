@@ -47,26 +47,33 @@ export default async function ProfileView({ userId, meId }: Props) {
             <ProfilePhoto src={profile.avatar_url} size={64} label={name} />
           )}
           <div className="min-w-0 flex-1">
-            <h2 className="line-clamp-2 text-xl leading-snug font-semibold break-words">{name}</h2>
-            {/* (남길 변경) 닉네임 아래는 팔로워 · 팔로잉 수 (누르면 목록), 작품 · 게시글 수는 오른쪽 숫자 칸으로 옮김 */}
-            <p className="mt-1 text-xs text-zinc-500">
-              <Link className="tap-text" href={`/profile/${profile.id}/followers`}>팔로워 {follow.followers}</Link>
-              {" · "}
-              <Link className="tap-text" href={`/profile/${profile.id}/following`}>팔로잉 {follow.following}</Link>
-            </p>
+            {/* (남길 변경) 닉네임이 한 줄을 다 쓴다 (12자까지 안 잘림) */}
+            <h2 className="truncate text-xl leading-snug font-bold">{name}</h2>
+            {/* 숫자 네 칸: 큰 숫자 + 작은 이름표. 팔로워 · 팔로잉은 누르면 목록.
+                읽는 순서는 이름표가 먼저고, flex-col-reverse로 숫자를 위에 보인다 */}
+            <ul className="mt-2 flex justify-between text-center">
+              <li className="flex flex-col-reverse">
+                <span className="text-xs text-zinc-500">작품평가</span>
+                <span className="font-semibold tabular-nums">{watched.length}</span>
+              </li>
+              <li className="flex flex-col-reverse">
+                <span className="text-xs text-zinc-500">게시글</span>
+                <span className="font-semibold tabular-nums">{posts.length}</span>
+              </li>
+              <li>
+                <Link href={`/profile/${profile.id}/followers`} className="tap-text flex flex-col-reverse">
+                  <span className="text-xs text-zinc-500">팔로워</span>
+                  <span className="font-semibold tabular-nums">{follow.followers}</span>
+                </Link>
+              </li>
+              <li>
+                <Link href={`/profile/${profile.id}/following`} className="tap-text flex flex-col-reverse">
+                  <span className="text-xs text-zinc-500">팔로잉</span>
+                  <span className="font-semibold tabular-nums">{follow.following}</span>
+                </Link>
+              </li>
+            </ul>
           </div>
-          {/* (남길 추가) 오른쪽 빈 곳: 작품 · 게시글 수를 큰 숫자 + 작은 이름표로 (인스타 프로필 숫자 칸처럼).
-              dl 규칙상 이름표(dt)를 먼저 쓰고 flex-col-reverse로 숫자를 위에 보인다 */}
-          <dl className="flex shrink-0 gap-4 text-center">
-            <div className="flex min-w-10 flex-col-reverse">
-              <dt className="text-xs text-zinc-500">작품평가</dt>
-              <dd className="text-lg leading-6 font-semibold tabular-nums">{watched.length}</dd>
-            </div>
-            <div className="flex min-w-10 flex-col-reverse">
-              <dt className="text-xs text-zinc-500">게시글</dt>
-              <dd className="text-lg leading-6 font-semibold tabular-nums">{posts.length}</dd>
-            </div>
-          </dl>
         </div>
 
         {profile.preference ? (

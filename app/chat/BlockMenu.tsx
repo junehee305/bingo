@@ -63,7 +63,7 @@ export default function BlockMenu({ partnerId, partnerName, blocked }: Props) {
               className="w-full max-w-xs rounded-2xl bg-background p-6 shadow-lg"
               onClick={(e) => e.stopPropagation()}
             >
-              <h2 id={titleId} className="text-base font-semibold break-keep">
+              <h2 id={titleId} className="text-lg font-bold break-keep">
                 {unblock ? `${partnerName}님의 차단을 해제할까요?` : `${partnerName}님을 차단할까요?`}
               </h2>
               {!unblock && (
@@ -81,7 +81,7 @@ export default function BlockMenu({ partnerId, partnerName, blocked }: Props) {
                   type="button"
                   onClick={() => setMode(null)}
                   disabled={pending}
-                  className="tap h-12 flex-1 rounded-lg border border-zinc-300 text-sm font-semibold dark:border-zinc-700"
+                  className="tap h-11 flex-1 rounded-lg border border-zinc-300 text-base font-semibold dark:border-zinc-700"
                 >
                   취소
                 </button>
@@ -89,7 +89,7 @@ export default function BlockMenu({ partnerId, partnerName, blocked }: Props) {
                   type="button"
                   onClick={confirm}
                   disabled={pending}
-                  className={`tap-fill h-12 flex-1 rounded-lg text-sm font-semibold disabled:opacity-40 ${
+                  className={`tap-fill h-11 flex-1 rounded-lg text-base font-semibold disabled:opacity-40 ${
                     unblock ? "bg-foreground text-background" : "bg-destructive-fill text-destructive-foreground"
                   }`}
                 >

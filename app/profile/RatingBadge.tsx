@@ -66,10 +66,13 @@ export function RatingIcon({ rating }: { rating: Rating }) {
   );
 }
 
+/** 표정 + 글자. 좁은 칸에서 글자가 두 줄이 되어도 표정은 첫 줄에 맞춘다 (줄 높이 16, 표정 14라 위로 1px 띄움) */
 export default function RatingBadge({ rating }: { rating: Rating }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-xs ${COLOR[rating]}`}>
-      <Face rating={rating} />
+    <span className={`inline-flex items-start gap-1 text-xs ${COLOR[rating]}`}>
+      <span className="mt-px shrink-0">
+        <Face rating={rating} />
+      </span>
       {RATING_LABEL[rating]}
     </span>
   );

@@ -66,7 +66,7 @@ function CommentRow({
       <div className="min-w-0 flex-1">
         {/* 한 줄 높이(20px) 안에서 닉네임 · "작성자" · 시간을 세로 가운데로 맞춘다 */}
         <p className="flex h-5 items-center gap-2">
-          <Link href={`/profile/${author.id}`} className="tap-text min-w-0 truncate text-sm leading-5 font-semibold">
+          <Link href={`/profile/${author.id}`} className="tap-text min-w-0 truncate text-sm leading-5 font-bold">
             {author.nickname ?? "이름 없음"}
           </Link>
           {/* 글쓴이가 단 댓글: 색 없이 회색 테두리 글자로만 표시 */}

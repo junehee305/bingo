@@ -28,7 +28,7 @@ export default async function QuestionThread({ question, isToday }: { question: 
           {!isToday && "지난 질문 · "}
           {questionDateLabel(question.question_date)}
         </p>
-        <h2 className="mt-2 text-xl leading-snug font-semibold break-keep">{question.question}</h2>
+        <h2 className="mt-2 text-xl leading-snug font-bold break-keep">{question.question}</h2>
       </section>
 
       {/* 댓글 */}

@@ -76,7 +76,7 @@ export default function OnboardingFlow({ userId, initialNickname, next }: Props)
 
   return (
     <div className="flex flex-1 flex-col">
-      <h1 className="mb-2 text-2xl font-semibold leading-snug tracking-tight break-keep">여기서 사용할 이름을 정해 주세요</h1>
+      <h1 className="mb-2 text-2xl font-bold leading-snug tracking-tight break-keep">여기서 사용할 이름을 정해 주세요</h1>
       <p className="mb-6 text-sm text-zinc-600 dark:text-zinc-400">마음에 들면 그대로 써도 돼요. 나중에 바꿀 수 있어요.</p>
 
       <div className="flex-1">
@@ -98,7 +98,7 @@ export default function OnboardingFlow({ userId, initialNickname, next }: Props)
           type="button"
           onClick={() => void finish()}
           disabled={busy}
-          className="tap-fill h-12 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
+          className="tap-fill h-11 w-full rounded-lg bg-foreground text-base font-semibold text-background disabled:opacity-40"
         >
           {busy ? "저장하는 중…" : "시작하기"}
         </button>

@@ -28,7 +28,7 @@ export function PostAuthorHeader({
     <header className={`flex items-center gap-3 ${className}`}>
       <Avatar src={author.avatar_url} href={`/profile/${author.id}`} size={AUTHOR_AVATAR_SIZE} label={author.nickname ?? undefined} />
       <div className="min-w-0">
-        <Link href={`/profile/${author.id}`} className="tap-text block truncate text-sm leading-5 font-semibold">
+        <Link href={`/profile/${author.id}`} className="tap-text block truncate text-sm leading-5 font-bold">
           {name}
         </Link>
         {/* 글 카드는 마우스를 올리면 정확한 날짜 · 시각 */}

@@ -160,14 +160,14 @@ export default function PasswordForm({ email, hasPassword }: { email: string | n
             setConfirm("");
             setNotice(null);
           }}
-          className="tap h-12 rounded-lg border border-zinc-300 px-4 text-sm font-semibold dark:border-zinc-700"
+          className="tap h-11 rounded-lg border border-zinc-300 px-4 text-base font-semibold dark:border-zinc-700"
         >
           취소
         </button>
         <button
           type="submit"
           disabled={!canSubmit}
-          className="tap-fill h-12 flex-1 rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
+          className="tap-fill h-11 flex-1 rounded-lg bg-foreground text-base font-semibold text-background disabled:opacity-40"
         >
           {saving ? "변경하는 중…" : "비밀번호 변경"}
         </button>

@@ -218,7 +218,7 @@ export default function AuthForm() {
         <button
           type="submit"
           disabled={!canSubmit}
-          className="tap-fill h-12 w-full rounded-lg bg-foreground text-sm font-semibold text-background disabled:opacity-40"
+          className="tap-fill h-11 w-full rounded-lg bg-foreground text-base font-semibold text-background disabled:opacity-40"
         >
           {loading ? "잠시만요…" : isSignup ? "회원가입" : "로그인"}
         </button>

@@ -164,23 +164,23 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
             className="w-full max-w-xs rounded-2xl bg-background p-6 shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="delete-post-title" className="text-base font-semibold">
+            <h2 id="delete-post-title" className="text-lg font-bold">
               글을 삭제할까요?
             </h2>
-            <p className="mt-2 text-sm break-keep text-zinc-500">삭제하면 댓글도 함께 지워지고 되돌릴 수 없어요.</p>
+            <p className="mt-2 text-sm break-keep text-zinc-500">댓글도 함께 지워지고 되돌릴 수 없어요.</p>
             {/* 이 작품에 내 평가가 있을 때만: 평가도 같이 지울지 (기본 체크 안 함) */}
             {workId && hasRating && (
-              <label className="mt-4 flex cursor-pointer items-start gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+              <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={alsoDeleteRating}
                   onChange={(e) => setAlsoDeleteRating(e.target.checked)}
                   disabled={deleting}
-                  className="mt-px h-3.5 w-3.5 shrink-0 cursor-pointer accent-red-600"
+                  className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-red-600"
                 />
                 <span>
                   평가도 같이 삭제하기
-                  <span className="block text-xs text-zinc-400 dark:text-zinc-500">프로필의 본 작품에서도 빠져요</span>
+                  <span className="mt-0.5 block text-xs text-zinc-500">프로필의 본 작품에서도 빠져요</span>
                 </span>
               </label>
             )}
@@ -189,7 +189,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                 type="button"
                 onClick={() => setConfirmOpen(false)}
                 disabled={deleting}
-                className="tap h-12 flex-1 rounded-lg border border-zinc-300 text-sm font-semibold dark:border-zinc-700"
+                className="tap h-11 flex-1 rounded-lg border border-zinc-300 text-base font-semibold dark:border-zinc-700"
               >
                 취소
               </button>
@@ -197,7 +197,7 @@ export default function PostBody({ postId, content, workId, isMine, hasRating = 
                 type="button"
                 onClick={remove}
                 disabled={deleting}
-                className="tap-fill h-12 flex-1 rounded-lg bg-destructive-fill text-sm font-semibold text-destructive-foreground disabled:opacity-40"
+                className="tap-fill h-11 flex-1 rounded-lg bg-destructive-fill text-base font-semibold text-destructive-foreground disabled:opacity-40"
               >
                 {deleting ? "삭제 중…" : "삭제"}
               </button>
